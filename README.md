@@ -2,9 +2,9 @@
 
 [Open the pose picker](https://caszgamermd.github.io/PoseR/)
 
-Choose Solo (49 references) or Duo (36 references). Roll for a new pose or press Space. Each category shuffles independently and cycles through every reference before repeating.
+Choose Solo (49 references), Duo (36 references), or Trio (36 references). Roll for a new pose or press Space. Each category shuffles independently and cycles through every reference before repeating.
 
-For duos, the blue figure is A and the orange figure is B. Enter names to customize the prompt. Purple outlines indicate props. Edit the wording before copying, or save the individual reference as a PNG.
+For duos, the blue figure is A and the orange figure is B. For trios, A is red, B is blue, and C is yellow. Enter names to customize the prompt. Purple outlines indicate props. Edit the wording before copying, or save the individual reference as a PNG.
 
 Recent poses and names stay in the current tab until you reload. The picker runs entirely in your browser. To use it offline, download the raw index.html and open it locally.
 
