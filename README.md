@@ -1,10 +1,10 @@
-# Pose Roll
+# Character Roll
 
 [Open the pose picker](https://caszgamermd.github.io/PoseR/)
 
 [Open the outfit picker](https://caszgamermd.github.io/PoseR/#outfits)
 
-The female collection has 203 sheets (103 Meloni, 98 Ratstorm and 2 shared) across Dress, Skirt, Shirt only, Suit, Accessories only, Pants, Shorts, Swimwear and Loungewear. [Batch 1](https://caszgamermd.github.io/PoseR/#batch1) contains 122 references. Shared looks appear under both wardrobes. [Batch 2](https://caszgamermd.github.io/PoseR/#batch2) contains 52 new references. Filter by collection, wardrobe, style and color together. Suits include battle armor and jumpsuits and the accessories are footwear. Male is reserved for a future collection. Unseen back views and details were interpreted from the source art.
+The female collection has 203 sheets (103 Meloni, 98 Ratstorm and 2 shared) across Dress, Skirt, Shirt only, Suit, Accessories only, Pants, Shorts, Swimwear and Loungewear. Shared looks appear under both wardrobes. Filter by wardrobe, style and color together. Suits include battle armor and jumpsuits and the accessories are footwear. Male is reserved for a future collection. Unseen back views and details were interpreted from the source art.
 
 Search by name or description. When a coordinating outfit is available, the partner button opens it and clears narrower filters. Select a thumbnail or roll within your filters. Color filtering includes accents. Sorting by color uses the primary color. Save the front and back sheet as a PNG or copy the editable outfit prompt. Copy pose + outfit includes your current pose, so you can switch tabs without losing your selection.
 
