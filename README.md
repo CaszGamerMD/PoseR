@@ -4,7 +4,7 @@
 
 [Open the outfit picker](https://caszgamermd.github.io/PoseR/#outfits)
 
-The female collection has 18 sheets (10 Meloni and 8 Ratstorm) across Dress, Skirt, Shirt only, Suit and Accessories only. Filter by wardrobe, style and color together. Suits include battle armor and jumpsuits and the accessories are footwear. Male is reserved for a future collection. Unseen back views and details were interpreted from the source art.
+The female collection has 29 sheets (16 Meloni and 13 Ratstorm) across Dress, Skirt, Shirt only, Suit, Accessories only, Pants, Shorts and Swimwear. Filter by wardrobe, style and color together. Suits include battle armor and jumpsuits and the accessories are footwear. Male is reserved for a future collection. Unseen back views and details were interpreted from the source art.
 
 Select a thumbnail or roll within your filters. Color filtering includes accents. Sorting by color uses the primary color. Save the front and back sheet as a PNG or copy the editable outfit prompt. Copy pose + outfit includes your current pose, so you can switch tabs without losing your selection.
 
@@ -19,6 +19,15 @@ Choose **Human** or **Animal**. Each mode keeps a separate shuffle, recent poses
 For duos, the blue figure is A and the orange figure is B. For trios, A is red, B is blue, and C is yellow. For Group, choose Any or select 4, 5, 6, 7 or 8 people. Each human group size has six poses. Group roles A through H use red, blue, yellow, green, pink, orange, cyan and gray in that order. Enter names to customize the prompt. Purple outlines indicate props. Edit the wording before copying, or save the individual reference as a PNG.
 
 Recent poses and names stay in the current tab until you reload. The picker runs entirely in your browser. To use it offline, download the raw index.html and open it locally.
+
+## Outfit Exploration coverage
+
+The first ten [gallery](https://www.deviantart.com/melonimusic/gallery/104985114/outfit-exploration) titles were matched to saved artwork. Check designs visually before adding further references, since gallery order can change.
+
+- The two poolside butterfly scenes share Butterfly Pool. Whiskered Feline Surprise reuses Melon Slice and AcidMelons.
+- Candy Comet and Solar Tide had one look each in the picker. Candy Comet Flares and Solar Tide Cargo cover their partners.
+- Ember Alloy includes Rider and Road. Lunar Embrace includes Lunar Eclipse and Lunar Orbit. Emberveil Kiss includes Autumn and Dusk.
+- Honeycomb Lounge and Prism Rush each have one sheet.
 
 ## Updating the catalog
 
