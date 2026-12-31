@@ -2,12 +2,16 @@
 
 [Open the pose picker](https://caszgamermd.github.io/PoseR/)
 
-Choose Solo (49 references), Duo (36 references), Trio (36 references), or Group (30 references). Roll for a new pose or press Space. Each category shuffles independently and cycles through every reference before repeating.
+Choose **Human** or **Animal**. Each mode keeps a separate shuffle, recent poses and names.
 
-For duos, the blue figure is A and the orange figure is B. For trios, A is red, B is blue, and C is yellow. For Group, choose Any or select 4, 5, 6, 7 or 8 people. Each size has six poses. Group roles A through H use red, blue, yellow, green, pink, orange, cyan and gray in that order. Enter names to customize the prompt. Purple outlines indicate props. Edit the wording before copying, or save the individual reference as a PNG.
+**Animal** includes 53 cat references. Choose 1 (12 poses), 2 (11), 3 (12), or 4+ (18). Groups include 12 poses for four cats, two each for five and six, and one each for seven and eight. Select Any to shuffle across group sizes.
+
+**Human** has 151 poses. Choose Solo (49 references), Duo (36 references), Trio (36 references), or Group (30 references). Roll for a new pose or press Space. Each category shuffles independently and cycles through every reference before repeating.
+
+For duos, the blue figure is A and the orange figure is B. For trios, A is red, B is blue, and C is yellow. For Group, choose Any or select 4, 5, 6, 7 or 8 people. Each human group size has six poses. Group roles A through H use red, blue, yellow, green, pink, orange, cyan and gray in that order. Enter names to customize the prompt. Purple outlines indicate props. Edit the wording before copying, or save the individual reference as a PNG.
 
 Recent poses and names stay in the current tab until you reload. The picker runs entirely in your browser. To use it offline, download the raw index.html and open it locally.
 
 ## Updating the catalog
 
-GitHub Pages serves the root of main. The page contains its own artwork and prompts. Search for `const extra` in index.html for an example of adding a reference. Set count to the exact number of people, from 1 through 8. Each button turns on once it has a reference. Use relative image paths and keep any new external files beside the HTML for offline use.
+GitHub Pages serves the root of main. The page contains its own artwork and prompts. Search for `const extra` in index.html for an example of adding a reference. Set count to the exact number of subjects, from 1 through 8. Add `animal: true` to a cat reference. Each button turns on once it has a reference. Use relative image paths and keep any new external files beside the HTML for offline use.
