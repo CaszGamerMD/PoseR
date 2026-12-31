@@ -4,7 +4,7 @@
 
 [Open the outfit picker](https://caszgamermd.github.io/PoseR/#outfits)
 
-The female collection has ten Meloni and Ratstorm sheets across Dress, Skirt, Shirt only, Suit and Accessories only. The first suits are battle armor and the accessories are footwear. Male is reserved for a future collection. Unseen back views and details were interpreted from the source art.
+The female collection has 18 sheets (10 Meloni and 8 Ratstorm) across Dress, Skirt, Shirt only, Suit and Accessories only. Filter by wardrobe, style and color together. Suits include battle armor and jumpsuits and the accessories are footwear. Male is reserved for a future collection. Unseen back views and details were interpreted from the source art.
 
 Select a thumbnail or roll within your filters. Color filtering includes accents. Sorting by color uses the primary color. Save the front and back sheet as a PNG or copy the editable outfit prompt. Copy pose + outfit includes your current pose, so you can switch tabs without losing your selection.
 
