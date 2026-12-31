@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pose Roll • Poses and outfits</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Character Roll • Poses and outfits</title>
 <style>
 *{box-sizing:border-box}body{--ink:#192d36;--mint:#99ebca;--coral:#ff815c;color:var(--ink);background-color:#f8f6ec;background-image:linear-gradient(#3854560b 1px,transparent 1px),linear-gradient(90deg,#3854560b 1px,transparent 1px);background-size:28px 28px;margin:0;font:16px Arial,sans-serif}main{width:min(1010px,92%);margin:0 auto 40px}header,section,.line,nav,button,footer{display:flex;align-items:center;gap:12px}header,.line,footer{justify-content:space-between}header{padding:30px 0 22px;border-bottom:2px solid}h1{font-size:36px;letter-spacing:-2px;margin:0;display:flex;align-items:center;gap:12px;font-weight:1000}h1 svg{transform:rotate(-12deg)}small,label,footer,summary{font:bold 12px monospace;letter-spacing:1px;text-transform:uppercase}section{align-items:stretch;margin:32px 0;gap:38px}article,aside{min-width:0;flex:1}article{align-self:flex-start;background:white;border:2px solid;border-radius:20px;box-shadow:5px 5px var(--ink);overflow:hidden}canvas{display:block;width:100%;aspect-ratio:1;object-fit:contain}article .line{padding:14px 18px;background:var(--mint);border-top:2px solid}button,input,textarea{font:inherit;color:inherit;border:2px solid var(--ink);border-radius:11px;background:white;padding:12px}button{cursor:pointer;justify-content:center;font-weight:bold;gap:8px;transition:transform .12s}button:hover:enabled{transform:translateY(-2px);box-shadow:0 3px var(--ink)}button:active:enabled{transform:translateY(1px);box-shadow:none}button:disabled{opacity:.52;cursor:default}nav{margin:10px 0 22px;gap:9px}nav button{flex:1;flex-direction:column;font-size:24px;gap:3px;padding:10px 0}nav button span{font-size:12px}nav [aria-pressed=true]{background:var(--mint);box-shadow:0 3px var(--ink)}h2{font-size:clamp(26px,3vw,38px);letter-spacing:-1.4px;margin:0 0 12px}input{width:100%;min-width:0;padding:10px 12px;font-size:15px}#names input:first-child{border-left:7px solid #3584da}input:nth-child(2){border-left:7px solid #f79335}textarea{width:100%;resize:vertical;line-height:1.5;height:135px;margin:9px 0;background:#fffefa}#roll{background:var(--coral);box-shadow:0 4px var(--ink);font-size:19px;padding:16px;width:100%;margin-top:18px}#copy{background:var(--ink);color:white;flex:1}#save{padding:8px 12px;font-size:14px}footer{border-top:2px solid;padding:18px 0;line-height:1.6;letter-spacing:.3px}#recent{display:flex;gap:10px;overflow:auto;padding:6px 2px 10px}#recent button{display:block;padding:4px;font-size:12px;white-space:nowrap}#recent canvas{width:76px}summary{cursor:pointer}svg{flex-shrink:0}#notice{font-size:14px} @media(max-width:720px){section{display:contents}main,aside{display:flex;flex-direction:column}aside{display:contents}header{padding:18px 0;margin-bottom:18px}h1{font-size:29px}header small{font-size:10px}article{order:1;width:100%;margin:0 0 20px}article canvas{max-height:38vh}h2,#names,textarea,#actions,#notice,details,footer{order:2}#roll{order:1;margin:0 0 22px}footer,details{margin-top:16px}nav{margin-bottom:16px}footer{font-size:10px}#notice:empty{display:none}}
 #names.trio input{padding:10px 6px;border-left:6px solid #df382f}
@@ -55,9 +55,10 @@
 #lookup{margin:0 0 12px;padding:10px 12px;font-size:16px}
 #partner{width:100%;padding:9px;font-size:14px;background:var(--mint)}
 #tiles img{object-fit:contain}
+@media(max-width:520px){header{flex-wrap:wrap;gap:8px}h1{white-space:nowrap;font-size:clamp(25px,6vw,29px)}}
 </style>
 <main>
-<header><h1><svg width="42" height="42" viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="10" fill="#ff815c" stroke="currentColor" stroke-width="3"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M12 12h0M30 12h0M21 21h0M12 30h0M30 30h0"/></svg>Pose Roll</h1><small id="total"></small></header>
+<header><h1><svg width="42" height="42" viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="10" fill="#ff815c" stroke="currentColor" stroke-width="3"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M12 12h0M30 12h0M21 21h0M12 30h0M30 30h0"/></svg>Character Roll</h1><small id="total"></small></header>
 <div class="tabs"><a href="#poses">Poses</a><a href="#outfits">Outfits</a></div>
 <div id="posePane">
 <section>
@@ -76,10 +77,10 @@
 <div id="closet" hidden>
 <div id="fitGrid">
 <div id="filters">
-<div id="models" role="group" aria-label="Outfit collection"><button aria-pressed="true">Female</button><button disabled>Male <small>Soon</small></button></div>
+<div id="models" role="group" aria-label="Outfit model"><button aria-pressed="true">Female</button><button disabled>Male <small>Soon</small></button></div>
 <div class="pair"><label>Style<select id="styleFilter"><option value="">All styles</option></select></label>
 <label>Color<select id="colorFilter"><option value="">All colors</option></select></label></div>
-<div class="pair"><label>Wardrobe<select id="wardrobe"><option value="">All wardrobes</option><option>Meloni</option><option>Ratstorm</option></select></label><label>Collection<select id="collection"><option value="">All collections</option><option>Batch 1</option><option>Batch 2</option><option>Original</option></select></label></div><input id="lookup" type="search" aria-label="Search outfit names and descriptions" placeholder="Search outfits, e.g. velvet or boots"><button id="fitRoll">Roll an outfit</button>
+<div class="pair"><label>Wardrobe<select id="wardrobe"><option value="">All wardrobes</option><option>Meloni</option><option>Ratstorm</option></select></label></div><input id="lookup" type="search" aria-label="Search outfit names and descriptions" placeholder="Search outfits, e.g. velvet or boots"><button id="fitRoll">Roll an outfit</button>
 </div>
 <article id="sheet"><img id="fitImage" alt=""><div class="line"><small id="fitType"></small><button id="fitSave">Save PNG</button></div></article>
 <div id="description"><h2 id="fitTitle" aria-live="polite"></h2>
@@ -2594,13 +2595,13 @@ const looks=[
 ["Encore", 5, "Black Red Green", "A cropped black biker jacket with a watermelon back patch, red lace top, ripped black jeans, gold chains and combat boots.", "Meloni", "Batch 2", 54],
 ["Stormcaller", 3, "Purple Gold Black", "A violet sorceress coat with a sculpted waist, flowing tails, starry leggings and gold-trimmed tall boots.", "Meloni", "Batch 2", 55]
 ].map(([name,s,palette,prompt,owner,collection='Original',source],i)=>({name,collection,source,style:styles[s],palette:palette.split(' '),prompt,src:pictures[i],owner})).filter(item=>item.src);
-const batchFilter=$('#collection'),ownerFilter=$('#wardrobe'),style=$('#styleFilter'),color=$('#colorFilter'),sort=$('#sortFit'),img=$('#fitImage'),status=$('#fitStatus'),prompt=$('#fitText');
+const ownerFilter=$('#wardrobe'),style=$('#styleFilter'),color=$('#colorFilter'),sort=$('#sortFit'),img=$('#fitImage'),status=$('#fitStatus'),prompt=$('#fitText');
 const lookup=$('#lookup'),partner=$('#partner');
 for (const item of window.batchOne || []) {
  looks.push({...item,collection:'Batch 1',style:styles[item.s]})
 }
 for(const [idx,loaded] of [[1,window.batchOne],[2,window.batchTwo]])if(!loaded){
- batchFilter.options[idx].disabled=true;
+
  const note=document.createElement('p');
  note.textContent='Batch '+idx+' unavailable. Reload online or save batch'+idx+'.js beside index.html for offline use.';
  $('#filters').append(note)
@@ -2627,7 +2628,7 @@ function choose(item){
    partner.textContent='View '+mate.owner+' · '+mate.name;
    partner.onclick=()=>{
     lookup.value=ownerFilter.value=style.value=color.value='';
-    batchFilter.value=mate.collection;
+
     refresh(); choose(mate); $('#sheet').scrollIntoView({block:'nearest'})
    }
   }
@@ -2637,7 +2638,7 @@ function choose(item){
 function refresh(){
  const key=item=>sort.value==='Color'?item.palette[0]:sort.value==='Style'?item.style:item.name;
  const words=lookup.value.toLowerCase().trim().split(/\s+/);
- filtered=looks.filter(item=>words.every(w=>(item.name+' '+item.prompt+' '+item.owner+' '+item.style+' '+item.palette.join(' ')).toLowerCase().includes(w))&&(!batchFilter.value||item.collection===batchFilter.value)&&(!ownerFilter.value||item.owner===ownerFilter.value||item.owner==='Shared')&&(!style.value||style.value===item.style)&&(!color.value||item.palette.includes(color.value)))
+ filtered=looks.filter(item=>words.every(w=>(item.name+' '+item.prompt+' '+item.owner+' '+item.style+' '+item.palette.join(' ')).toLowerCase().includes(w))&&(!ownerFilter.value||item.owner===ownerFilter.value||item.owner==='Shared')&&(!style.value||style.value===item.style)&&(!color.value||item.palette.includes(color.value)))
  .sort((a,b)=>key(a).localeCompare(key(b))||a.name.localeCompare(b.name));
  bag=[];
  const count=filtered.length;
@@ -2658,8 +2659,8 @@ $('#fitRoll').onclick=()=>{
  choose(bag.splice(Math.floor(Math.random()*bag.length),1)[0]);
 };
 lookup.oninput=refresh;
-batchFilter.onchange=ownerFilter.onchange=style.onchange=color.onchange=sort.onchange=refresh;
-$('#reset').onclick=()=>{lookup.value=batchFilter.value=ownerFilter.value=style.value=color.value='';sort.selectedIndex=0;refresh()};
+ownerFilter.onchange=style.onchange=color.onchange=sort.onchange=refresh;
+$('#reset').onclick=()=>{lookup.value=ownerFilter.value=style.value=color.value='';sort.selectedIndex=0;refresh()};
 $('#fitSave').onclick=async()=>{
  const item=selected;
  await img.decode();
@@ -2684,11 +2685,7 @@ function route(){
  $('#posePane').hidden=open;$('#closet').hidden=!open;
  $('#total').textContent=open?looks.length+' outfit sheets':poses.length+' pose references';
  document.querySelectorAll('.tabs a').forEach((a,i)=>i===Number(open)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(open && ['#batch1','#batch2'].includes(location.hash) && !batchFilter.options[Number(location.hash.slice(-1))].disabled){
-  lookup.value=ownerFilter.value=style.value=color.value='';
-  batchFilter.value='Batch '+location.hash.slice(-1);refresh()
- }
- else if(open&&!selected){refresh();choose(looks[2])}
+ if(open&&!selected){refresh();choose(looks[2])}
 }
 window.addEventListener('hashchange',route);route();
 })();
