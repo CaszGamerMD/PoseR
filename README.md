@@ -2,6 +2,14 @@
 
 [Open the pose picker](https://caszgamermd.github.io/PoseR/)
 
+[Open the outfit picker](https://caszgamermd.github.io/PoseR/#outfits)
+
+The female collection has ten Meloni and Ratstorm sheets across Dress, Skirt, Shirt only, Suit and Accessories only. The first suits are battle armor and the accessories are footwear. Male is reserved for a future collection. Unseen back views and details were interpreted from the source art.
+
+Select a thumbnail or roll within your filters. Color filtering includes accents. Sorting by color uses the primary color. Save the front and back sheet as a PNG or copy the editable outfit prompt. Copy pose + outfit includes your current pose, so you can switch tabs without losing your selection.
+
+## Poses
+
 Choose **Human** or **Animal**. Each mode keeps a separate shuffle, recent poses and names.
 
 **Animal** includes 53 cat references. Choose 1 (12 poses), 2 (11), 3 (12), or 4+ (18). Groups include 12 poses for four cats, two each for five and six, and one each for seven and eight. Select Any to shuffle across group sizes.
