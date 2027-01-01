@@ -2949,7 +2949,7 @@ $('#fitCopy').onclick=()=>copyLook(false);
 $('#both').onclick=()=>copyLook(true);
 
 // Pattern and style swatches from additions.js, listed in rainbow order.
-const rainbowOrder=['Red','Orange','Yellow','Green','Teal','Blue','Indigo','Violet','Purple','Pink','Gold','Brown','Silver','White','Black'];
+const rainbowOrder=['Red','Orange','Yellow','Green','Teal','Blue','Indigo','Violet','Rainbow','Purple','Pink','Gold','Brown','Silver','White','Black'];
 function rainbowRank(value){const i=rainbowOrder.indexOf(value);return i<0?90:i}
 function rainbowLead(item){const first=(item.name||'').split(/\s+/)[0];return rainbowOrder.includes(first)?first:(item.palette[0]||'Black')}
 function swatchCompare(a,b){return rainbowRank(rainbowLead(a))-rainbowRank(rainbowLead(b))||a.name.localeCompare(b.name)}

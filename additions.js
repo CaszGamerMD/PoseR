@@ -545,6 +545,18 @@ window.adminAdditions={
       "src": "uploads/swatches/green-matrix-rain.webp"
     },
     {
+      "name": "Green Moonlit Filigree",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Teal",
+        "Gold",
+        "White"
+      ],
+      "prompt": "Sage green leafy branches curve along fine gold vines over a deep emerald ground, scattered with small four-point gold stars and soft luminous highlights. Use it for enchanted-forest gowns, gold-embroidered capes, botanical armor and elegant nocturnal fabric.",
+      "src": "uploads/swatches/green-moonlit-filigree.webp"
+    },
+    {
       "name": "Green Moss Circuit",
       "type": "Pattern",
       "palette": [
@@ -783,6 +795,18 @@ window.adminAdditions={
       ],
       "prompt": "Living version of Indigo Event Horizon: violet and blue plasma streams spiral into a dark central void, laced with lightning arcs and glowing swirls. Use it for cosmic cloaks, gravity-themed armor, galaxy gowns and glowing swirl panels.",
       "src": "uploads/swatches/indigo-event-horizon-gravity-spawn.webp"
+    },
+    {
+      "name": "Indigo Helix Drift",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "White",
+        "Black"
+      ],
+      "prompt": "Glowing electric-blue and violet DNA double helices drift across a pitch-black field, with bright paired rungs, dotted filament trails and soft neon halos. Use it for biotech armor, gene-helix prints, pulsing cyberpunk trim and luminous sci-fi bodysuits.",
+      "src": "uploads/swatches/indigo-helix-drift.webp"
     },
     {
       "name": "Indigo Ink Tide",
@@ -1025,6 +1049,19 @@ window.adminAdditions={
       "src": "uploads/swatches/violet-orchid-drift.webp"
     },
     {
+      "name": "Violet Tidal Nursery",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Teal",
+        "Green",
+        "Blue",
+        "White"
+      ],
+      "prompt": "Cosmic spiral of violet, purple and deep blue stardust swirls into curling neon teal and green ocean waves, with a bright white-gold core, scattered stars and luminous foam crests. Use it for galaxy-ocean prints, gradient gowns, swirling nebula panels and glowing fantasy fabric.",
+      "src": "uploads/swatches/violet-tidal-nursery.webp"
+    },
+    {
       "name": "Violet Ultraviolet",
       "type": "Pattern",
       "palette": [
@@ -1047,6 +1084,22 @@ window.adminAdditions={
       "src": "uploads/swatches/violet-vapor.webp"
     },
     {
+      "name": "Rainbow Kinetic Crayon",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Orange",
+        "Yellow",
+        "Green",
+        "Blue",
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Energetic crayon scribbles loop and spiral across a white ground in vivid red, orange, yellow, green, blue, purple and pink strands, with waxy texture and overlapping hand-drawn motion. Use it for playful graffiti prints, colorful streetwear, sketchbook patterns and artsy statement outfits.",
+      "src": "uploads/swatches/rainbow-kinetic-crayon.webp"
+    },
+    {
       "name": "Lilac Agate",
       "type": "Style",
       "palette": [
@@ -1067,6 +1120,26 @@ window.adminAdditions={
       ],
       "prompt": "Ornate steampunk clockwork style with antique brass gears, filigree scrollwork, Roman numeral clock faces, dark iron pipes and warm golden highlights. Use it for mechanical trims, corset hardware, goggle frames and layered Victorian-industrial outfit details.",
       "src": "uploads/swatches/brass-hours.webp"
+    },
+    {
+      "name": "Black Ink Barbs",
+      "type": "Pattern",
+      "palette": [
+        "Black",
+        "White"
+      ],
+      "prompt": "Bold black ink brushstrokes sweep in overlapping diagonal rows of hooked barbs and feather-like thorns across a warm cream ground, with hand-brushed tapered tips and a linocut print feel. Use it for block-print coats, stencil panels, high-contrast sleeves and graphic monochrome outfits.",
+      "src": "uploads/swatches/black-ink-barbs.webp"
+    },
+    {
+      "name": "Black Shadow Trellis",
+      "type": "Pattern",
+      "palette": [
+        "Black",
+        "Silver"
+      ],
+      "prompt": "Dark gothic trellis repeats in symmetrical quatrefoil arches of carved leaves and curling vines, rendered in charcoal and blackened silver with soft matte shadows and embossed relief. Use it for gothic gowns, ironwork armor, embossed leather panels and moody textured coats.",
+      "src": "uploads/swatches/black-shadow-trellis.webp"
     }
   ]
 };
