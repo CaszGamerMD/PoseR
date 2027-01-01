@@ -24,8 +24,7 @@ Choose **Human** or **Animal**. Each mode keeps a separate shuffle, recent poses
 
 **Animal** includes 106 cat references. Choose 1 (24 poses), 2 (22), 3 (24), or 4+ (36). Groups include 24 poses for four cats, four each for five and six, and two each for seven and eight. Select Any to shuffle across group sizes.
 
-**Human** has 302 poses. Choose Solo (98 references), Duo (72 references), Trio (72 references), or Group (60 references). Roll for a new pose or press Space. Each category shuffles independently and cycles through every reference before repeating. Search poses by name, ID or prompt. Click a pose in the list to inspect it; use **Set as active pose** to put it on the Roll page.
-
+**Human** has 302 poses. Choose Solo (98 references), Duo (72 references), Trio (72 references), or Group (60 references). Roll for a new pose or press Space. Each category shuffles independently and cycles through every reference before repeating. Search poses by name, ID or prompt. Use the **Pose subjects** filter in the search box to show only poses with a set number of subjects (Any or 1 through 8). This filter is shared with the **Pose subjects** setting on the Roll page. Click a pose in the list to inspect it; use **Set as active pose** to put it on the Roll page.
 For duos, the blue figure is A and the orange figure is B. For trios, A is red, B is blue, and C is yellow. For Group, choose Any or select 4, 5, 6, 7 or 8 people. Each human group size has twelve poses. Group roles A through H use red, blue, yellow, green, pink, orange, cyan and gray in that order. Enter names to customize the prompt. Purple outlines indicate props. Edit the wording before copying, or save the individual reference as a PNG.
 
 The 204 new mannequin references start at Solo 50, Duo 37, Trio 37, Group 31 and Cat 54. They use the WebP sheets in `motion/`. Keep this folder alongside index.html for offline use.
