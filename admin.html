@@ -94,6 +94,16 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 .extractActions{display:flex;flex-direction:column;gap:8px;align-items:flex-start;flex:1 1 180px}
 .extractActions strong{font-size:16px}
 .extractActions button{width:auto}
+.queueCard{margin:0 0 18px}
+.queueList{display:flex;gap:16px;flex-wrap:wrap;padding-top:8px}
+.queueItem{position:relative;width:118px}
+.queueOpen{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;padding:6px;text-align:left;font-size:12px}
+.queueOpen img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;background:#fff;border:1px solid var(--line)}
+.queueOpen span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.queueOpen small{font:700 10px ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.queueItem[data-active=true] .queueOpen{background:var(--press-bg);color:var(--press-fg);box-shadow:0 3px var(--shadow)}
+.queueItem[data-active=true] .queueOpen small{color:inherit;opacity:.8}
+.queueRemove{position:absolute;top:-9px;right:-9px;width:26px;height:26px;padding:0;border-radius:50%;font-size:15px;line-height:1;background:var(--surface);box-shadow:0 2px var(--shadow)}
 @media(max-width:860px){.editor{grid-template-columns:1fr}}
 @media(max-width:720px){.connGrid,.connGrid.two{grid-template-columns:1fr}header{padding:18px 0}h1{font-size:25px}.card{padding:16px}}
 @media(max-width:480px){.pair{grid-template-columns:1fr}}
@@ -140,18 +150,26 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 <div class="tabs" role="tablist" aria-label="Add a new reference">
 <button role="tab" id="tabPose" type="button" aria-selected="true" aria-controls="panePose">Add pose</button>
 <button role="tab" id="tabOutfit" type="button" aria-selected="false" aria-controls="paneOutfit">Add outfit</button>
+<button role="tab" id="tabSwatch" type="button" aria-selected="false" aria-controls="paneSwatch">Add swatch</button>
 </div>
+
+<section class="card queueCard" id="queueCard" hidden>
+<div class="cardHead"><h2>Image queue</h2><span class="badge" id="queueBadge">Empty</span></div>
+<p class="hint">Pick several images and they wait here, ready to process. Click one to load it into the crop box and fill in its details. Publish it and the next queued image opens. The queue clears when you reload the page.</p>
+<div class="queueList" id="queueList"></div>
+<div class="row" id="queueClearRow" hidden><button id="queueClear" type="button">Clear waiting images</button></div>
+</section>
 
 <div id="panePose" role="tabpanel" aria-labelledby="tabPose">
 <div class="editor">
 <div class="card visual">
 <h2>Pose image</h2>
 <p class="hint">Upload one picture of the pose. The crop box stays square so it fits the pose card.</p>
-<div class="drop" id="poseDrop" tabindex="0" role="button" aria-label="Choose a pose image"><strong>Choose or drop an image</strong><span>PNG, JPG or WebP</span></div>
-<input type="file" id="poseFile" accept="image/*" hidden>
+<div class="drop" id="poseDrop" tabindex="0" role="button" aria-label="Choose one or more pose images"><strong>Choose or drop images</strong><span>PNG, JPG or WebP · you can add more than one</span></div>
+<input type="file" id="poseFile" accept="image/*" multiple hidden>
 <div id="poseCropUI" hidden>
 <div class="stageWrap"><div class="stage" id="poseStage"><img id="poseImg" alt="Selected pose image"><div class="cropBox" id="poseBox"><span class="handle" aria-hidden="true"></span></div></div></div>
-<div class="stageBar"><span class="hint">Drag the box to move it. Drag the round handle to resize.</span><button id="poseReset" type="button">Reset crop</button><button id="poseReplace" type="button">Change image</button></div>
+<div class="stageBar"><span class="hint">Drag the box to move it. Drag the round handle to resize.</span><button id="poseAdd" type="button">Add more</button><button id="poseReset" type="button">Reset crop</button><button id="poseReplace" type="button">Change image</button></div>
 <div class="preview"><canvas id="posePreview" width="200" height="200" aria-hidden="true"></canvas><div class="previewMeta"><small>Cropped preview</small><strong>640 × 640 px</strong><span class="hint">Only the cropped square is saved.</span></div></div>
 </div>
 </div>
@@ -197,11 +215,11 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 <hr class="divider">
 <h2 id="outfitHeading">Outfit image</h2>
 <p class="hint">Upload the front and back sheet. The crop box stays square so it fits the outfit sheet format.</p>
-<div class="drop" id="outfitDrop" tabindex="0" role="button" aria-label="Choose an outfit image"><strong>Choose or drop an image</strong><span>PNG, JPG or WebP</span></div>
-<input type="file" id="outfitFile" accept="image/*" hidden>
+<div class="drop" id="outfitDrop" tabindex="0" role="button" aria-label="Choose one or more outfit images"><strong>Choose or drop images</strong><span>PNG, JPG or WebP · you can add more than one</span></div>
+<input type="file" id="outfitFile" accept="image/*" multiple hidden>
 <div id="outfitCropUI" hidden>
 <div class="stageWrap"><div class="stage" id="outfitStage"><img id="outfitImg" alt="Selected outfit image"><div class="cropBox" id="outfitBox"><span class="handle" aria-hidden="true"></span></div></div></div>
-<div class="stageBar"><span class="hint">Drag the box to move it. Drag the round handle to resize.</span><button id="outfitReset" type="button">Reset crop</button><button id="outfitReplace" type="button">Change image</button></div>
+<div class="stageBar"><span class="hint">Drag the box to move it. Drag the round handle to resize.</span><button id="outfitAdd" type="button">Add more</button><button id="outfitReset" type="button">Reset crop</button><button id="outfitReplace" type="button">Change image</button></div>
 <div class="preview"><canvas id="outfitPreview" width="200" height="200" aria-hidden="true"></canvas><div class="previewMeta"><small>Cropped preview</small><strong>1024 × 1024 px</strong><span class="hint">Only the cropped square is saved.</span></div></div>
 </div>
 </div>
@@ -219,6 +237,32 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 <label>Name<input id="outfitName" maxlength="80" required placeholder="e.g. Aurora Drift"></label>
 <label>Prompt<textarea id="outfitPrompt" required placeholder="Describe the outfit, footwear and accessories."></textarea></label>
 <div class="publishRow"><button class="primary" type="submit" id="outfitPublish">Publish outfit</button><span class="status" id="outfitStatus" role="status" aria-live="polite"></span></div>
+</form>
+</div>
+</div>
+
+<div id="paneSwatch" role="tabpanel" aria-labelledby="tabSwatch" hidden>
+<div class="editor">
+<div class="card visual">
+<h2>Swatch image</h2>
+<p class="hint">Upload a pattern or style swatch. The crop box stays square so it fits the swatch card on the site.</p>
+<div class="drop" id="swatchDrop" tabindex="0" role="button" aria-label="Choose one or more swatch images"><strong>Choose or drop images</strong><span>PNG, JPG or WebP · you can add more than one</span></div>
+<input type="file" id="swatchFile" accept="image/*" multiple hidden>
+<div id="swatchCropUI" hidden>
+<div class="stageWrap"><div class="stage" id="swatchStage"><img id="swatchImg" alt="Selected swatch image"><div class="cropBox" id="swatchBox"><span class="handle" aria-hidden="true"></span></div></div></div>
+<div class="stageBar"><span class="hint">Drag the box to move it. Drag the round handle to resize.</span><button id="swatchAdd" type="button">Add more</button><button id="swatchReset" type="button">Reset crop</button><button id="swatchReplace" type="button">Change image</button></div>
+<div class="preview"><canvas id="swatchPreview" width="200" height="200" aria-hidden="true"></canvas><div class="previewMeta"><small>Cropped preview</small><strong>512 × 512 px</strong><span class="hint">Only the cropped square is saved.</span></div></div>
+</div>
+</div>
+<form class="card fields" id="swatchForm" novalidate>
+<h2>Swatch details</h2>
+<div class="pair">
+<label>Type<select id="swatchKindSelect"><option value="Pattern">Pattern</option><option value="Style">Style</option></select></label>
+<label>Name<input id="swatchName" maxlength="80" required placeholder="e.g. Melon Rind Stripe"></label>
+</div>
+<div><span class="fieldTitle">Colors</span><div class="chips" id="swatchPalette" role="group" aria-label="Swatch colors"></div><p class="hint" id="swatchPaletteHint"></p></div>
+<label>Prompt<textarea id="swatchPrompt" required placeholder="Describe the pattern or style: repeats, lines, textures and how to use it."></textarea></label>
+<div class="publishRow"><button class="primary" type="submit" id="swatchPublish">Publish swatch</button><span class="status" id="swatchStatus" role="status" aria-live="polite"></span></div>
 </form>
 </div>
 </div>
@@ -256,7 +300,7 @@ themeBtn.onclick = () => {
 syncTheme();
 
 // Tabs.
-const tabs = {pose: [$('#tabPose'), $('#panePose')], outfit: [$('#tabOutfit'), $('#paneOutfit')]};
+const tabs = {pose: [$('#tabPose'), $('#panePose')], outfit: [$('#tabOutfit'), $('#paneOutfit')], swatch: [$('#tabSwatch'), $('#paneSwatch')]};
 function showTab(name) {
   for (const key of Object.keys(tabs)) {
     const [tab, pane] = tabs[key];
@@ -267,6 +311,7 @@ function showTab(name) {
 }
 $('#tabPose').onclick = () => showTab('pose');
 $('#tabOutfit').onclick = () => showTab('outfit');
+$('#tabSwatch').onclick = () => showTab('swatch');
 
 // Settings: GitHub publishing and image editor.
 const repoInput = $('#repo'), branchInput = $('#branch'), tokenInput = $('#token'), rememberInput = $('#remember');
@@ -382,7 +427,8 @@ function normalizeAdditions(o) {
   return {
     poses: Array.isArray(o && o.poses) ? o.poses : [],
     outfits: Array.isArray(o && o.outfits) ? o.outfits : [],
-    maleOutfits: Array.isArray(o && o.maleOutfits) ? o.maleOutfits : []
+    maleOutfits: Array.isArray(o && o.maleOutfits) ? o.maleOutfits : [],
+    swatches: Array.isArray(o && o.swatches) ? o.swatches : []
   };
 }
 function parseAdditions(text) {
@@ -423,7 +469,7 @@ async function putFile(c, path, base64, message, sha) {
 async function appendAdditions(c, patch, message) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const cur = await readAdditionsFromGitHub(c);
-    for (const key of ['poses', 'outfits', 'maleOutfits']) {
+    for (const key of ['poses', 'outfits', 'maleOutfits', 'swatches']) {
       if (patch[key]) cur.data[key].push(...patch[key]);
     }
     try {
@@ -447,6 +493,7 @@ function usedPaths(data) {
   const set = new Set();
   for (const p of data.poses) if (p.sheet) set.add(p.sheet);
   for (const o of [...data.outfits, ...data.maleOutfits]) if (o.src) set.add(o.src);
+  for (const s of data.swatches) if (s.src) set.add(s.src);
   return set;
 }
 async function freePath(c, base, used) {
@@ -526,28 +573,31 @@ const MALE_STYLES = ['Vest', 'Cape', 'Poncho', 'Jacket', 'Coat', 'Tunic'];
 const COLOR_HEX = {Black: '#191a21', Blue: '#56c8fb', Brown: '#89462e', Gold: '#efbd45', Green: '#4bb85e', Orange: '#ff872f', Pink: '#ff459a', Purple: '#903ace', Red: '#e91837', Silver: '#bec2cb', Teal: '#0fb5ad', White: '#fff', Yellow: '#ffe526'};
 for (const s of STYLES) $('#outfitStyle').add(new Option(s, s));
 for (const s of MALE_STYLES) { const o = document.createElement('option'); o.value = s; $('#maleStyleList').append(o); }
-const paletteWrap = $('#palette'), paletteHint = $('#paletteHint');
-let palette = [];
-for (const [name, hex] of Object.entries(COLOR_HEX)) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'chip'; b.dataset.color = name; b.setAttribute('aria-pressed', 'false');
-  const dot = document.createElement('i'); dot.style.background = hex;
-  b.append(dot, document.createTextNode(name));
-  b.onclick = () => {
-    const i = palette.indexOf(name);
-    if (i >= 0) palette.splice(i, 1); else palette.push(name);
-    syncPalette();
-  };
-  paletteWrap.append(b);
+function createPalettePicker(wrap, hint, emptyText) {
+  let picked = [];
+  function sync() {
+    for (const b of wrap.children) b.setAttribute('aria-pressed', String(picked.includes(b.dataset.color)));
+    hint.textContent = picked.length
+      ? 'Primary color: ' + picked[0] + (picked.length > 1 ? ' · Also: ' + picked.slice(1).join(', ') : '')
+      : emptyText;
+  }
+  for (const [name, hex] of Object.entries(COLOR_HEX)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.color = name; b.setAttribute('aria-pressed', 'false');
+    const dot = document.createElement('i'); dot.style.background = hex;
+    b.append(dot, document.createTextNode(name));
+    b.onclick = () => {
+      const i = picked.indexOf(name);
+      if (i >= 0) picked.splice(i, 1); else picked.push(name);
+      sync();
+    };
+    wrap.append(b);
+  }
+  sync();
+  return {values: () => [...picked], clear() { picked = []; sync(); }};
 }
-function syncPalette() {
-  for (const b of paletteWrap.children) b.setAttribute('aria-pressed', String(palette.includes(b.dataset.color)));
-  paletteHint.textContent = palette.length
-    ? 'Primary color: ' + palette[0] + (palette.length > 1 ? ' · Also: ' + palette.slice(1).join(', ') : '')
-    : 'Pick all colors that apply. The first color you pick is the primary color.';
-}
-function clearPalette() { palette = []; syncPalette(); }
-syncPalette();
+const outfitColors = createPalettePicker($('#palette'), $('#paletteHint'), 'Pick all colors that apply. The first color you pick is the primary color.');
+const swatchColors = createPalettePicker($('#swatchPalette'), $('#swatchPaletteHint'), 'Pick all colors that apply. The first color you pick is the primary color.');
 const outfitModel = $('#outfitModel'), outfitOwner = $('#outfitOwner');
 function syncOutfitModel() {
   const male = outfitModel.value === 'male';
@@ -663,30 +713,210 @@ function createCropper(opts) {
 
 function wirePicker(cfg) {
   const cropper = cfg.cropper, drop = cfg.drop, input = cfg.input, statusEl = cfg.statusEl;
-  const open = () => input.click();
-  drop.addEventListener('click', open);
-  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-  cfg.replaceBtn.addEventListener('click', open);
+  const pick = mode => { input.dataset.mode = mode; input.click(); };
+  drop.addEventListener('click', () => pick('add'));
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick('add'); } });
+  cfg.addBtn.addEventListener('click', () => pick('add'));
+  cfg.replaceBtn.addEventListener('click', () => pick('replace'));
   cfg.resetBtn.addEventListener('click', () => cropper.resetCrop());
-  async function take(file) {
-    if (!file) return;
-    try { await cropper.load(file); setStatus(statusEl, ''); }
-    catch (err) { setStatus(statusEl, err.message || ('Could not open that ' + cfg.label + ' image.'), 'err'); }
-  }
-  input.addEventListener('change', () => { const f = input.files && input.files[0]; take(f); input.value = ''; });
+  input.addEventListener('change', async () => {
+    const files = [...(input.files || [])];
+    input.value = '';
+    const mode = input.dataset.mode || 'add';
+    input.dataset.mode = 'add';
+    if (!files.length) return;
+    if (mode === 'replace') await replaceActiveImage(cfg.type, files[0]);
+    else addFilesToQueue(files, cfg.type);
+  });
   for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); });
   for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); });
   drop.addEventListener('drop', e => {
-    const file = [...(e.dataTransfer.files || [])].find(f => f.type.startsWith('image/'));
-    if (!file) { setStatus(statusEl, 'Drop an image file (PNG, JPG or WebP).', 'err'); return; }
-    take(file);
+    const files = [...(e.dataTransfer.files || [])];
+    if (!files.some(f => f.type.startsWith('image/'))) { setStatus(statusEl, 'Drop image files (PNG, JPG or WebP).', 'err'); return; }
+    addFilesToQueue(files, cfg.type);
   });
 }
 
 const poseCropper = createCropper({img: $('#poseImg'), box: $('#poseBox'), preview: $('#posePreview'), drop: $('#poseDrop'), cropUI: $('#poseCropUI'), outSize: 640});
-wirePicker({cropper: poseCropper, drop: $('#poseDrop'), input: $('#poseFile'), replaceBtn: $('#poseReplace'), resetBtn: $('#poseReset'), statusEl: $('#poseStatus'), label: 'pose'});
 const outfitCropper = createCropper({img: $('#outfitImg'), box: $('#outfitBox'), preview: $('#outfitPreview'), drop: $('#outfitDrop'), cropUI: $('#outfitCropUI'), outSize: 1024});
-wirePicker({cropper: outfitCropper, drop: $('#outfitDrop'), input: $('#outfitFile'), replaceBtn: $('#outfitReplace'), resetBtn: $('#outfitReset'), statusEl: $('#outfitStatus'), label: 'outfit'});
+const swatchCropper = createCropper({img: $('#swatchImg'), box: $('#swatchBox'), preview: $('#swatchPreview'), drop: $('#swatchDrop'), cropUI: $('#swatchCropUI'), outSize: 512});
+const croppers = {pose: poseCropper, outfit: outfitCropper, swatch: swatchCropper};
+const statusByType = {pose: $('#poseStatus'), outfit: $('#outfitStatus'), swatch: $('#swatchStatus')};
+const TYPE_LABEL = {pose: 'Pose', outfit: 'Outfit', swatch: 'Swatch'};
+
+// Image queue: images wait here, ready to crop and fill in later.
+const pendingQueue = [];
+const activeItem = {pose: null, outfit: null, swatch: null};
+let queueSeq = 0;
+
+function queueItem(type, file) {
+  return {id: ++queueSeq, type, name: file.name || (type + '-image'), file, url: URL.createObjectURL(file)};
+}
+function setQueueStatus(type, text, kind) {
+  const el = statusByType[type];
+  if (el) setStatus(el, text, kind);
+}
+function renderQueue() {
+  const active = ['pose', 'outfit', 'swatch'].map(t => activeItem[t]).filter(Boolean);
+  const all = [...active, ...pendingQueue];
+  const card = $('#queueCard'), list = $('#queueList');
+  card.hidden = all.length === 0;
+  const badge = $('#queueBadge');
+  const parts = [];
+  if (active.length) parts.push(active.length + ' editing');
+  if (pendingQueue.length) parts.push(pendingQueue.length + ' waiting');
+  badge.textContent = parts.join(' · ') || 'Empty';
+  badge.dataset.on = String(active.length + pendingQueue.length > 0);
+  $('#queueClearRow').hidden = pendingQueue.length === 0;
+  list.replaceChildren(...all.map(item => {
+    const wrap = document.createElement('div');
+    wrap.className = 'queueItem';
+    const isActive = activeItem[item.type] === item;
+    wrap.dataset.active = String(isActive);
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'queueOpen';
+    open.title = isActive ? 'Editing ' + item.name : 'Crop and describe ' + item.name;
+    const thumb = document.createElement('img');
+    thumb.src = item.url; thumb.alt = '';
+    const name = document.createElement('span');
+    name.textContent = item.name;
+    const meta = document.createElement('small');
+    meta.textContent = TYPE_LABEL[item.type] + (isActive ? ' · Editing' : ' · Waiting');
+    open.append(thumb, name, meta);
+    open.onclick = () => {
+      if (activeItem[item.type] === item) {
+        showTab(item.type);
+        $('#' + item.type + 'Form').scrollIntoView({behavior: 'smooth', block: 'center'});
+      } else {
+        openQueueItem(item.id);
+      }
+    };
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'queueRemove';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', 'Remove ' + item.name + ' from the queue');
+    remove.onclick = () => removeQueueItem(item.id);
+    wrap.append(open, remove);
+    return wrap;
+  }));
+}
+function resetFieldsFor(type) {
+  if (type === 'pose') {
+    $('#poseName').value = '';
+    $('#posePrompt').value = '';
+    updatePoseId(true);
+  } else if (type === 'outfit') {
+    $('#outfitName').value = '';
+    $('#outfitPrompt').value = '';
+    outfitColors.clear();
+  } else {
+    $('#swatchName').value = '';
+    $('#swatchPrompt').value = '';
+    swatchColors.clear();
+  }
+}
+async function openQueueItem(id) {
+  const idx = pendingQueue.findIndex(i => i.id === id);
+  if (idx < 0) return false;
+  const item = pendingQueue[idx], type = item.type, cropper = croppers[type];
+  showTab(type);
+  try {
+    await cropper.load(item.file);
+  } catch (err) {
+    pendingQueue.splice(idx, 1);
+    URL.revokeObjectURL(item.url);
+    renderQueue();
+    setQueueStatus(type, (err && err.message) || 'That image could not be opened.', 'err');
+    return false;
+  }
+  pendingQueue.splice(idx, 1);
+  const prev = activeItem[type];
+  if (prev) pendingQueue.unshift(prev);
+  activeItem[type] = item;
+  resetFieldsFor(type);
+  renderQueue();
+  setQueueStatus(type, '');
+  return true;
+}
+function addFilesToQueue(files, type) {
+  const images = [...files].filter(f => f && f.type && f.type.startsWith('image/'));
+  if (!images.length) {
+    setQueueStatus(type, 'Choose image files (PNG, JPG or WebP).', 'err');
+    return;
+  }
+  for (const file of images) pendingQueue.push(queueItem(type, file));
+  renderQueue();
+  if (!activeItem[type]) {
+    const first = pendingQueue.find(i => i.type === type);
+    if (first) openQueueItem(first.id);
+  } else {
+    const waiting = pendingQueue.filter(i => i.type === type).length;
+    setQueueStatus(type, images.length + (images.length === 1 ? ' image added' : ' images added') + ' to the queue. ' + waiting + ' waiting.', 'ok');
+  }
+}
+async function replaceActiveImage(type, file) {
+  if (!file) return;
+  if (!file.type || !file.type.startsWith('image/')) {
+    setQueueStatus(type, 'Choose an image file (PNG, JPG or WebP).', 'err');
+    return;
+  }
+  const item = activeItem[type];
+  if (!item) { addFilesToQueue([file], type); return; }
+  try {
+    await croppers[type].load(file);
+  } catch (err) {
+    setQueueStatus(type, (err && err.message) || 'That image could not be opened.', 'err');
+    return;
+  }
+  URL.revokeObjectURL(item.url);
+  item.file = file;
+  item.name = file.name || item.name;
+  item.url = URL.createObjectURL(file);
+  renderQueue();
+  setQueueStatus(type, '');
+}
+function removeQueueItem(id) {
+  const type = ['pose', 'outfit', 'swatch'].find(t => activeItem[t] && activeItem[t].id === id);
+  if (type) {
+    const item = activeItem[type];
+    activeItem[type] = null;
+    URL.revokeObjectURL(item.url);
+    croppers[type].clear();
+    resetFieldsFor(type);
+    setQueueStatus(type, '');
+    renderQueue();
+    return;
+  }
+  const i = pendingQueue.findIndex(item => item.id === id);
+  if (i >= 0) {
+    const [item] = pendingQueue.splice(i, 1);
+    URL.revokeObjectURL(item.url);
+    renderQueue();
+  }
+}
+async function finishActive(type) {
+  const item = activeItem[type];
+  if (item) {
+    activeItem[type] = null;
+    URL.revokeObjectURL(item.url);
+  }
+  renderQueue();
+  const next = pendingQueue.find(i => i.type === type);
+  if (!next) return {loaded: false, failed: false};
+  const ok = await openQueueItem(next.id);
+  return ok ? {loaded: true, failed: false} : {loaded: false, failed: true};
+}
+$('#queueClear').onclick = () => {
+  while (pendingQueue.length) URL.revokeObjectURL(pendingQueue.pop().url);
+  renderQueue();
+};
+
+wirePicker({type: 'pose', cropper: poseCropper, drop: $('#poseDrop'), input: $('#poseFile'), addBtn: $('#poseAdd'), replaceBtn: $('#poseReplace'), resetBtn: $('#poseReset'), statusEl: $('#poseStatus')});
+wirePicker({type: 'outfit', cropper: outfitCropper, drop: $('#outfitDrop'), input: $('#outfitFile'), addBtn: $('#outfitAdd'), replaceBtn: $('#outfitReplace'), resetBtn: $('#outfitReset'), statusEl: $('#outfitStatus')});
+wirePicker({type: 'swatch', cropper: swatchCropper, drop: $('#swatchDrop'), input: $('#swatchFile'), addBtn: $('#swatchAdd'), replaceBtn: $('#swatchReplace'), resetBtn: $('#swatchReset'), statusEl: $('#swatchStatus')});
+renderQueue();
 
 function resetPoseForm() {
   $('#poseName').value = '';
@@ -697,8 +927,14 @@ function resetPoseForm() {
 function resetOutfitForm() {
   $('#outfitName').value = '';
   $('#outfitPrompt').value = '';
-  clearPalette();
+  outfitColors.clear();
   outfitCropper.clear();
+}
+function resetSwatchForm() {
+  $('#swatchName').value = '';
+  $('#swatchPrompt').value = '';
+  swatchColors.clear();
+  swatchCropper.clear();
 }
 
 // Extract an outfit-only image from source artwork with the Gemini image model.
@@ -816,9 +1052,15 @@ async function useExtractedOutfit() {
     const blob = await (await fetch(extractResultUrl)).blob();
     const type = blob.type || 'image/png';
     const ext = type.includes('jpeg') ? 'jpg' : type.includes('webp') ? 'webp' : 'png';
-    await outfitCropper.load(new File([blob], 'outfit-only.' + ext, {type}));
-    setStatus($('#outfitStatus'), 'Outfit image loaded. Check the crop, fill in the outfit details and publish.', 'ok');
-    $('#outfitHeading').scrollIntoView({behavior: 'smooth', block: 'center'});
+    const file = new File([blob], 'outfit-only.' + ext, {type});
+    const item = queueItem('outfit', file);
+    pendingQueue.push(item);
+    renderQueue();
+    const ok = await openQueueItem(item.id);
+    if (ok) {
+      setStatus($('#outfitStatus'), 'Outfit image loaded. Check the crop, fill in the outfit details and publish.', 'ok');
+      $('#outfitHeading').scrollIntoView({behavior: 'smooth', block: 'center'});
+    }
   } catch (err) {
     setStatus(extractStatus, 'Could not load that image into the crop box: ' + (err && err.message ? err.message : err), 'err');
   }
@@ -869,8 +1111,10 @@ $('#poseForm').addEventListener('submit', async e => {
     await putFile(c, path, dataUrlToBase64(image), 'Add pose image: ' + name);
     const entry = {id, ...(animal ? {animal: true} : {}), count, name, prompt, sheet: path, row: 1, column: 1, columns: 1, rows: 1};
     addState = await appendAdditions(c, {poses: [entry]}, 'Add pose: ' + id + ' ' + name);
-    setStatus(status, 'Published ' + id + ' — ' + name + '. The site shows it in about a minute.', 'ok');
     resetPoseForm();
+    const next = await finishActive('pose');
+    const note = next.loaded ? ' Next queued image loaded.' : next.failed ? ' The next queued image could not be opened.' : '';
+    setStatus(status, 'Published ' + id + ' — ' + name + '. The site shows it in about a minute.' + note, next.failed ? 'err' : 'ok');
   } catch (err) {
     setStatus(status, err && err.message ? err.message : String(err), 'err');
   } finally {
@@ -896,7 +1140,8 @@ $('#outfitForm').addEventListener('submit', async e => {
     if (!name) throw new Error('Enter a name for the outfit.');
     if (!prompt) throw new Error('Enter the outfit prompt.');
     if (!style) throw new Error(model === 'male' ? 'Enter the outfit style.' : 'Choose a style.');
-    if (!palette.length) throw new Error('Pick at least one color.');
+    const picked = outfitColors.values();
+    if (!picked.length) throw new Error('Pick at least one color.');
     setStatus(status, 'Publishing outfit to GitHub…', 'busy');
     const cur = await readAdditionsFromGitHub(c);
     const image = outfitCropper.getDataURL();
@@ -904,11 +1149,48 @@ $('#outfitForm').addEventListener('submit', async e => {
     const path = await freePath(c, 'uploads/outfits/' + prefix + slug(name) + '.webp', usedPaths(cur.data));
     await putFile(c, path, dataUrlToBase64(image), 'Add outfit image: ' + name);
     const entry = model === 'male'
-      ? {name, owner: 'Casz', style, palette: [...palette], prompt, src: path}
-      : {name, owner, style, palette: [...palette], prompt, collection: 'Admin', src: path};
+      ? {name, owner: 'Casz', style, palette: picked, prompt, src: path}
+      : {name, owner, style, palette: picked, prompt, collection: 'Admin', src: path};
     addState = await appendAdditions(c, model === 'male' ? {maleOutfits: [entry]} : {outfits: [entry]}, 'Add outfit: ' + owner + ' ' + name);
-    setStatus(status, 'Published "' + name + '". The site shows it in about a minute.', 'ok');
     resetOutfitForm();
+    const next = await finishActive('outfit');
+    const note = next.loaded ? ' Next queued image loaded.' : next.failed ? ' The next queued image could not be opened.' : '';
+    setStatus(status, 'Published "' + name + '". The site shows it in about a minute.' + note, next.failed ? 'err' : 'ok');
+  } catch (err) {
+    setStatus(status, err && err.message ? err.message : String(err), 'err');
+  } finally {
+    publishing = false; btn.disabled = false;
+  }
+});
+
+// Publish a pattern or style swatch.
+$('#swatchForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#swatchPublish'), status = $('#swatchStatus');
+  if (publishing) return;
+  publishing = true; btn.disabled = true;
+  try {
+    const c = creds();
+    validateCreds(c);
+    if (!swatchCropper.hasImage()) throw new Error('Choose a swatch image first.');
+    const type = $('#swatchKindSelect').value === 'Style' ? 'Style' : 'Pattern';
+    const name = $('#swatchName').value.trim();
+    const prompt = $('#swatchPrompt').value.trim();
+    const picked = swatchColors.values();
+    if (!name) throw new Error('Enter a name for the swatch.');
+    if (!prompt) throw new Error('Enter the swatch prompt.');
+    if (!picked.length) throw new Error('Pick at least one color.');
+    setStatus(status, 'Publishing swatch to GitHub…', 'busy');
+    const cur = await readAdditionsFromGitHub(c);
+    const image = swatchCropper.getDataURL();
+    const path = await freePath(c, 'uploads/swatches/' + slug(name) + '.webp', usedPaths(cur.data));
+    await putFile(c, path, dataUrlToBase64(image), 'Add swatch image: ' + name);
+    const entry = {name, type, palette: picked, prompt, src: path};
+    addState = await appendAdditions(c, {swatches: [entry]}, 'Add swatch: ' + name);
+    resetSwatchForm();
+    const next = await finishActive('swatch');
+    const note = next.loaded ? ' Next queued image loaded.' : next.failed ? ' The next queued image could not be opened.' : '';
+    setStatus(status, 'Published swatch "' + name + '". The site shows it in about a minute.' + note, next.failed ? 'err' : 'ok');
   } catch (err) {
     setStatus(status, err && err.message ? err.message : String(err), 'err');
   } finally {

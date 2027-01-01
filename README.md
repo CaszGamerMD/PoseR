@@ -29,6 +29,10 @@ The first ten [gallery](https://www.deviantart.com/melonimusic/gallery/104985114
 - Ember Alloy includes Rider and Road. Lunar Embrace includes Lunar Eclipse and Lunar Orbit. Emberveil Kiss includes Autumn and Dusk.
 - Honeycomb Lounge and Prism Rush each have one sheet.
 
+## Pattern and Style Swatches
+
+Open [Swatches](https://caszgamermd.github.io/PoseR/#swatches) (or the Swatches tab) to browse pattern and style references added from the admin panel. Filter by type (Pattern or Style) and color, search by name or prompt, roll a random swatch, save the swatch as a PNG, or copy its editable prompt. Swatches live in `additions.js` under `swatches`.
+
 ## Admin panel
 
 Open https://caszgamermd.github.io/PoseR/admin.html to add poses and outfits without editing code. Upload an image, drag the square crop box, fill in the details, and click Publish. The panel saves the cropped image under `uploads/` and adds the entry to `additions.js` in the repo. GitHub Pages shows the new entry in about a minute.
@@ -39,8 +43,10 @@ To turn artwork or a photo of a character into an outfit-only reference, use **E
 
 - A new pose image is square and saved at 640 x 640. Pick Human or Animal, the character count, a name, the prompt and the reference ID.
 - A new outfit image is square and saved at 1024 x 1024. Pick the wardrobe (Female or Male), owner, style, colors, name and prompt.
-- The panel reads `index.html` to suggest the next free pose ID. It writes `uploads/poses/...webp`, `uploads/outfits/...webp` and `additions.js` with the GitHub API.
+- A new swatch image is square and saved at 512 x 512. Pick Pattern or Style, a name, colors and a prompt.
+- You can queue several images at once. Choose or drop multiple files in any Add tab, or click Add more while editing. Queued images wait in the Image queue card. Click one to load it into the crop box and fill in its details. After you publish, the next queued image of the same type opens. The queue clears when you reload the page.
+- The panel reads `index.html` to suggest the next free pose ID. It writes `uploads/poses/...webp`, `uploads/outfits/...webp`, `uploads/swatches/...webp` and `additions.js` with the GitHub API.
 
 ## Updating the catalog
 
-GitHub Pages serves the root of main. The page includes the original artwork and prompts. Keep batch1.js, batch2.js, casz.js and additions.js alongside it for the additional collections. Use the admin panel to add entries, or edit `additions.js` by hand: it sets `window.adminAdditions` with `poses`, `outfits` and `maleOutfits` arrays. Search for `const extra` in index.html for an example of adding a reference to the original pose list. Set count to the exact number of subjects, from 1 through 8. Add `animal: true` to a cat reference. Each button turns on once it has a reference. Use relative image paths and keep any new external files beside the HTML for offline use.
+GitHub Pages serves the root of main. The page includes the original artwork and prompts. Keep batch1.js, batch2.js, casz.js and additions.js alongside it for the additional collections. Use the admin panel to add entries, or edit `additions.js` by hand: it sets `window.adminAdditions` with `poses`, `outfits`, `maleOutfits` and `swatches` arrays. Search for `const extra` in index.html for an example of adding a reference to the original pose list. Set count to the exact number of subjects, from 1 through 8. Add `animal: true` to a cat reference. Each button turns on once it has a reference. Use relative image paths and keep any new external files beside the HTML for offline use.

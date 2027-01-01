@@ -68,10 +68,31 @@
 .contribute p{font-size:14px;line-height:1.45;margin:10px 0}
 .contribute a{color:var(--ink);font-weight:700}
 @media(max-width:720px){.rollNav{margin:0 0 16px;gap:8px}.rollNav>*{width:100%}.rollNav .tabs a{padding:9px 4px}}
+#swatchPane{margin:24px 0}
+#swatchGrid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px 34px}
+#swatchFilters,#swatchInfo{min-width:0}
+#swatchSheet{grid-row:1/3;align-self:start}
+#swatchSheet img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+#swatchSheet button{padding:8px 12px;font-size:14px;color:var(--ink)}
+#swatchFilters select{border:2px solid var(--line);border-radius:10px;color:inherit;background:var(--field);padding:10px;font:bold 15px Arial}
+#swatchLookup{margin:0 0 12px;padding:10px 12px;font-size:16px}
+#swatchRoll{background:var(--coral);color:var(--coral-ink);width:100%;box-shadow:0 4px var(--shadow);font-size:18px}
+#swatchText{height:115px}
+#swatchCopy{background:var(--press-bg);color:var(--press-fg);width:100%}
+#swatchDots{display:inline-flex;gap:4px;vertical-align:middle;margin-right:6px}
+#swatchDots i{width:16px;height:16px;border-radius:50%;border:1px solid var(--swatch)}
+#swatchRack{margin-top:26px;padding-top:16px;border-top:2px solid var(--line)}
+#swatchTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,44%),1fr));gap:14px;margin:16px 0}
+#swatchTiles button{display:block;padding:7px;font-size:14px}
+#swatchTiles img{width:100%;aspect-ratio:1;display:block;border-radius:6px;margin-bottom:7px;background:#fff;object-fit:cover}
+#swatchTiles button[aria-pressed=true]{background:var(--mint);color:var(--mint-ink);box-shadow:3px 3px var(--shadow)}
+#swatchInfo p{font-size:14px;line-height:1.45;margin:8px 0}
+#swatchEmpty{font-size:14px;line-height:1.45;color:var(--muted)}
+@media(max-width:720px){#swatchGrid{display:flex;flex-direction:column;gap:18px}#swatchSheet{order:0;margin:0}#swatchRack{margin-top:14px}}
 </style>
 <main>
 <header><h1><svg width="42" height="42" viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="10" fill="#ff815c" stroke="currentColor" stroke-width="3"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M12 12h0M30 12h0M21 21h0M12 30h0M30 30h0"/></svg>Character Roll</h1><small id="total"></small><button id="theme" type="button"></button></header>
-<div role="navigation" class="rollNav" aria-label="Character Roll"><div class="tabs"><a href="#poses">Poses</a><a href="#outfits">Outfits</a></div><details class="contribute"><summary id="submitRef">Submit a reference</summary><p>Send one pose or outfit image (up to 10 MB) for private review. Only approved designs appear here.</p><p>Google requires sign-in and records your account name, email and photo with the upload. You can choose anonymous public credit.</p><a href="https://docs.google.com/forms/d/e/1FAIpQLScGrnCyjFNQhMP-7p6lMHHWO29gENfTvdSyz36qtlNeAF5nFw/viewform" target="_blank" rel="noopener noreferrer">Open Google Form ↗</a></details></div>
+<div role="navigation" class="rollNav" aria-label="Character Roll"><div class="tabs"><a href="#poses">Poses</a><a href="#outfits">Outfits</a><a href="#swatches">Swatches</a></div><details class="contribute"><summary id="submitRef">Submit a reference</summary><p>Send one pose or outfit image (up to 10 MB) for private review. Only approved designs appear here.</p><p>Google requires sign-in and records your account name, email and photo with the upload. You can choose anonymous public credit.</p><a href="https://docs.google.com/forms/d/e/1FAIpQLScGrnCyjFNQhMP-7p6lMHHWO29gENfTvdSyz36qtlNeAF5nFw/viewform" target="_blank" rel="noopener noreferrer">Open Google Form ↗</a></details></div>
 <div id="posePane">
 <section>
 <article><canvas id="art" role="img"></canvas><div class="line"><small id="code"></small><button id="save"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>Save PNG</button></div></article>
@@ -104,6 +125,26 @@
 </div>
 <div id="rack"><div class="line"><small id="matches" aria-live="polite"></small><label>Sort <select id="sortFit"><option>Name</option><option>Style</option><option>Color</option></select></label><button id="reset">Reset</button></div>
 <div id="tiles"></div></div>
+</div>
+<div id="swatchPane" hidden>
+<div id="swatchGrid">
+<div id="swatchFilters">
+<div class="pair"><label>Type<select id="swatchType"><option value="">All types</option><option>Pattern</option><option>Style</option></select></label>
+<label>Color<select id="swatchColor"><option value="">All colors</option></select></label></div>
+<input id="swatchLookup" type="search" aria-label="Search pattern and style swatches" placeholder="Search swatches, e.g. stripes or plaid">
+<button id="swatchRoll">Roll a swatch</button>
+</div>
+<article id="swatchSheet"><img id="swatchImage" alt=""><div class="line"><small id="swatchKind"></small><button id="swatchSave">Save PNG</button></div></article>
+<div id="swatchInfo"><h2 id="swatchTitle" aria-live="polite"></h2>
+<div><span id="swatchDots"></span><span id="swatchColors"></span></div>
+<textarea id="swatchText" aria-label="Editable swatch prompt"></textarea>
+<button id="swatchCopy">Copy swatch prompt</button>
+<p id="swatchStatus" role="status"></p>
+<p>Swatches are pattern and style references added from the admin panel.</p></div>
+</div>
+<div id="swatchRack"><div class="line"><small id="swatchMatches" aria-live="polite"></small><button id="swatchReset">Reset</button></div>
+<p id="swatchEmpty" hidden>No pattern or style swatches yet. Add them from the admin panel.</p>
+<div id="swatchTiles"></div></div>
 </div></main>
 <script src="additions.js"></script>
 <script>
@@ -2717,12 +2758,88 @@ async function copyLook(both){
 }
 $('#fitCopy').onclick=()=>copyLook(false);
 $('#both').onclick=()=>copyLook(true);
+
+// Pattern and style swatches from additions.js.
+const swatchList=((window.adminAdditions||{}).swatches||[]).map(item=>({
+ ...item,
+ type:item.type==='Style'?'Style':'Pattern',
+ palette:Array.isArray(item.palette)?item.palette:[],
+ prompt:item.prompt||''
+})).filter(item=>item.src);
+const swType=$('#swatchType'),swColor=$('#swatchColor'),swLookup=$('#swatchLookup'),swImg=$('#swatchImage'),swStatus=$('#swatchStatus'),swPrompt=$('#swatchText'),swEmpty=$('#swatchEmpty');
+Object.keys(colors).forEach(v=>swColor.add(new Option(v,v)));
+let swSelected,swFiltered=[],swBag=[];
+function chooseSwatch(item){
+ if(item!==swSelected){
+  swSelected=item;
+  swStatus.textContent='';
+  swImg.src=item.src;
+  swImg.alt=item.name+' '+item.type.toLowerCase()+' swatch';
+  $('#swatchTitle').textContent=item.name;
+  $('#swatchKind').textContent=item.type+(item.palette.length?' · '+item.palette[0]+' lead color':'');
+  $('#swatchColors').textContent=item.palette.join(' · ');
+  $('#swatchDots').replaceChildren(...item.palette.filter(v=>colors[v]).map(v=>{
+   const d=document.createElement('i');d.style.background=colors[v];return d
+  }));
+  swPrompt.value=item.prompt;
+ }
+ [...$('#swatchTiles').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(swFiltered[i]===item)));
+}
+function refreshSwatches(){
+ const words=swLookup.value.toLowerCase().trim().split(/\s+/);
+ swFiltered=swatchList.filter(item=>words.every(w=>(item.name+' '+item.prompt+' '+item.type+' '+item.palette.join(' ')).toLowerCase().includes(w))&&(!swType.value||swType.value===item.type)&&(!swColor.value||item.palette.includes(swColor.value)))
+  .sort((a,b)=>a.name.localeCompare(b.name));
+ swBag=[];
+ const count=swFiltered.length;
+ $('#swatchMatches').textContent=count+' of '+swatchList.length+' swatches';
+ if(!swatchList.length){swEmpty.textContent='No pattern or style swatches yet. Add them from the admin panel.';swEmpty.hidden=false}
+ else if(!count){swEmpty.textContent='No swatches match these filters.';swEmpty.hidden=false}
+ else swEmpty.hidden=true;
+ $('#swatchRoll').disabled=count<2;
+ $('#swatchRoll').textContent=count>1?'Roll a swatch':count?'Only matching swatch':'No matches — clear search or filters';
+ $('#swatchSheet').hidden=$('#swatchInfo').hidden=!count;
+ $('#swatchTiles').replaceChildren(...swFiltered.map(item=>{
+  const b=document.createElement('button'),pic=new Image();
+  pic.loading='lazy';pic.src=item.src;pic.alt='';b.append(pic,item.name);
+  b.onclick=()=>{chooseSwatch(item);swBag=[];$('#swatchSheet').scrollIntoView({block:'nearest'})};
+  return b
+ }));
+ if(count)chooseSwatch(swFiltered.includes(swSelected)?swSelected:swFiltered[0]);
+}
+$('#swatchRoll').onclick=()=>{
+ if(!swBag.length)swBag=swFiltered.filter(x=>x!==swSelected);
+ if(!swBag.length)return;
+ const item=swBag.splice(Math.floor(Math.random()*swBag.length),1)[0];
+ if(item)chooseSwatch(item);
+};
+$('#swatchSave').onclick=async()=>{
+ const item=swSelected;
+ await swImg.decode();
+ if(item!==swSelected)return;
+ const c=document.createElement('canvas'),link=document.createElement('a');
+ c.width=swImg.naturalWidth;c.height=swImg.naturalHeight;c.getContext('2d').drawImage(swImg,0,0);
+ link.download=(item.name||'swatch')+'.png';link.href=c.toDataURL();link.click();
+};
+$('#swatchCopy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(swPrompt.value);swStatus.textContent='Swatch prompt copied!'}
+ catch{
+  swPrompt.select();
+  if(document.execCommand('copy'))swStatus.textContent='Copied!';
+  else swStatus.textContent='Copy the selected text below manually.';
+ }
+};
+swLookup.oninput=swType.onchange=swColor.onchange=refreshSwatches;
+$('#swatchReset').onclick=()=>{swLookup.value=swType.value=swColor.value='';refreshSwatches()};
+
 function route(){
- const open=['#outfits','#batch1','#batch2'].includes(location.hash);
- $('#posePane').hidden=open;$('#closet').hidden=!open;
- $('#total').textContent=open?activeLooks.length+' outfit sheets':poses.length+' pose references';
- document.querySelectorAll('.tabs a').forEach((a,i)=>i===Number(open)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const hash=location.hash;
+ const sw=hash==='#swatches';
+ const open=['#outfits','#batch1','#batch2'].includes(hash);
+ $('#posePane').hidden=open||sw;$('#closet').hidden=!open;$('#swatchPane').hidden=!sw;
+ $('#total').textContent=sw?swatchList.length+(swatchList.length===1?' swatch':' swatches'):open?activeLooks.length+' outfit sheets':poses.length+' pose references';
+ document.querySelectorAll('.tabs a').forEach((a,i)=>i===(sw?2:open?1:0)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(open&&!selected){refresh();choose(looks[2])}
+ if(sw&&!swSelected)refreshSwatches();
 }
 window.addEventListener('hashchange',route);route();
 })();
