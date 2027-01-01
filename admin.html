@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Character Roll Admin</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('roll-theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<style>
+:root{color-scheme:dark;--ink:#e9f1f3;--line:#54737f;--mint:#99ebca;--mint-ink:#10262b;--coral:#ff815c;--coral-ink:#192d36;--bg:#0d181d;--grid:#99ebca0a;--surface:#15252c;--field:#0f1c22;--fieldarea:#0f1c22;--press-bg:#99ebca;--press-fg:#10262b;--shadow:#03090c;--muted:#93a8ae;--swatch:#ffffff40;--ok:#99ebca;--bad:#ff9b7e}
+:root[data-theme=light]{color-scheme:light;--ink:#192d36;--line:#192d36;--mint:#99ebca;--mint-ink:#192d36;--coral:#ff815c;--coral-ink:#192d36;--bg:#f8f6ec;--grid:#3854560b;--surface:#ffffff;--field:#ffffff;--fieldarea:#fffefa;--press-bg:#192d36;--press-fg:#ffffff;--shadow:#192d36;--muted:#46545a;--swatch:#192d3640;--ok:#127a5a;--bad:#b4311a}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;margin:0;font:16px Arial,sans-serif}
+main{width:min(1100px,94%);margin:0 auto 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:26px 0 20px;border-bottom:2px solid var(--line)}
+h1{font-size:30px;letter-spacing:-1.5px;margin:0 auto 0 0;display:flex;align-items:center;gap:12px;font-weight:1000}
+h1 svg{transform:rotate(-12deg);flex-shrink:0}
+.adminTag{font:700 11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;background:var(--coral);color:var(--coral-ink);padding:3px 8px;border-radius:999px}
+.openSite{font:700 14px Arial,sans-serif;color:var(--ink);text-decoration:none;border:2px solid var(--line);border-radius:11px;padding:9px 12px;background:var(--field)}
+.openSite:hover{text-decoration:underline}
+#theme{padding:8px 12px;font-size:14px;flex-shrink:0}
+button,input,select,textarea{font:inherit;color:inherit;border:2px solid var(--line);border-radius:11px;background:var(--field);padding:11px 12px}
+button{cursor:pointer;justify-content:center;font-weight:bold;gap:8px;transition:transform .12s;display:inline-flex;align-items:center}
+button:hover:enabled{transform:translateY(-2px);box-shadow:0 3px var(--shadow)}
+button:active:enabled{transform:translateY(1px);box-shadow:none}
+button:disabled{opacity:.52;cursor:default}
+input,select,textarea{width:100%;min-width:0;font:16px Arial,sans-serif}
+textarea{min-height:120px;resize:vertical;line-height:1.5;background:var(--fieldarea)}
+input[type=checkbox]{width:auto;accent-color:var(--mint)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:20px;box-shadow:5px 5px var(--shadow);padding:20px}
+.card h2{font-size:23px;letter-spacing:-.8px;margin:0 0 12px}
+.cardHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.cardHead h2{margin:0}
+.badge{font:700 11px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
+.badge[data-on=true]{background:var(--mint);color:var(--mint-ink)}
+label{display:flex;flex-direction:column;gap:6px;font:700 12px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:normal;font:14px Arial,sans-serif;color:var(--ink)}
+.fieldTitle{display:block;font:700 12px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.hint{font-size:13px;line-height:1.45;color:var(--muted);margin:0}
+#connection{margin-top:22px}
+.connGrid{display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.help{margin-top:14px;font-size:14px;color:var(--muted)}
+.help summary{cursor:pointer;font-weight:700;color:var(--ink);font:700 13px Arial,sans-serif}
+.help ol{margin:10px 0 0;padding-left:20px;line-height:1.55}
+.help a{color:var(--ink)}
+.tabs{display:flex;gap:10px;margin:24px 0 18px}
+.tabs button{flex:1;font-size:18px;padding:12px}
+.tabs button[aria-selected=true]{background:var(--press-bg);color:var(--press-fg);box-shadow:0 3px var(--shadow)}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.visual .hint{margin-bottom:12px}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:36px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center;color:var(--muted);background:var(--field)}
+.drop:hover,.drop.over{border-color:var(--mint);background:var(--fieldarea)}
+.drop strong{color:var(--ink);font-size:17px}
+.stageWrap{display:flex;justify-content:center;margin:4px 0 10px}
+.stage{position:relative;display:inline-block;max-width:100%;line-height:0;border-radius:12px;overflow:hidden;background:#fff;border:2px solid var(--line);touch-action:none}
+.stage img{display:block;max-width:100%;max-height:60vh;width:auto;height:auto;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cropBox{position:absolute;outline:3px solid var(--mint);outline-offset:-1px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none}
+.cropBox .handle{position:absolute;right:4px;bottom:4px;width:24px;height:24px;border-radius:50%;background:var(--mint);border:3px solid var(--coral-ink);cursor:nwse-resize;touch-action:none}
+.stageBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:10px 0}
+.stageBar .hint{flex:1 1 160px}
+.stageBar button{padding:8px 11px;font-size:13px}
+.preview{display:flex;gap:14px;align-items:center;margin-top:12px;padding-top:12px;border-top:2px solid var(--line)}
+.preview canvas{width:120px;height:120px;border:2px solid var(--line);border-radius:12px;background:#fff;flex-shrink:0}
+.previewMeta{display:flex;flex-direction:column;gap:4px}
+.previewMeta small{font:700 11px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.previewMeta strong{font-size:16px}
+.fields{display:flex;flex-direction:column;gap:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.primary{background:var(--coral);color:var(--coral-ink);font-size:18px;padding:14px 20px;box-shadow:0 4px var(--shadow);width:100%}
+.publishRow{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.status{font-size:14px;font-weight:700;line-height:1.4;min-height:20px}
+.status:empty{display:none}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--bad)}
+.status.busy{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600;background:var(--field)}
+.chip i{width:14px;height:14px;border-radius:50%;border:1px solid var(--swatch);display:block;flex-shrink:0}
+.chip[aria-pressed=true]{background:var(--press-bg);color:var(--press-fg);box-shadow:0 2px var(--shadow)}
+@media(max-width:860px){.editor{grid-template-columns:1fr}}
+@media(max-width:720px){.connGrid{grid-template-columns:1fr}header{padding:18px 0}h1{font-size:25px}.card{padding:16px}}
+@media(max-width:480px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><svg width="38" height="38" viewBox="0 0 42 42" aria-hidden="true"><rect x="2" y="2" width="38" height="38" rx="10" fill="#ff815c" stroke="currentColor" stroke-width="3"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M12 12h0M30 12h0M21 21h0M12 30h0M30 30h0"/></svg>Character Roll <span class="adminTag">Admin</span></h1>
+<a class="openSite" href="./">Open site ↗</a>
+<button id="theme" type="button"></button>
+</header>
+
+<section class="card" id="connection">
+<div class="cardHead"><h2>Publish settings</h2><span class="badge" id="connBadge" data-on="false">No token</span></div>
+<div class="connGrid">
+<label>Repository<input id="repo" value="CaszGamerMD/PoseR" spellcheck="false" autocomplete="off"></label>
+<label>Branch<input id="branch" value="main" spellcheck="false" autocomplete="off"></label>
+<label>GitHub token<input id="token" type="password" placeholder="github_pat_..." spellcheck="false" autocomplete="off"></label>
+</div>
+<div class="row">
+<label class="check"><input type="checkbox" id="remember" checked> Remember token on this device</label>
+<button id="saveConn" type="button">Save settings</button>
+<button id="testConn" type="button">Test connection</button>
+<span class="status" id="connStatus" role="status" aria-live="polite"></span>
+</div>
+<details class="help"><summary>How to make a GitHub token</summary>
+<ol>
+<li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub fine-grained token settings ↗</a> (Settings → Developer settings → Personal access tokens → Fine-grained tokens).</li>
+<li>Give the token a name, for example "Character Roll admin". Pick an expiry date.</li>
+<li>Under Repository access, pick <b>Only select repositories</b> and choose <b>CaszGamerMD/PoseR</b>.</li>
+<li>Under Repository permissions, set <b>Contents</b> to <b>Read and write</b>. Nothing else is needed.</li>
+<li>Generate the token, copy it, and paste it in the GitHub token field above. Then click Save settings.</li>
+</ol>
+<p class="hint">The token stays in this browser only and is sent only to GitHub. Do not share it.</p>
+</details>
+</section>
+
+<div class="tabs" role="tablist" aria-label="Add a new reference">
+<button role="tab" id="tabPose" type="button" aria-selected="true" aria-controls="panePose">Add pose</button>
+<button role="tab" id="tabOutfit" type="button" aria-selected="false" aria-controls="paneOutfit">Add outfit</button>
+</div>
+
+<div id="panePose" role="tabpanel" aria-labelledby="tabPose">
+<div class="editor">
+<div class="card visual">
+<h2>Pose image</h2>
+<p class="hint">Upload one picture of the pose. The crop box stays square so it fits the pose card.</p>
+<div class="drop" id="poseDrop" tabindex="0" role="button" aria-label="Choose a pose image"><strong>Choose or drop an image</strong><span>PNG, JPG or WebP</span></div>
+<input type="file" id="poseFile" accept="image/*" hidden>
+<div id="poseCropUI" hidden>
+<div class="stageWrap"><div class="stage" id="poseStage"><img id="poseImg" alt="Selected pose image"><div class="cropBox" id="poseBox"><span class="handle" aria-hidden="true"></span></div></div></div>
+<div class="stageBar"><span class="hint">Drag the box to move it. Drag the round handle to resize.</span><button id="poseReset" type="button">Reset crop</button><button id="poseReplace" type="button">Change image</button></div>
+<div class="preview"><canvas id="posePreview" width="200" height="200" aria-hidden="true"></canvas><div class="previewMeta"><small>Cropped preview</small><strong>640 × 640 px</strong><span class="hint">Only the cropped square is saved.</span></div></div>
+</div>
+</div>
+<form class="card fields" id="poseForm" novalidate>
+<h2>Pose details</h2>
+<div class="pair">
+<label>Subject<select id="poseAnimal"><option value="human">Human</option><option value="cat">Animal (cat)</option></select></label>
+<label><span id="poseCountLabel">Characters</span><select id="poseCount"></select></label>
+</div>
+<p class="hint" id="poseCategory">Human · Solo</p>
+<label>Name<input id="poseName" maxlength="80" required placeholder="e.g. Fresh Loaf"></label>
+<label>Prompt<textarea id="posePrompt" required placeholder="Describe the pose. Use A, B, C... for characters."></textarea></label>
+<p class="hint">Use A, B, C and so on for the characters. With one cat, A means the cat.</p>
+<label>Reference ID<input id="poseId" required spellcheck="false" placeholder="e.g. Solo 50"></label>
+<p class="hint" id="poseIdHint">Reading the current pose list…</p>
+<div class="publishRow"><button class="primary" type="submit" id="posePublish">Publish pose</button><span class="status" id="poseStatus" role="status" aria-live="polite"></span></div>
+</form>
+</div>
+</div>
+
+<div id="paneOutfit" role="tabpanel" aria-labelledby="tabOutfit" hidden>
+<div class="editor">
+<div class="card visual">
+<h2>Outfit image</h2>
+<p class="hint">Upload the front and back sheet. The crop box stays square so it fits the outfit sheet format.</p>
+<div class="drop" id="outfitDrop" tabindex="0" role="button" aria-label="Choose an outfit image"><strong>Choose or drop an image</strong><span>PNG, JPG or WebP</span></div>
+<input type="file" id="outfitFile" accept="image/*" hidden>
+<div id="outfitCropUI" hidden>
+<div class="stageWrap"><div class="stage" id="outfitStage"><img id="outfitImg" alt="Selected outfit image"><div class="cropBox" id="outfitBox"><span class="handle" aria-hidden="true"></span></div></div></div>
+<div class="stageBar"><span class="hint">Drag the box to move it. Drag the round handle to resize.</span><button id="outfitReset" type="button">Reset crop</button><button id="outfitReplace" type="button">Change image</button></div>
+<div class="preview"><canvas id="outfitPreview" width="200" height="200" aria-hidden="true"></canvas><div class="previewMeta"><small>Cropped preview</small><strong>1024 × 1024 px</strong><span class="hint">Only the cropped square is saved.</span></div></div>
+</div>
+</div>
+<form class="card fields" id="outfitForm" novalidate>
+<h2>Outfit details</h2>
+<div class="pair">
+<label>Wardrobe<select id="outfitModel"><option value="female">Female</option><option value="male">Male (Casz)</option></select></label>
+<label>Owner<select id="outfitOwner"></select></label>
+</div>
+<div class="pair">
+<label id="femaleStyleField">Style<select id="outfitStyle"></select></label>
+<label id="maleStyleField" hidden>Style<input id="outfitMaleStyle" list="maleStyleList" placeholder="e.g. Jacket"><datalist id="maleStyleList"></datalist></label>
+</div>
+<div><span class="fieldTitle">Colors</span><div class="chips" id="palette" role="group" aria-label="Outfit colors"></div><p class="hint" id="paletteHint"></p></div>
+<label>Name<input id="outfitName" maxlength="80" required placeholder="e.g. Aurora Drift"></label>
+<label>Prompt<textarea id="outfitPrompt" required placeholder="Describe the outfit, footwear and accessories."></textarea></label>
+<div class="publishRow"><button class="primary" type="submit" id="outfitPublish">Publish outfit</button><span class="status" id="outfitStatus" role="status" aria-live="polite"></span></div>
+</form>
+</div>
+</div>
+</main>
+<script src="additions.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const API = 'https://api.github.com';
+const STORE_KEY = 'roll-admin-connection';
+let publishing = false;
+let baseIds = null;
+let catalogLoaded = false;
+
+function setStatus(el, text, kind) {
+  el.textContent = text || '';
+  el.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+// Theme toggle, same setting as the main site.
+const themeBtn = $('#theme');
+function syncTheme() {
+  const dark = document.documentElement.dataset.theme !== 'light';
+  themeBtn.textContent = dark ? '☀ Light mode' : '☾ Dark mode';
+  themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  themeBtn.setAttribute('aria-pressed', String(dark));
+}
+themeBtn.onclick = () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('roll-theme', next); } catch {}
+  syncTheme();
+};
+syncTheme();
+
+// Tabs.
+const tabs = {pose: [$('#tabPose'), $('#panePose')], outfit: [$('#tabOutfit'), $('#paneOutfit')]};
+function showTab(name) {
+  for (const key of Object.keys(tabs)) {
+    const [tab, pane] = tabs[key];
+    const on = key === name;
+    tab.setAttribute('aria-selected', String(on));
+    pane.hidden = !on;
+  }
+}
+$('#tabPose').onclick = () => showTab('pose');
+$('#tabOutfit').onclick = () => showTab('outfit');
+
+// Connection settings.
+const repoInput = $('#repo'), branchInput = $('#branch'), tokenInput = $('#token'), rememberInput = $('#remember');
+const connStatus = $('#connStatus'), connBadge = $('#connBadge');
+const defaults = {repo: 'CaszGamerMD/PoseR', branch: 'main', token: '', remember: true};
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+  if (saved && typeof saved === 'object') {
+    defaults.repo = saved.repo || defaults.repo;
+    defaults.branch = saved.branch || defaults.branch;
+    defaults.remember = saved.remember !== false;
+    defaults.token = defaults.remember && typeof saved.token === 'string' ? saved.token : '';
+  }
+} catch {}
+repoInput.value = defaults.repo;
+branchInput.value = defaults.branch;
+tokenInput.value = defaults.token;
+rememberInput.checked = defaults.remember;
+
+function cleanRepo(v) {
+  return (v || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+}
+function creds() {
+  return {repo: cleanRepo(repoInput.value), branch: branchInput.value.trim() || 'main', token: tokenInput.value.trim()};
+}
+function refreshBadge() {
+  const c = creds();
+  connBadge.textContent = c.token ? 'Token set' : 'No token';
+  connBadge.dataset.on = String(!!c.token);
+}
+function saveConn(show) {
+  const c = creds(), remember = rememberInput.checked;
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({repo: c.repo, branch: c.branch, remember, token: remember ? c.token : ''}));
+  } catch {}
+  refreshBadge();
+  if (show) setStatus(connStatus, c.token ? 'Saved. The token stays in this browser only.' : 'Saved. Paste a token to publish.', c.token ? 'ok' : '');
+}
+function validateCreds(c) {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(c.repo)) throw new Error('Enter the repository as owner/name, for example CaszGamerMD/PoseR.');
+  if (!c.branch) throw new Error('Enter a branch name.');
+  if (!c.token) throw new Error('Paste a GitHub token in Publish settings first. Open "How to make a GitHub token" for steps.');
+}
+[repoInput, branchInput, tokenInput, rememberInput].forEach(el => el.addEventListener('change', () => saveConn(false)));
+$('#saveConn').onclick = () => saveConn(true);
+$('#testConn').onclick = testConnection;
+refreshBadge();
+
+async function gh(c, path, opts) {
+  opts = opts || {};
+  const method = opts.method || 'GET';
+  const headers = {'Accept': 'application/vnd.github+json'};
+  if (c.token) headers.Authorization = 'Bearer ' + c.token;
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  let res;
+  try {
+    res = await fetch(API + path, {method, headers, body: opts.body, cache: 'no-store'});
+  } catch {
+    throw new Error('Could not reach GitHub. Check your internet connection.');
+  }
+  let json = null;
+  try { json = await res.json(); } catch {}
+  if (res.status === 404 && opts.allow404) return {status: 404, json};
+  if (!res.ok) {
+    const msg = (json && json.message) || ('GitHub returned error ' + res.status + '.');
+    let text = msg;
+    if (res.status === 401) text = 'GitHub rejected the token. Check that it is valid and has not expired.';
+    else if (res.status === 403) text = 'GitHub refused this action (403). Check that the token has Contents read and write access to ' + c.repo + '.';
+    const err = new Error(text);
+    err.status = res.status;
+    throw err;
+  }
+  return {status: res.status, json};
+}
+
+async function testConnection() {
+  const c = creds();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(c.repo)) { setStatus(connStatus, 'Enter the repository as owner/name.', 'err'); return; }
+  if (!c.token) { setStatus(connStatus, 'Paste a GitHub token first.', 'err'); return; }
+  saveConn(false);
+  setStatus(connStatus, 'Checking connection…', 'busy');
+  try {
+    const user = await gh(c, '/user');
+    const repo = await gh(c, '/repos/' + c.repo);
+    const perms = repo.json && repo.json.permissions;
+    const canWrite = perms ? perms.push : true;
+    if (canWrite === false) {
+      setStatus(connStatus, 'Connected as ' + user.json.login + ', but this token cannot write to ' + c.repo + '. Set Contents to read and write.', 'err');
+    } else {
+      setStatus(connStatus, 'Connected as ' + user.json.login + '. Ready to publish to ' + c.repo + ' (' + c.branch + ').', 'ok');
+    }
+    await refreshAdditions(c);
+  } catch (err) {
+    setStatus(connStatus, 'Connection failed: ' + err.message, 'err');
+  }
+}
+
+// Additions file (additions.js at the repo root).
+const published = (window.adminAdditions && typeof window.adminAdditions === 'object') ? window.adminAdditions : {};
+let addState = normalizeAdditions(published);
+function normalizeAdditions(o) {
+  return {
+    poses: Array.isArray(o && o.poses) ? o.poses : [],
+    outfits: Array.isArray(o && o.outfits) ? o.outfits : [],
+    maleOutfits: Array.isArray(o && o.maleOutfits) ? o.maleOutfits : []
+  };
+}
+function parseAdditions(text) {
+  const eq = text.indexOf('=');
+  const start = text.indexOf('{', eq);
+  const end = text.lastIndexOf('}');
+  if (eq < 0 || start < 0 || end < start) throw new Error('additions.js has an unexpected format. Fix or delete it in GitHub, then try again.');
+  try { return normalizeAdditions(JSON.parse(text.slice(start, end + 1))); }
+  catch { throw new Error('additions.js contains invalid JSON. Fix or delete it in GitHub, then try again.'); }
+}
+function serializeAdditions(data) {
+  return '// Added from admin.html. You can edit or delete entries here.\nwindow.adminAdditions=' + JSON.stringify(data, null, 2) + ';\n';
+}
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function utf8FromBase64(b64) {
+  const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+  return new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0)));
+}
+function contentsPath(c, path) {
+  return '/repos/' + c.repo + '/contents/' + path.split('/').map(encodeURIComponent).join('/');
+}
+async function readAdditionsFromGitHub(c) {
+  const res = await gh(c, contentsPath(c, 'additions.js') + '?ref=' + encodeURIComponent(c.branch), {allow404: true});
+  if (res.status === 404) return {data: normalizeAdditions({}), sha: null};
+  return {data: parseAdditions(utf8FromBase64(res.json.content)), sha: res.json.sha};
+}
+async function putFile(c, path, base64, message, sha) {
+  const body = {message, content: base64, branch: c.branch};
+  if (sha) body.sha = sha;
+  const res = await gh(c, contentsPath(c, path), {method: 'PUT', body: JSON.stringify(body)});
+  return res.json;
+}
+async function appendAdditions(c, patch, message) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const cur = await readAdditionsFromGitHub(c);
+    for (const key of ['poses', 'outfits', 'maleOutfits']) {
+      if (patch[key]) cur.data[key].push(...patch[key]);
+    }
+    try {
+      await putFile(c, 'additions.js', utf8ToBase64(serializeAdditions(cur.data)), message, cur.sha);
+      return cur.data;
+    } catch (err) {
+      if (attempt === 0 && (err.status === 409 || err.status === 422)) continue;
+      throw err;
+    }
+  }
+  throw new Error('additions.js changed at the same time. Publish again.');
+}
+async function refreshAdditions(c) {
+  try {
+    const cur = await readAdditionsFromGitHub(c);
+    addState = cur.data;
+    updatePoseId(true);
+  } catch {}
+}
+function usedPaths(data) {
+  const set = new Set();
+  for (const p of data.poses) if (p.sheet) set.add(p.sheet);
+  for (const o of [...data.outfits, ...data.maleOutfits]) if (o.src) set.add(o.src);
+  return set;
+}
+async function freePath(c, base, used) {
+  const dot = base.lastIndexOf('.');
+  const stem = base.slice(0, dot), ext = base.slice(dot);
+  for (let i = 1; i <= 50; i++) {
+    const p = i === 1 ? base : stem + '-' + i + ext;
+    if (used.has(p)) continue;
+    const res = await gh(c, contentsPath(c, p) + '?ref=' + encodeURIComponent(c.branch), {allow404: true});
+    if (res.status === 404) return p;
+  }
+  throw new Error('Could not find a free file name. Try a different name.');
+}
+function slug(v) {
+  return (v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'item';
+}
+function dataUrlToBase64(url) {
+  return url.slice(url.indexOf(',') + 1);
+}
+
+// Catalog: read existing pose IDs from index.html to suggest the next free ID.
+async function loadCatalog() {
+  try {
+    const res = await fetch('./index.html', {cache: 'no-store'});
+    if (!res.ok) throw new Error();
+    const text = await res.text();
+    baseIds = [...text.matchAll(/"id"\s*:\s*"(Cat|Solo|Duo|Trio|Group) (\d+)"/g)].map(m => m[1] + ' ' + m[2]);
+    catalogLoaded = true;
+  } catch {
+    baseIds = null;
+    catalogLoaded = false;
+  }
+  updatePoseId(true);
+}
+
+// Pose form.
+const poseAnimal = $('#poseAnimal'), poseCount = $('#poseCount'), poseIdInput = $('#poseId');
+const poseIdHint = $('#poseIdHint'), poseCategory = $('#poseCategory');
+for (let n = 1; n <= 8; n++) poseCount.add(new Option(String(n), String(n)));
+poseCount.value = '1';
+const PREFIX_BY_COUNT = {1: 'Solo', 2: 'Duo', 3: 'Trio'};
+function posePrefix(animal, count) {
+  return animal ? 'Cat' : (count >= 4 ? 'Group' : PREFIX_BY_COUNT[count]);
+}
+function nextPoseId(animal, count) {
+  if (!catalogLoaded) return '';
+  const prefix = posePrefix(animal, count);
+  let max = 0;
+  const all = [...(baseIds || []), ...addState.poses.map(p => p.id)];
+  for (const id of all) {
+    if (typeof id !== 'string') continue;
+    const m = id.match(new RegExp('^' + prefix + ' (\\d+)$'));
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return prefix + ' ' + String(max + 1).padStart(2, '0');
+}
+function updatePoseId(force) {
+  const animal = poseAnimal.value === 'cat', count = Number(poseCount.value);
+  $('#poseCountLabel').textContent = animal ? 'Cats' : 'Characters';
+  if (animal) poseCategory.textContent = 'Animal · ' + (count === 1 ? '1 cat' : count + ' cats') + (count >= 4 ? ' (shown in the 4+ group)' : '');
+  else poseCategory.textContent = count === 1 ? 'Human · Solo' : count === 2 ? 'Human · Duo' : count === 3 ? 'Human · Trio' : 'Human · Group of ' + count;
+  if (catalogLoaded) {
+    const id = nextPoseId(animal, count);
+    if (force || !poseIdInput.value.trim()) poseIdInput.value = id;
+    poseIdHint.textContent = 'Next free ID is ' + id + '. You can change it.';
+  } else {
+    if (force) poseIdInput.value = '';
+    poseIdHint.textContent = 'Could not read the current pose list here. Type the next free ID by hand, for example Solo 50.';
+  }
+}
+poseAnimal.addEventListener('change', () => updatePoseId(true));
+poseCount.addEventListener('change', () => updatePoseId(true));
+
+// Outfit form.
+const STYLES = ['Dress', 'Skirt', 'Shirt only', 'Suit', 'Accessories only', 'Pants', 'Shorts', 'Swimwear', 'Loungewear'];
+const MALE_STYLES = ['Vest', 'Cape', 'Poncho', 'Jacket', 'Coat', 'Tunic'];
+const COLOR_HEX = {Black: '#191a21', Blue: '#56c8fb', Brown: '#89462e', Gold: '#efbd45', Green: '#4bb85e', Orange: '#ff872f', Pink: '#ff459a', Purple: '#903ace', Red: '#e91837', Silver: '#bec2cb', Teal: '#0fb5ad', White: '#fff', Yellow: '#ffe526'};
+for (const s of STYLES) $('#outfitStyle').add(new Option(s, s));
+for (const s of MALE_STYLES) { const o = document.createElement('option'); o.value = s; $('#maleStyleList').append(o); }
+const paletteWrap = $('#palette'), paletteHint = $('#paletteHint');
+let palette = [];
+for (const [name, hex] of Object.entries(COLOR_HEX)) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.dataset.color = name; b.setAttribute('aria-pressed', 'false');
+  const dot = document.createElement('i'); dot.style.background = hex;
+  b.append(dot, document.createTextNode(name));
+  b.onclick = () => {
+    const i = palette.indexOf(name);
+    if (i >= 0) palette.splice(i, 1); else palette.push(name);
+    syncPalette();
+  };
+  paletteWrap.append(b);
+}
+function syncPalette() {
+  for (const b of paletteWrap.children) b.setAttribute('aria-pressed', String(palette.includes(b.dataset.color)));
+  paletteHint.textContent = palette.length
+    ? 'Primary color: ' + palette[0] + (palette.length > 1 ? ' · Also: ' + palette.slice(1).join(', ') : '')
+    : 'Pick all colors that apply. The first color you pick is the primary color.';
+}
+function clearPalette() { palette = []; syncPalette(); }
+syncPalette();
+const outfitModel = $('#outfitModel'), outfitOwner = $('#outfitOwner');
+function syncOutfitModel() {
+  const male = outfitModel.value === 'male';
+  outfitOwner.replaceChildren(...(male ? ['Casz'] : ['Meloni', 'Ratstorm', 'Shared']).map(v => new Option(v, v)));
+  outfitOwner.disabled = male;
+  $('#femaleStyleField').hidden = male;
+  $('#maleStyleField').hidden = !male;
+}
+outfitModel.addEventListener('change', syncOutfitModel);
+syncOutfitModel();
+
+// Square crop tool.
+function createCropper(opts) {
+  const img = opts.img, box = opts.box, preview = opts.preview, drop = opts.drop, cropUI = opts.cropUI, outSize = opts.outSize;
+  let objectUrl = null, loaded = false, natural = {w: 0, h: 0}, crop = {x: 0, y: 0, size: 0}, drag = null, raf = 0;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  function drawPreview() {
+    if (!loaded) return;
+    const ctx = preview.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, preview.width, preview.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, crop.x, crop.y, crop.size, crop.size, 0, 0, preview.width, preview.height);
+  }
+  function render() {
+    if (!loaded) return;
+    const r = img.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const sx = r.width / natural.w, sy = r.height / natural.h;
+    box.style.left = (crop.x * sx) + 'px';
+    box.style.top = (crop.y * sy) + 'px';
+    box.style.width = (crop.size * sx) + 'px';
+    box.style.height = (crop.size * sy) + 'px';
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawPreview(); });
+  }
+  function resetCrop() {
+    if (!loaded) return;
+    const size = Math.min(natural.w, natural.h);
+    crop = {x: (natural.w - size) / 2, y: (natural.h - size) / 2, size};
+    render();
+  }
+  async function load(file) {
+    if (!file || !file.type.startsWith('image/')) throw new Error('Choose an image file (PNG, JPG or WebP).');
+    const nextUrl = URL.createObjectURL(file);
+    try {
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error('That image could not be opened.'));
+        img.src = nextUrl;
+      });
+    } catch (err) {
+      URL.revokeObjectURL(nextUrl);
+      if (objectUrl) img.src = objectUrl; else img.removeAttribute('src');
+      throw err;
+    }
+    img.onload = img.onerror = null;
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = nextUrl;
+    natural = {w: img.naturalWidth, h: img.naturalHeight};
+    if (!natural.w || !natural.h) throw new Error('The image is empty.');
+    loaded = true;
+    drop.hidden = true;
+    cropUI.hidden = false;
+    resetCrop();
+    requestAnimationFrame(render);
+  }
+  function clear() {
+    loaded = false; drag = null;
+    if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+    img.removeAttribute('src');
+    cropUI.hidden = true;
+    drop.hidden = false;
+  }
+  function getDataURL() {
+    if (!loaded) throw new Error('Choose an image first.');
+    const c = document.createElement('canvas');
+    c.width = c.height = outSize;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, outSize, outSize);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, crop.x, crop.y, crop.size, crop.size, 0, 0, outSize, outSize);
+    const url = c.toDataURL('image/webp', 0.9);
+    return url.startsWith('data:image/webp') ? url : c.toDataURL('image/jpeg', 0.92);
+  }
+  box.addEventListener('pointerdown', e => {
+    if (!loaded) return;
+    e.preventDefault();
+    const r = img.getBoundingClientRect();
+    drag = {id: e.pointerId, resize: !!e.target.closest('.handle'), px: e.clientX, py: e.clientY, crop: {x: crop.x, y: crop.y, size: crop.size}, sx: natural.w / r.width, sy: natural.h / r.height};
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = (e.clientX - drag.px) * drag.sx;
+    const dy = (e.clientY - drag.py) * drag.sy;
+    if (drag.resize) {
+      const min = Math.max(24, Math.min(natural.w, natural.h) * 0.08);
+      const maxSize = Math.min(natural.w - drag.crop.x, natural.h - drag.crop.y);
+      crop.size = clamp(drag.crop.size + (dx + dy) / 2, min, maxSize);
+    } else {
+      crop.x = clamp(drag.crop.x + dx, 0, natural.w - crop.size);
+      crop.y = clamp(drag.crop.y + dy, 0, natural.h - crop.size);
+    }
+    render();
+  });
+  const endDrag = e => { if (drag && drag.id === e.pointerId) drag = null; };
+  box.addEventListener('pointerup', endDrag);
+  box.addEventListener('pointercancel', endDrag);
+  if ('ResizeObserver' in window) new ResizeObserver(() => render()).observe(img);
+  window.addEventListener('resize', render);
+  return {load, clear, hasImage: () => loaded, getDataURL, resetCrop};
+}
+
+function wirePicker(cfg) {
+  const cropper = cfg.cropper, drop = cfg.drop, input = cfg.input, statusEl = cfg.statusEl;
+  const open = () => input.click();
+  drop.addEventListener('click', open);
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  cfg.replaceBtn.addEventListener('click', open);
+  cfg.resetBtn.addEventListener('click', () => cropper.resetCrop());
+  async function take(file) {
+    if (!file) return;
+    try { await cropper.load(file); setStatus(statusEl, ''); }
+    catch (err) { setStatus(statusEl, err.message || ('Could not open that ' + cfg.label + ' image.'), 'err'); }
+  }
+  input.addEventListener('change', () => { const f = input.files && input.files[0]; take(f); input.value = ''; });
+  for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); });
+  for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); });
+  drop.addEventListener('drop', e => {
+    const file = [...(e.dataTransfer.files || [])].find(f => f.type.startsWith('image/'));
+    if (!file) { setStatus(statusEl, 'Drop an image file (PNG, JPG or WebP).', 'err'); return; }
+    take(file);
+  });
+}
+
+const poseCropper = createCropper({img: $('#poseImg'), box: $('#poseBox'), preview: $('#posePreview'), drop: $('#poseDrop'), cropUI: $('#poseCropUI'), outSize: 640});
+wirePicker({cropper: poseCropper, drop: $('#poseDrop'), input: $('#poseFile'), replaceBtn: $('#poseReplace'), resetBtn: $('#poseReset'), statusEl: $('#poseStatus'), label: 'pose'});
+const outfitCropper = createCropper({img: $('#outfitImg'), box: $('#outfitBox'), preview: $('#outfitPreview'), drop: $('#outfitDrop'), cropUI: $('#outfitCropUI'), outSize: 1024});
+wirePicker({cropper: outfitCropper, drop: $('#outfitDrop'), input: $('#outfitFile'), replaceBtn: $('#outfitReplace'), resetBtn: $('#outfitReset'), statusEl: $('#outfitStatus'), label: 'outfit'});
+
+function resetPoseForm() {
+  $('#poseName').value = '';
+  $('#posePrompt').value = '';
+  poseCropper.clear();
+  updatePoseId(true);
+}
+function resetOutfitForm() {
+  $('#outfitName').value = '';
+  $('#outfitPrompt').value = '';
+  clearPalette();
+  outfitCropper.clear();
+}
+
+// Publish a pose.
+$('#poseForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#posePublish'), status = $('#poseStatus');
+  if (publishing) return;
+  publishing = true; btn.disabled = true;
+  try {
+    const c = creds();
+    validateCreds(c);
+    if (!poseCropper.hasImage()) throw new Error('Choose a pose image first.');
+    const animal = poseAnimal.value === 'cat';
+    const count = Number(poseCount.value);
+    const name = $('#poseName').value.trim();
+    const prompt = $('#posePrompt').value.trim();
+    const id = poseIdInput.value.trim();
+    if (!Number.isInteger(count) || count < 1 || count > 8) throw new Error('Choose how many characters are in the pose.');
+    if (!name) throw new Error('Enter a name for the pose.');
+    if (!prompt) throw new Error('Enter the pose prompt.');
+    if (!id) throw new Error('Enter the reference ID.');
+    setStatus(status, 'Publishing pose to GitHub…', 'busy');
+    const cur0 = await readAdditionsFromGitHub(c);
+    const allIds = [...(baseIds || []), ...cur0.data.poses.map(p => p.id)];
+    if (allIds.includes(id)) throw new Error('The ID "' + id + '" is already used. Pick another free ID.');
+    const image = poseCropper.getDataURL();
+    const path = await freePath(c, 'uploads/poses/' + slug(id) + '.webp', usedPaths(cur0.data));
+    await putFile(c, path, dataUrlToBase64(image), 'Add pose image: ' + name);
+    const entry = {id, ...(animal ? {animal: true} : {}), count, name, prompt, sheet: path, row: 1, column: 1, columns: 1, rows: 1};
+    addState = await appendAdditions(c, {poses: [entry]}, 'Add pose: ' + id + ' ' + name);
+    setStatus(status, 'Published ' + id + ' — ' + name + '. The site shows it in about a minute.', 'ok');
+    resetPoseForm();
+  } catch (err) {
+    setStatus(status, err && err.message ? err.message : String(err), 'err');
+  } finally {
+    publishing = false; btn.disabled = false;
+  }
+});
+
+// Publish an outfit.
+$('#outfitForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#outfitPublish'), status = $('#outfitStatus');
+  if (publishing) return;
+  publishing = true; btn.disabled = true;
+  try {
+    const c = creds();
+    validateCreds(c);
+    if (!outfitCropper.hasImage()) throw new Error('Choose an outfit image first.');
+    const model = outfitModel.value === 'male' ? 'male' : 'female';
+    const owner = model === 'male' ? 'Casz' : outfitOwner.value;
+    const style = model === 'male' ? $('#outfitMaleStyle').value.trim() : $('#outfitStyle').value;
+    const name = $('#outfitName').value.trim();
+    const prompt = $('#outfitPrompt').value.trim();
+    if (!name) throw new Error('Enter a name for the outfit.');
+    if (!prompt) throw new Error('Enter the outfit prompt.');
+    if (!style) throw new Error(model === 'male' ? 'Enter the outfit style.' : 'Choose a style.');
+    if (!palette.length) throw new Error('Pick at least one color.');
+    setStatus(status, 'Publishing outfit to GitHub…', 'busy');
+    const cur = await readAdditionsFromGitHub(c);
+    const image = outfitCropper.getDataURL();
+    const prefix = model === 'male' ? 'male-casz-' : 'female-' + slug(owner) + '-';
+    const path = await freePath(c, 'uploads/outfits/' + prefix + slug(name) + '.webp', usedPaths(cur.data));
+    await putFile(c, path, dataUrlToBase64(image), 'Add outfit image: ' + name);
+    const entry = model === 'male'
+      ? {name, owner: 'Casz', style, palette: [...palette], prompt, src: path}
+      : {name, owner, style, palette: [...palette], prompt, collection: 'Admin', src: path};
+    addState = await appendAdditions(c, model === 'male' ? {maleOutfits: [entry]} : {outfits: [entry]}, 'Add outfit: ' + owner + ' ' + name);
+    setStatus(status, 'Published "' + name + '". The site shows it in about a minute.', 'ok');
+    resetOutfitForm();
+  } catch (err) {
+    setStatus(status, err && err.message ? err.message : String(err), 'err');
+  } finally {
+    publishing = false; btn.disabled = false;
+  }
+});
+
+loadCatalog();
+if (creds().token) refreshAdditions(creds());
+})();
+</script>
+</body>
+</html>

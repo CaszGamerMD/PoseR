@@ -18,7 +18,7 @@ Choose **Human** or **Animal**. Each mode keeps a separate shuffle, recent poses
 
 For duos, the blue figure is A and the orange figure is B. For trios, A is red, B is blue, and C is yellow. For Group, choose Any or select 4, 5, 6, 7 or 8 people. Each human group size has six poses. Group roles A through H use red, blue, yellow, green, pink, orange, cyan and gray in that order. Enter names to customize the prompt. Purple outlines indicate props. Edit the wording before copying, or save the individual reference as a PNG.
 
-Recent poses and names stay in the current tab until you reload. The picker runs entirely in your browser. To use it offline, save the raw index.html, batch1.js, batch2.js and casz.js in the same folder and open index.html locally.
+Recent poses and names stay in the current tab until you reload. The picker runs entirely in your browser. To use it offline, save the raw index.html, batch1.js, batch2.js, casz.js and additions.js in the same folder and open index.html locally.
 
 ## Outfit Exploration coverage
 
@@ -29,6 +29,16 @@ The first ten [gallery](https://www.deviantart.com/melonimusic/gallery/104985114
 - Ember Alloy includes Rider and Road. Lunar Embrace includes Lunar Eclipse and Lunar Orbit. Emberveil Kiss includes Autumn and Dusk.
 - Honeycomb Lounge and Prism Rush each have one sheet.
 
+## Admin panel
+
+Open https://caszgamermd.github.io/PoseR/admin.html to add poses and outfits without editing code. Upload an image, drag the square crop box, fill in the details, and click Publish. The panel saves the cropped image under `uploads/` and adds the entry to `additions.js` in the repo. GitHub Pages shows the new entry in about a minute.
+
+Publishing needs a GitHub token with Contents read and write access to `CaszGamerMD/PoseR`. The admin page has steps to make a fine-grained token. The token stays in that browser only.
+
+- A new pose image is square and saved at 640 x 640. Pick Human or Animal, the character count, a name, the prompt and the reference ID.
+- A new outfit image is square and saved at 1024 x 1024. Pick the wardrobe (Female or Male), owner, style, colors, name and prompt.
+- The panel reads `index.html` to suggest the next free pose ID. It writes `uploads/poses/...webp`, `uploads/outfits/...webp` and `additions.js` with the GitHub API.
+
 ## Updating the catalog
 
-GitHub Pages serves the root of main. The page includes the original artwork and prompts. Keep batch1.js, batch2.js and casz.js alongside it for the additional collections. Search for `const extra` in index.html for an example of adding a reference. Set count to the exact number of subjects, from 1 through 8. Add `animal: true` to a cat reference. Each button turns on once it has a reference. Use relative image paths and keep any new external files beside the HTML for offline use.
+GitHub Pages serves the root of main. The page includes the original artwork and prompts. Keep batch1.js, batch2.js, casz.js and additions.js alongside it for the additional collections. Use the admin panel to add entries, or edit `additions.js` by hand: it sets `window.adminAdditions` with `poses`, `outfits` and `maleOutfits` arrays. Search for `const extra` in index.html for an example of adding a reference to the original pose list. Set count to the exact number of subjects, from 1 through 8. Add `animal: true` to a cat reference. Each button turns on once it has a reference. Use relative image paths and keep any new external files beside the HTML for offline use.
