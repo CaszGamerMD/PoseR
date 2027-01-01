@@ -569,8 +569,8 @@ poseAnimal.addEventListener('change', () => updatePoseId(true));
 poseCount.addEventListener('change', () => updatePoseId(true));
 
 // Outfit form.
-const STYLES = ['Dress', 'Skirt', 'Shirt only', 'Suit', 'Accessories only', 'Pants', 'Shorts', 'Swimwear', 'Loungewear'];
-const MALE_STYLES = ['Vest', 'Cape', 'Poncho', 'Jacket', 'Coat', 'Tunic'];
+const STYLES = ['Dress', 'Skirt', 'Shirt only', 'Suit', 'Accessories', 'Pants', 'Shorts', 'Swimwear', 'Loungewear'];
+const MALE_STYLES = ['Vest', 'Cape', 'Poncho', 'Jacket', 'Coat', 'Tunic', 'Accessories'];
 const COLOR_HEX = {Black: '#191a21', Blue: '#56c8fb', Brown: '#89462e', Gold: '#efbd45', Green: '#4bb85e', Orange: '#ff872f', Pink: '#ff459a', Purple: '#903ace', Red: '#e91837', Silver: '#bec2cb', Teal: '#0fb5ad', White: '#fff', Yellow: '#ffe526'};
 for (const s of STYLES) $('#outfitStyle').add(new Option(s, s));
 for (const s of MALE_STYLES) { const o = document.createElement('option'); o.value = s; $('#maleStyleList').append(o); }
