@@ -609,6 +609,225 @@ window.adminAdditions={
       ],
       "prompt": "Fluid marbled style of lilac, lavender and deep violet agate swirls, with soft smoky curls and glossy velvet-like transitions. Use it for swirling fabric patterns, silky wraps, gradient panels and dreamy purple outfit layers.",
       "src": "uploads/swatches/lilac-agate.webp"
+    },
+    {
+      "name": "Indigo Event Horizon",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "Black"
+      ],
+      "prompt": "A black hole with a glowing indigo and violet accretion disk, swirling bright rings of starlight into a dark center against a deep-space nebula. Use it for cosmic prints, gravity-themed armor, glowing ring accessories and dark celestial outfits.",
+      "src": "uploads/swatches/indigo-event-horizon.webp"
+    },
+    {
+      "name": "Indigo Shibori",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "White"
+      ],
+      "prompt": "Indigo shibori tie-dye pattern of concentric dotted rings and scalloped arcs in white on textured deep-blue cloth. Use it for traditional Japanese-style prints, dyed robes, bandanas, quilted fabric and hand-dyed garment panels.",
+      "src": "uploads/swatches/indigo-shibori.webp"
+    },
+    {
+      "name": "Indigo Night Circuit",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "Black"
+      ],
+      "prompt": "Dark indigo metallic circuit board of layered channels, engraved ridges and glowing violet neon traces. Use it for sleek techwear panels, cybernetic armor grooves, illuminated trims and futuristic night-blue outfits.",
+      "src": "uploads/swatches/indigo-night-circuit.webp"
+    },
+    {
+      "name": "Indigo Velvet",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "Black"
+      ],
+      "prompt": "Deep indigo and violet velvet fabric draped in soft flowing folds, with rich sheen, dark creases and faint aurora-like highlights. Use it for luxurious capes, plush gowns, fitted jackets and soft dramatic evening wear.",
+      "src": "uploads/swatches/indigo-velvet.webp"
+    },
+    {
+      "name": "Indigo Pulsar",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "White"
+      ],
+      "prompt": "Glowing indigo and violet wave ridges built from fine parallel contour lines, rolling like layered mountains or a pulsar signal. Use it for topographic wave prints, flowing skirts, striped fabric and hypnotic sci-fi patterns.",
+      "src": "uploads/swatches/indigo-pulsar.webp"
+    },
+    {
+      "name": "Indigo Deep Space",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "White"
+      ],
+      "prompt": "Dense galaxy nebula in indigo, violet and deep blue with glowing star clusters, dusty pink highlights and scattered white stars. Use it for starry night prints, cosmic hoodies, celestial capes and galaxy-dyed fabrics.",
+      "src": "uploads/swatches/indigo-deep-space.webp"
+    },
+    {
+      "name": "Indigo Ink Tide",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "White"
+      ],
+      "prompt": "Indigo ink brush strokes and swirling wash clouds on pale lavender paper, like sumi-e ocean waves and curling tide marks. Use it for painterly robes, ink-wash fabric prints, flowing wraps and artistic layered outfits.",
+      "src": "uploads/swatches/indigo-ink-tide.webp"
+    },
+    {
+      "name": "Indigo Quasicrystal",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "White"
+      ],
+      "prompt": "Interlocking star and diamond tiling in indigo, violet and white, forming a repeating geometric quasicrystal pattern with fine line detail. Use it for mosaic prints, geometric armor panels, tiled skirts and ornamental geometric accessories.",
+      "src": "uploads/swatches/indigo-quasicrystal.webp"
+    },
+    {
+      "name": "Indigo Midnight Rain",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "Pink"
+      ],
+      "prompt": "Raindrops and running water streaks on dark indigo glass, with blurred neon cyan, pink and violet lights glowing behind the wet pane. Use it for rainy-night prints, glossy translucent coats, reflective accessories and moody neon-street outfits.",
+      "src": "uploads/swatches/indigo-midnight-rain.webp"
+    },
+    {
+      "name": "Indigo Twilight Fold",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "Silver"
+      ],
+      "prompt": "Radial pleated metallic fan in indigo, violet and silver, with sharp folded facets converging at a center point like origami. Use it for pleated skirts, sculpted collars, angular armor plates and futuristic geometric detailing.",
+      "src": "uploads/swatches/indigo-twilight-fold.webp"
+    },
+    {
+      "name": "Violet Amethyst",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Cluster of raw amethyst crystal points in purple and lavender, with faceted translucent faces, white frosty highlights and sparkling edges. Use it for crystal armor, jeweled accessories, faceted skirts and sparkling gem textures.",
+      "src": "uploads/swatches/violet-amethyst.webp"
+    },
+    {
+      "name": "Violet Dream Foam",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Iridescent liquid-metal wave in violet, pink and silver, with glossy pearlescent swirls, chrome-like highlights and soft flowing ripples. Use it for liquid-chrome prints, glossy bodysuits, holographic panels and futuristic fashion pieces.",
+      "src": "uploads/swatches/violet-dream-foam.webp"
+    },
+    {
+      "name": "Violet Iris",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "Yellow"
+      ],
+      "prompt": "Close-up purple iris flower with layered violet petals, delicate white and yellow center and fine dark veins. Use it for floral prints, petal-shaped capes, elegant dresses and botanical accessories.",
+      "src": "uploads/swatches/violet-iris.webp"
+    },
+    {
+      "name": "Violet Neon Vault",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Glowing violet neon triangle tunnel receding into a dark vault, with nested geometric light frames and reflective lines. Use it for neon cyberpunk outfits, glowing geometric panels, portal prints and blacklight-style trim.",
+      "src": "uploads/swatches/violet-neon-vault.webp"
+    },
+    {
+      "name": "Violet Orchid Drift",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Layered translucent purple orchid petals overlapping in soft pink-violet gradients, with delicate veins and gentle shadows. Use it for floral fabric prints, petal-layered skirts, sheer wraps and romantic accessories.",
+      "src": "uploads/swatches/violet-orchid-drift.webp"
+    },
+    {
+      "name": "Violet Ultraviolet",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "Black"
+      ],
+      "prompt": "Branching violet and magenta electrical energy filaments radiating from a bright white center on black, like ultraviolet lightning. Use it for electric armor accents, glowing seams, lightning-print fabrics and high-energy sci-fi gear.",
+      "src": "uploads/swatches/violet-ultraviolet.webp"
+    },
+    {
+      "name": "Violet Lilac Loop",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Bold wavy stripes of lilac, purple, magenta and pink, flowing in smooth psychedelic loops like marbled retro ribbons. Use it for 70s-style prints, striped dresses, swirling color-block panels and playful streetwear.",
+      "src": "uploads/swatches/violet-lilac-loop.webp"
+    },
+    {
+      "name": "Violet Vapor",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "Black"
+      ],
+      "prompt": "Translucent wisps of violet and lavender vapor curling upward on a dark purple ground, with soft smoky trails and glowing edges. Use it for smoky gradient prints, sheer flowing layers, ghostly capes and dreamy nightwear.",
+      "src": "uploads/swatches/violet-vapor.webp"
+    },
+    {
+      "name": "Violet Gravity Well",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "White",
+        "Black"
+      ],
+      "prompt": "Spiral vortex of purple and white checkerboard tiles twisting into a dark center, bending inward like a gravity well. Use it for hypnotic optical prints, warped-grid skirts, surreal swirl patterns and psychedelic outfits.",
+      "src": "uploads/swatches/violet-gravity-well.webp"
+    },
+    {
+      "name": "Violet Crystal Web",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Kaleidoscopic web of glowing violet star polygons and fine triangular facets, with white sparkle points and layered geometric lattice. Use it for crystalline armor, geometric lace, holographic capes and faceted ornamental prints.",
+      "src": "uploads/swatches/violet-crystal-web.webp"
     }
   ]
 };
