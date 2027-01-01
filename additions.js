@@ -828,6 +828,245 @@ window.adminAdditions={
       ],
       "prompt": "Kaleidoscopic web of glowing violet star polygons and fine triangular facets, with white sparkle points and layered geometric lattice. Use it for crystalline armor, geometric lace, holographic capes and faceted ornamental prints.",
       "src": "uploads/swatches/violet-crystal-web.webp"
+    },
+    {
+      "name": "Red Signal Bloom Pulse Relay",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Black",
+        "Pink"
+      ],
+      "prompt": "Living version of Red Signal Bloom: dense glowing neon-red loops and spirograph petals pulse across black, joined by bright signal nodes and nested energy rings. Use it as an animated-feel chest panel, luminous bodysuit print, glowing trim or energy aura on dance and cyber outfits.",
+      "src": "uploads/swatches/red-signal-bloom-pulse-relay.webp"
+    },
+    {
+      "name": "Red Coral Labyrinth Reef Division",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Orange",
+        "Black"
+      ],
+      "prompt": "Living version of Red Coral Labyrinth: raised red coral ridges and spiral buds crawl across the surface like a sculpted reef, with deep shadow channels and tiny bead clusters. Use it for quilted armor panels, organic sculpted coats, textured wraps and reef-themed armor.",
+      "src": "uploads/swatches/red-coral-labyrinth-reef-division.webp"
+    },
+    {
+      "name": "Red Ruby Mesh Breathing Alloy",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Black"
+      ],
+      "prompt": "Living version of Red Ruby Mesh: overlapping ruby-red ribbed fins and perforated scale membranes swell in waves, with fine dot grids and dark seams between the plates. Use it for flexible scale armor, segmented sleeves, dragon-inspired outfits and metallic mesh bodysuits.",
+      "src": "uploads/swatches/red-ruby-mesh-breathing-alloy.webp"
+    },
+    {
+      "name": "Orange Solar Flare Solar Graft",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Yellow",
+        "Red"
+      ],
+      "prompt": "Living version of Orange Solar Flare: many small orange-gold flares erupt across black, each arch branching into curved whisker tendrils and glowing sparks. Use it for flame-patterned cloaks, ember trims, fire mage robes and bright flame graphics on dark outfits.",
+      "src": "uploads/swatches/orange-solar-flare-solar-graft.webp"
+    },
+    {
+      "name": "Orange Dune Migrating Dunes",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Brown",
+        "Gold"
+      ],
+      "prompt": "Living version of Orange Dune: layered orange sand ridges flow into a slow spiral vortex, with sharp crests, fine wind ripples and warm sunset shading. Use it for flowing desert capes, wrapped scarves, dune-ripple skirts and warm draped outfits.",
+      "src": "uploads/swatches/orange-dune-migrating-dunes.webp"
+    },
+    {
+      "name": "Orange Tangerine Ink Ink Mitosis",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Yellow",
+        "White"
+      ],
+      "prompt": "Living version of Orange Tangerine Ink: billowing tangerine clouds bloom and split like ink dropped in water, with curling lobes, cream highlights and soft gradients. Use it for cloud-print coats, smoke-pattern dresses, soft draped fabric and swirling graphic panels.",
+      "src": "uploads/swatches/orange-tangerine-ink-ink-mitosis.webp"
+    },
+    {
+      "name": "Orange Heat Map Contour Buds",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Brown",
+        "Red"
+      ],
+      "prompt": "Living version of Orange Heat Map: thick orange flame ribbons twist in layered contours, with red cores, bright edges and small bud-like curls. Use it for topographic lava prints, sculpted sleeves, heat-map armor panels and flowing fire dresses.",
+      "src": "uploads/swatches/orange-heat-map-contour-buds.webp"
+    },
+    {
+      "name": "Yellow Sulfur Wet Growth",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Gold",
+        "Orange"
+      ],
+      "prompt": "Living version of Yellow Sulfur: sculpted yellow ridges swirl like wet paint, dotted with tiny golden beads and glossy pooled highlights. Use it for sculpted yellow gowns, butter-cream textures, glossy armor ridges and warm painterly prints.",
+      "src": "uploads/swatches/yellow-sulfur-wet-growth.webp"
+    },
+    {
+      "name": "Yellow Sun Disk Daybreak",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Gold",
+        "Orange"
+      ],
+      "prompt": "Living version of Yellow Sun Disk: layered golden fan shells and scalloped arcs open in staggered rows like a carved sunburst, with bright rim light and deep amber grooves. Use it for radiant capes, fan-shaped headdresses, ornate golden armor and sun-themed royal outfits.",
+      "src": "uploads/swatches/yellow-sun-disk-daybreak.webp"
+    },
+    {
+      "name": "Yellow Prism Crystal Nursery",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Gold",
+        "White"
+      ],
+      "prompt": "Living version of Yellow Prism: faceted yellow-gold crystal shards sprout in dense clusters and radiating sprays, with soft inner glow and sharp white edges. Use it for crystal armor, gem-encrusted gowns, gold prism prints and sparkling headpieces.",
+      "src": "uploads/swatches/yellow-prism-crystal-nursery.webp"
+    },
+    {
+      "name": "Yellow Static Signal Colony",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Black"
+      ],
+      "prompt": "Living version of Yellow Static: smeared yellow pixel bars, dashed data trails and glitch streaks run diagonally across black like a busy signal colony. Use it for cyber punk jackets, screen-glitch prints, data-stream pants and bright tech accents on dark outfits.",
+      "src": "uploads/swatches/yellow-static-signal-colony.webp"
+    },
+    {
+      "name": "Green Canopy Unfurling",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Yellow",
+        "Black"
+      ],
+      "prompt": "Living version of Green Canopy: fresh lime and emerald fern fronds unfurl in carved, glossy relief, curling into spirals against black shadow gaps. Use it for botanical dresses, leaf capes, forest armor carvings and bold jungle-themed outfits.",
+      "src": "uploads/swatches/green-canopy-unfurling.webp"
+    },
+    {
+      "name": "Green Spore Cell Tide",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Yellow",
+        "Teal"
+      ],
+      "prompt": "Living version of Green Spore: glowing green cell walls and bead chains swell in a luminous tide, with bright yellow-green nuclei and dewy highlights. Use it for bio-tech suits, glowing slime prints, organic armor and alien garden outfits.",
+      "src": "uploads/swatches/green-spore-cell-tide.webp"
+    },
+    {
+      "name": "Green Malachite Stone Sap",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Living version of Green Malachite: flowing banded malachite waves fold in layered green, teal and white veins, with dark rims and mineral speckles. Use it for polished stone armor, marbled gowns, mineral-print wraps and gemstone accessories.",
+      "src": "uploads/swatches/green-malachite-stone-sap.webp"
+    },
+    {
+      "name": "Blue Glacier Frost Front",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Living version of Blue Glacier: sharp blue ice blades push forward while white frost branches spread across them, with glassy highlights and deep blue gaps. Use it for frost armor, ice queen gowns, crystal capes and winter-themed outfits.",
+      "src": "uploads/swatches/blue-glacier-frost-front.webp"
+    },
+    {
+      "name": "Blue Cerulean Blocks Self Assembly",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Living version of Blue Cerulean Blocks: glowing cyan and cerulean cubes stack and lock into a dense isometric maze, with bright white edges and icy highlights. Use it for modular tech wear, cube-print jackets, holographic armor and digital-city outfits.",
+      "src": "uploads/swatches/blue-cerulean-blocks-self-assembly.webp"
+    },
+    {
+      "name": "Indigo Event Horizon Gravity Spawn",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "Black"
+      ],
+      "prompt": "Living version of Indigo Event Horizon: violet and blue plasma streams spiral into a dark central void, laced with lightning arcs and glowing swirls. Use it for cosmic cloaks, gravity-themed armor, galaxy gowns and glowing swirl panels.",
+      "src": "uploads/swatches/indigo-event-horizon-gravity-spawn.webp"
+    },
+    {
+      "name": "Indigo Shibori Dye Culture",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "White"
+      ],
+      "prompt": "Living version of Indigo Shibori: dotted indigo rings and scalloped arcs multiply into large spirals, like shibori-stitched cloth stretched across the body. Use it for dyed robes, spiral bandanas, quilted jackets and hand-dyed traditional-style outfits.",
+      "src": "uploads/swatches/indigo-shibori-dye-culture.webp"
+    },
+    {
+      "name": "Indigo Quasicrystal Tile Propagation",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "White"
+      ],
+      "prompt": "Living version of Indigo Quasicrystal: blue-violet star rosettes and petal tiles spread outward in tight spirals, each tile edged with fine white lines. Use it for geometric prints, mosaic armor, kaleidoscope dresses and patterned kimono-style wraps.",
+      "src": "uploads/swatches/indigo-quasicrystal-tile-propagation.webp"
+    },
+    {
+      "name": "Indigo Twilight Fold Inhale",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "Silver"
+      ],
+      "prompt": "Living version of Indigo Twilight Fold: pleated indigo and violet fans fold and breathe in layered ribbons, with silver-blue ridges and deep creases. Use it for origami-style dresses, pleated capes, folded-armor panels and evening wear with dramatic drape.",
+      "src": "uploads/swatches/indigo-twilight-fold-inhale.webp"
+    },
+    {
+      "name": "Violet Amethyst Violet Sprout",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Living version of Violet Amethyst: purple crystal spires sprout upward while frosty fern and coral growths spread over the facets, lit by pale pink-white glow. Use it for amethyst armor, crystal gowns, enchanted forest outfits and gem-encrusted capes.",
+      "src": "uploads/swatches/violet-amethyst-violet-sprout.webp"
+    },
+    {
+      "name": "Violet Dream Foam Quicksilver",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Living version of Violet Dream Foam: liquid violet metal rises in glossy peaks and curling crests, with quicksilver highlights and pink reflections. Use it for liquid-chrome bodysuits, sculpted dresses, holographic panels and glossy futuristic fashion.",
+      "src": "uploads/swatches/violet-dream-foam-quicksilver.webp"
     }
   ]
 };
