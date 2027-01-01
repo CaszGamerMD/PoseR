@@ -115,6 +115,9 @@
 .pickActions .rollSlot{background:var(--coral);color:var(--coral-ink)}
 .pickActions button:disabled{opacity:.52;cursor:default}
 .pickActions a:hover{text-decoration:underline}
+#rollOptions{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 16px}
+#rollOptions label{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#rollOptions select{border:2px solid var(--line);border-radius:10px;color:inherit;background:var(--field);padding:10px;font:bold 15px Arial;text-transform:none;letter-spacing:normal;min-width:120px}
 #copyActiveRow{margin-top:18px;gap:10px;flex-wrap:wrap}
 #copyActiveRow button{padding:10px 14px}
 .batchLink{display:inline-block;padding:12px 16px;border:2px solid var(--line);border-radius:12px;background:var(--mint);color:var(--mint-ink);font-weight:bold;text-decoration:none}
@@ -152,6 +155,10 @@
 <div id="rollPane">
 <div class="rollHead"><div><h2>Random roll</h2><p class="hint">Roll the three slots. Lock a slot to keep its pick while you roll the others. Search a database to inspect items and set one as your active pick.</p></div>
 <div class="rollBtns"><button id="rollAll" type="button">Roll unlocked</button><button id="zipActive" type="button">Download ZIP</button></div></div>
+<div id="rollOptions">
+<label>Pose subjects<select id="rollPoseCount"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<label>Outfit<select id="rollOutfitModel"><option value="female">Women</option><option value="male">Men</option></select></label>
+</div>
 <div id="pickGrid">
 <article class="pick" data-slot="pose"><div class="pickImg"><canvas id="activePoseArt" role="img" aria-label="Active pose"></canvas></div>
 <div class="line pickLine"><small>Pose</small><button class="lockBtn" data-slot="pose" type="button" aria-pressed="false">Lock</button></div>
@@ -3022,6 +3029,8 @@ $('#swatchReset').onclick=()=>{swLookup.value=swType.value=swColor.value='';refr
 
 // ---------- Active picks, ZIP export, batch export and routing ----------
 const pickState={pose:null,outfit:null,swatch:null,locks:{pose:false,outfit:false,swatch:false}};
+const rollCountSel=$('#rollPoseCount'),rollModelSel=$('#rollOutfitModel');
+if(!maleLooks.length){const menOption=rollModelSel.querySelector('option[value=male]');if(menOption)menOption.disabled=true}
 const statusLine=$('#rollStatus');
 let rollTimer=null;
 function say(message){
@@ -3089,24 +3098,42 @@ function renderActive(){
 function rollPool(slot){
  const cur=pickState[slot];
  let list;
- if(slot==='pose')list=PoseDB.filteredForRoll();
- else if(slot==='outfit')list=filtered.length?filtered:activeLooks;
- else list=swFiltered.length?swFiltered:swatchList;
+ if(slot==='pose'){
+  list=PoseDB.filteredForRoll();
+  if(rollCountSel.value)list=list.filter(p=>String(p.count)===rollCountSel.value);
+ }else if(slot==='outfit'){
+  const wantsMale=rollModelSel.value==='male'&&maleLooks.length>0;
+  const currentMale=activeLooks===maleLooks&&maleLooks.length>0;
+  if(wantsMale===currentMale)list=filtered.length?filtered:activeLooks;
+  else list=wantsMale?maleLooks:looks;
+ }else list=swFiltered.length?swFiltered:swatchList;
  if(!list||!list.length)return false;
  let choices=list.filter(x=>x!==cur);
  if(!choices.length)choices=list;
  pickState[slot]=choices[Math.floor(Math.random()*choices.length)];
  return true;
 }
+function emptyRollMessage(slot){
+ if(slot==='pose'&&rollCountSel.value)return 'No pose matches '+rollCountSel.value+' subject'+(rollCountSel.value==='1'?'':'s')+' with the current pose search.';
+ if(slot==='pose')return 'No pose matches the current pose search.';
+ if(slot==='outfit'&&rollModelSel.value==='male')return 'Men outfits are not loaded.';
+ return 'No items match the current filters.';
+}
 function rollSlot(slot){
  if(pickState.locks[slot])return;
  if(rollPool(slot)){renderActive();say('Rolled a new '+slot+'.')}
+ else say(emptyRollMessage(slot));
 }
 function rollAll(){
- let n=0;
- for(const slot of ['pose','outfit','swatch'])if(!pickState.locks[slot]&&rollPool(slot))n++;
+ let n=0,failed=[];
+ for(const slot of ['pose','outfit','swatch']){
+  if(pickState.locks[slot])continue;
+  if(rollPool(slot))n++;else failed.push(slot);
+ }
  renderActive();
- say(n?'Rolled '+n+' unlocked slot'+(n>1?'s':'')+'.':'All slots are locked.');
+ if(n)say('Rolled '+n+' unlocked slot'+(n>1?'s':'')+'.'+(failed.length?' '+emptyRollMessage(failed[0]):''));
+ else if(failed.length)say(emptyRollMessage(failed[0]));
+ else say('All slots are locked.');
 }
 document.querySelectorAll('.lockBtn').forEach(b=>b.onclick=()=>{
  const slot=b.dataset.slot;
@@ -3114,6 +3141,14 @@ document.querySelectorAll('.lockBtn').forEach(b=>b.onclick=()=>{
  renderActive();
 });
 document.querySelectorAll('.rollSlot').forEach(b=>b.onclick=()=>rollSlot(b.dataset.slot));
+rollCountSel.onchange=()=>{
+ if(pickState.locks.pose)say('Pose subject count set. Unlock the pose slot to roll with it.');
+ else rollSlot('pose');
+};
+rollModelSel.onchange=()=>{
+ if(pickState.locks.outfit)say('Outfit preference set. Unlock the outfit slot to roll with it.');
+ else rollSlot('outfit');
+};
 $('#rollAll').onclick=rollAll;
 $('#poseSetActive').onclick=()=>{if(PoseDB.current)setActive('pose',PoseDB.current)};
 $('#fitSetActive').onclick=()=>{if(selected)setActive('outfit',selected)};

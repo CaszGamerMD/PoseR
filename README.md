@@ -10,7 +10,7 @@
 
 [Open the batch download](https://caszgamermd.github.io/PoseR/#batch)
 
-The main page is the random roll. It shows your three active picks: one pose, one outfit and one swatch. Press **Roll unlocked** or roll a single slot. Use **Lock** on a slot to keep that pick while the other slots roll. Each card links to the search page for that database.
+The main page is the random roll. It shows your three active picks: one pose, one outfit and one swatch. Press **Roll unlocked** or roll a single slot. Use **Lock** on a slot to keep that pick while the other slots roll. Set **Pose subjects** to Any or 1 through 8 to roll poses with that many characters (or cats in Animal mode). Set **Outfit** to Women or Men to choose which wardrobe outfit rolls use. Each card links to the search page for that database.
 
 **Download ZIP** saves the three active picks as PNG files and includes `selected-options.txt` with the name, details and prompt of each pick. The link at the bottom of the Roll page opens the **Batch** page. There you can search and select items from any type (poses, outfits or swatches) and download them together as one ZIP with a `selected-options.txt` list.
 
