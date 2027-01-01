@@ -1,2 +1,614 @@
 // Added from admin.html. You can edit or delete entries here.
-window.adminAdditions={"poses":[],"outfits":[],"maleOutfits":[],"swatches":[]};
+window.adminAdditions={
+  "poses": [],
+  "outfits": [],
+  "maleOutfits": [],
+  "swatches": [
+    {
+      "name": "Red Lava Lace",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Black",
+        "Orange"
+      ],
+      "prompt": "Cracked black volcanic rock split by glowing red and orange lava veins, like molten lace across scorched stone. Use it for dark armor plates, scorched leather panels, glowing seams and molten accents on fiery outfits.",
+      "src": "uploads/swatches/red-lava-lace.webp"
+    },
+    {
+      "name": "Red Signal Bloom",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Black",
+        "Pink"
+      ],
+      "prompt": "Glowing neon-red radial bloom on black, built from fine symmetrical petals of light, spirograph rings and bright signal nodes. Use it as a luminous chest emblem, mandala print or radiating line pattern on futuristic outfits.",
+      "src": "uploads/swatches/red-signal-bloom.webp"
+    },
+    {
+      "name": "Red Vermilion Fold",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Black"
+      ],
+      "prompt": "Deep vermilion red satin twisted into large draped folds, with soft crimson shadows, bright silk highlights and flowing gathers. Use it for glossy capes, wrapped dresses, ribbon sashes and luxurious fabric panels on elegant outfits.",
+      "src": "uploads/swatches/red-vermilion-fold.webp"
+    },
+    {
+      "name": "Red Pulse Code",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Black"
+      ],
+      "prompt": "Glowing red circuit-board traces on a dark crimson ground, with parallel lines, branch paths, round nodes and pulsing light points. Use it for techwear piping, armored panels, digital trim and illuminated sci-fi outfit details.",
+      "src": "uploads/swatches/red-pulse-code.webp"
+    },
+    {
+      "name": "Red Cherry Flux",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Cluster of glossy ruby-red glass bubbles and liquid spheres, with bright white reflections, translucent rims and fluid glossy highlights. Use it for translucent armor, bubble-textured accessories, glossy fashion pieces and wet reflective surfaces.",
+      "src": "uploads/swatches/red-cherry-flux.webp"
+    },
+    {
+      "name": "Red Rift",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Black",
+        "White"
+      ],
+      "prompt": "Torn-paper collage of sharp red and black strips and angular fragments, with ragged cream paper edges and layered overlapping planes. Use it for punk patchwork jackets, deconstructed panels, jagged trims and graphic print blocks.",
+      "src": "uploads/swatches/red-rift.webp"
+    },
+    {
+      "name": "Red Redshift",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Black",
+        "Orange"
+      ],
+      "prompt": "Dark radial burst of red and orange speed lines on black, with sharp bright streaks shooting outward from a black center. Use it for dramatic motion prints, comic-style sleeve panels, dynamic stripes and high-energy outfit graphics.",
+      "src": "uploads/swatches/red-redshift.webp"
+    },
+    {
+      "name": "Red Coral Labyrinth",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Orange",
+        "Black"
+      ],
+      "prompt": "Dense maze of red-orange brain coral and looping tubular folds, with ribbed ridges, soft highlights and deep shadowed creases. Use it for sculpted organic armor, textured knitwear, coral-like accessories and bold dimensional patterns.",
+      "src": "uploads/swatches/red-coral-labyrinth.webp"
+    },
+    {
+      "name": "Red Ruby Mesh",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Black"
+      ],
+      "prompt": "Crimson halftone mesh that bends in flowing waves, with a grid of dark red dots shifting size across curved folds. Use it for gradient dot prints, sporty mesh panels, breathable fabric textures and liquid-looking graphic shading.",
+      "src": "uploads/swatches/red-ruby-mesh.webp"
+    },
+    {
+      "name": "Red Garnet",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Sharp faceted garnet-red crystal shards with translucent angular planes, bright pink-red highlights and deep wine shadows. Use it for crystalline armor, jeweled accessories, geometric cut panels and sparkling gem textures.",
+      "src": "uploads/swatches/red-garnet.webp"
+    },
+    {
+      "name": "Orange Solar Flare",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Yellow",
+        "Red"
+      ],
+      "prompt": "Erupting solar surface with fiery orange loops, bright yellow plasma arcs and blazing flare points against dark space. Use it for radiant energy prints, glowing armor ridges, sun-themed accessories and dramatic fire-woven fabric.",
+      "src": "uploads/swatches/orange-solar-flare.webp"
+    },
+    {
+      "name": "Orange Honeycomb",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Gold",
+        "Brown"
+      ],
+      "prompt": "Glossy amber honeycomb of hexagonal glass cells in metal frames, glowing orange from inside with bright golden edges. Use it for geometric armor scales, honeycomb mesh panels, hexagonal prints and luminous sci-fi details.",
+      "src": "uploads/swatches/orange-honeycomb.webp"
+    },
+    {
+      "name": "Orange Cinder Drift",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Gold",
+        "Black"
+      ],
+      "prompt": "Diagonal stream of glowing orange embers and gold sparks drifting through dark smoky air, with streaks of light and scattered fire flecks. Use it for twilight motion prints, scorched fabric accents, sparking trails and glowing embroidered details.",
+      "src": "uploads/swatches/orange-cinder-drift.webp"
+    },
+    {
+      "name": "Orange Citrus Cut",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Red",
+        "Yellow"
+      ],
+      "prompt": "Layered scallop pattern of overlapping orange, tangerine and yellow semicircles with a pulp-like grain, like cut citrus scales. Use it for retro wave prints, tiered skirts, repeating scale patterns and warm color-block outfits.",
+      "src": "uploads/swatches/orange-citrus-cut.webp"
+    },
+    {
+      "name": "Orange Copper Coil",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Brown",
+        "Gold"
+      ],
+      "prompt": "Braided copper hoses and ribbed metallic cables coiled over each other, with polished couplings and bright orange-gold reflections. Use it for industrial straps, hose details, metallic trims and mechanical accents on techwear outfits.",
+      "src": "uploads/swatches/orange-copper-coil.webp"
+    },
+    {
+      "name": "Orange Dune",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Brown",
+        "Gold"
+      ],
+      "prompt": "Golden-orange desert dunes with fine wind ripples, sharp ridgelines and warm sunset light across layered sand. Use it for flowing capes, gradient desert prints, woven wraps and warm draped garments.",
+      "src": "uploads/swatches/orange-dune.webp"
+    },
+    {
+      "name": "Orange Tangerine Ink",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Yellow",
+        "White"
+      ],
+      "prompt": "Billowing clouds of orange and tangerine ink blooming in fluid swirls, with soft yellow highlights and smoky curling edges. Use it for organic abstract prints, cloudy gradient panels, flowing silk and dyed fabric effects.",
+      "src": "uploads/swatches/orange-tangerine-ink.webp"
+    },
+    {
+      "name": "Orange Heat Map",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Brown",
+        "Red"
+      ],
+      "prompt": "Topographic heat-map pattern of wavy contour lines and marbled bands in orange, rust, amber and dark brown. Use it for technical contour prints, layered terrain textures, thermal-gradient fabrics and off-road adventure gear.",
+      "src": "uploads/swatches/orange-heat-map.webp"
+    },
+    {
+      "name": "Orange Magma Curl",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Brown",
+        "Gold"
+      ],
+      "prompt": "Glossy molten swirl of orange, amber and dark brown, like caramelized magma folded into curling ribbons with bright glowing ridges. Use it for liquid-metal accents, swirling coat linings, marbled fabrics and molten decorative details.",
+      "src": "uploads/swatches/orange-magma-curl.webp"
+    },
+    {
+      "name": "Orange Amber Lens",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Gold",
+        "Yellow"
+      ],
+      "prompt": "Vertical fluted amber glass tubes glowing orange and gold, like ribbed lenses with bright inner light and dark gaps. Use it for translucent ribbed armor, glowing stripes, paneled skirts and warm glassy sci-fi accents.",
+      "src": "uploads/swatches/orange-amber-lens.webp"
+    },
+    {
+      "name": "Yellow Photon Rail",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Black"
+      ],
+      "prompt": "Neon yellow zigzag rails and right-angle paths glowing on black, like an energy circuit maze or light tunnel. Use it for futuristic trim, speed-line patterns, glowing piping and bold black-and-yellow techwear graphics.",
+      "src": "uploads/swatches/yellow-photon-rail.webp"
+    },
+    {
+      "name": "Yellow Sulfur",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Gold",
+        "Orange"
+      ],
+      "prompt": "Thick impasto brush strokes of yellow and golden sulfur paint, with ridged bristle texture, creamy highlights and warm orange shadows. Use it for painterly jackets, rough textured fabric, expressive artwork panels and sunlit layered garments.",
+      "src": "uploads/swatches/yellow-sulfur.webp"
+    },
+    {
+      "name": "Yellow Sun Disk",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Gold",
+        "Orange"
+      ],
+      "prompt": "Art Deco sunburst of golden concentric fan arcs and radiating ribs, like a sculpted sun disk with metallic sheen. Use it for radiant headpieces, fan-shaped capes, concentric armor plates and glamorous golden ornament.",
+      "src": "uploads/swatches/yellow-sun-disk.webp"
+    },
+    {
+      "name": "Yellow Pollen",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Gold",
+        "White"
+      ],
+      "prompt": "Macro cloud of glowing golden pollen grains and spiky spores floating with tiny bubbles, bright yellow halos and soft depth. Use it for airy particle prints, fuzzy textured knits, sparkly accessories and warm floating accents.",
+      "src": "uploads/swatches/yellow-pollen.webp"
+    },
+    {
+      "name": "Yellow Lemon Peel",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Black",
+        "White"
+      ],
+      "prompt": "Torn yellow paper edges over comic-style halftone dots, with jagged white rips, lightning-shaped gaps and bold black lines. Use it for punk patchwork, pop-art prints, ripped hems and comic-book graphic panels.",
+      "src": "uploads/swatches/yellow-lemon-peel.webp"
+    },
+    {
+      "name": "Yellow Gold Leaf",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Gold",
+        "White"
+      ],
+      "prompt": "Kintsugi-style golden lacquer cracked into irregular cells, with gold veins, pale blossoms and glossy yellow glaze. Use it for ornate porcelain-like armor, gilded accessories, elegant crackle patterns and luxury trim.",
+      "src": "uploads/swatches/yellow-gold-leaf.webp"
+    },
+    {
+      "name": "Yellow Prism",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Gold",
+        "White"
+      ],
+      "prompt": "Faceted yellow crystal prism shards in angular triangles, with translucent lemon and gold planes and bright white highlights. Use it for crystalline armor pieces, gem-cut panels, sparkling skirts and geometric accessories.",
+      "src": "uploads/swatches/yellow-prism.webp"
+    },
+    {
+      "name": "Yellow Helios",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Gold",
+        "Brown"
+      ],
+      "prompt": "Mechanical golden iris of concentric glowing rings and radial metal blades, like a solar reactor core or ancient sun mechanism. Use it for circular shield emblems, layered clockwork armor, glowing core details and ornate sci-fi gear.",
+      "src": "uploads/swatches/yellow-helios.webp"
+    },
+    {
+      "name": "Yellow Solar Sail",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Gold",
+        "Orange"
+      ],
+      "prompt": "Folded yellow origami pinwheel of crisp triangular paper pleats spiraling into a tight center, with warm gold shadows. Use it for pleated skirts, structured cape collars, geometric wraps and sculptural fashion details.",
+      "src": "uploads/swatches/yellow-solar-sail.webp"
+    },
+    {
+      "name": "Yellow Static",
+      "type": "Pattern",
+      "palette": [
+        "Yellow",
+        "Black"
+      ],
+      "prompt": "Digital glitch bars of yellow and black horizontal scanlines, with torn signal blocks, pixel dashes and noisy static texture. Use it for cyberpunk prints, holographic panel trims, warning-stripe accents and error-screen graphic tees.",
+      "src": "uploads/swatches/yellow-static.webp"
+    },
+    {
+      "name": "Green Canopy",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Teal"
+      ],
+      "prompt": "Flat illustrated layers of tropical palm and monstera leaves in fresh greens, from lime highlights to deep forest shadows. Use it for botanical all-over prints, layered leaf capes, jungle-themed outfits and bold tropical graphics.",
+      "src": "uploads/swatches/green-canopy.webp"
+    },
+    {
+      "name": "Green Biochip",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Yellow",
+        "Black"
+      ],
+      "prompt": "Isometric glowing green circuit boards and stacked microchips, with lime light traces, grid pathways and dark emerald housing. Use it for cybernetic armor panels, circuit-pattern prints, glowing tech accessories and sci-fi bodysuits.",
+      "src": "uploads/swatches/green-biochip.webp"
+    },
+    {
+      "name": "Green Verdigris",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Teal",
+        "Brown"
+      ],
+      "prompt": "Weathered copper patina in turquoise green layers with rust-brown edges and pitted oxidized texture, like aged bronze left in rain. Use it for worn metal armor, antique trims, rusted textures and weathered fantasy accessories.",
+      "src": "uploads/swatches/green-verdigris.webp"
+    },
+    {
+      "name": "Green Spore",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Yellow",
+        "Teal"
+      ],
+      "prompt": "Glowing lime-green microscopic cells and spore pods, with bright glowing cores, translucent membranes and branching organic webs. Use it for bioluminescent prints, alien organic armor, slime-like textures and eerie glowing accessories.",
+      "src": "uploads/swatches/green-spore.webp"
+    },
+    {
+      "name": "Green Matrix Rain",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Black"
+      ],
+      "prompt": "Cascading vertical streams of glowing green digital code on black, with bright lime streaks, fading columns and pixel fragments. Use it for cyberpunk trench coats, glitchy graphics, LED-like trims and hacker-style futuristic outfits.",
+      "src": "uploads/swatches/green-matrix-rain.webp"
+    },
+    {
+      "name": "Green Malachite",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Banded malachite stone pattern with wavy concentric stripes of emerald, seafoam, teal and white, like polished agate. Use it for stone-pattern armor, layered concentric prints, polished gem accessories and elegant earth-toned outfits.",
+      "src": "uploads/swatches/green-malachite.webp"
+    },
+    {
+      "name": "Green Fern Spiral",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Yellow"
+      ],
+      "prompt": "Dense pattern of fern fronds and curling koru spirals in deep forest green with lime-yellow tips on a dark ground. Use it for botanical brocade, lush cloaks, repeated swirl prints and woodland fantasy garments.",
+      "src": "uploads/swatches/green-fern-spiral.webp"
+    },
+    {
+      "name": "Green Laser Loom",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Crossing translucent ribbons of green laser light, woven in sweeping curves with teal edges and bright white-green glows. Use it for holographic straps, luminous woven panels, light-trail prints and sleek futuristic outfits.",
+      "src": "uploads/swatches/green-laser-loom.webp"
+    },
+    {
+      "name": "Green Emerald Storm",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Teal",
+        "Black"
+      ],
+      "prompt": "Swirling emerald storm clouds spiraling into a bright green vortex, with dark teal edges, luminous center and misty texture. Use it for dramatic swirling capes, stormy gradient prints, elemental armor and magical aura effects.",
+      "src": "uploads/swatches/green-emerald-storm.webp"
+    },
+    {
+      "name": "Green Moss Circuit",
+      "type": "Pattern",
+      "palette": [
+        "Green",
+        "Silver",
+        "Black"
+      ],
+      "prompt": "Maze of square stone blocks and right-angle channels overgrown with thick green moss, with glowing lime-lit seams. Use it for ancient-tech ruins armor, mossy geometric panels, labyrinth prints and overgrown sci-fi outfits.",
+      "src": "uploads/swatches/green-moss-circuit.webp"
+    },
+    {
+      "name": "Blue Tidal Grid",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Glowing blue 3D wireframe mesh rolling in ocean-like waves, with a fine luminous grid and dark navy troughs. Use it for digital wave prints, form-fitting sci-fi bodysuits, holographic overlays and fluid techwear patterns.",
+      "src": "uploads/swatches/blue-tidal-grid.webp"
+    },
+    {
+      "name": "Blue Glacier",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Fractured glacier ice made of sharp translucent blue crystal shards, with frosty white cracks and deep azure depths. Use it for icy crystal armor, faceted skirts, frost-themed accessories and translucent layered garments.",
+      "src": "uploads/swatches/blue-glacier.webp"
+    },
+    {
+      "name": "Blue Bubble Chamber",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Teal",
+        "Purple"
+      ],
+      "prompt": "Cluster of glossy blue iridescent bubbles and floating spheres with bright cyan rims, white highlights and purple reflections. Use it for bubble-textured fashion, translucent dome accessories, glossy prints and playful sci-fi outfits.",
+      "src": "uploads/swatches/blue-bubble-chamber.webp"
+    },
+    {
+      "name": "Blue Cyanotype",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "White"
+      ],
+      "prompt": "Blueprint-style cyanotype print of pale leaf skeletons and branching veins on deep blue, with fine white detail and soft grain. Use it for botanical blueprint prints, airy lace patterns, botanical-tech capes and elegant blue fabric.",
+      "src": "uploads/swatches/blue-cyanotype.webp"
+    },
+    {
+      "name": "Blue Arc Flash",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Branching blue lightning bolts crackling through dark storm clouds, with white-hot cores and bright cyan forks. Use it for electric armor accents, lightning-print fabrics, glowing seams and high-voltage fantasy gear.",
+      "src": "uploads/swatches/blue-arc-flash.webp"
+    },
+    {
+      "name": "Blue Blueprint",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "White",
+        "Teal"
+      ],
+      "prompt": "Surreal blueprint city of floating white-and-blue blocks, tiny waterfalls, stairs and trees in an isometric grid on clouds. Use it for architectural print panels, geometric layered dresses, miniature-world accessories and clean sci-fi outfits.",
+      "src": "uploads/swatches/blue-blueprint.webp"
+    },
+    {
+      "name": "Blue Ripple",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Bright glowing water caustics forming a cellular net of blue ripples, with cyan light lines and deep blue pools between them. Use it for aquatic fabric prints, shimmering scales, glowing swimwear and liquid-light accessories.",
+      "src": "uploads/swatches/blue-ripple.webp"
+    },
+    {
+      "name": "Blue Cerulean Blocks",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Teal",
+        "Silver"
+      ],
+      "prompt": "Flat geometric composition of layered cerulean and cyan circles, arcs and quarter-round blocks with clean edges and subtle depth. Use it for color-block streetwear, retro graphic prints, bold paneled skirts and modern abstract accessories.",
+      "src": "uploads/swatches/blue-cerulean-blocks.webp"
+    },
+    {
+      "name": "Blue Note",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "White",
+        "Silver"
+      ],
+      "prompt": "Celestial chart of planets, moons and thin orbital rings in luminous blue and white on a dark starfield. Use it for cosmic prints, orbiting jewelry, astral armor details and starry night-sky outfits.",
+      "src": "uploads/swatches/blue-note.webp"
+    },
+    {
+      "name": "Blue Ion Drive",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Teal",
+        "Black"
+      ],
+      "prompt": "Polished blue metallic turbine with curved radial blades spiraling around a glowing center, like an ion engine fan. Use it for mechanical back pieces, radial armor plates, spinning-print fabrics and sleek futuristic gear.",
+      "src": "uploads/swatches/blue-ion-drive.webp"
+    },
+    {
+      "name": "Cobalt Prism",
+      "type": "Style",
+      "palette": [
+        "Blue",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Cobalt and cyan prismatic style of overlapping translucent triangular planes and angled facets, like folded glass with soft grain. Use it for bold color-block panels, angular sleeves and clean geometric trim on modern streetwear outfits.",
+      "src": "uploads/swatches/cobalt-prism.webp"
+    },
+    {
+      "name": "Moss Ledge",
+      "type": "Style",
+      "palette": [
+        "Green",
+        "Brown"
+      ],
+      "prompt": "Photoreal forest style of moss-covered rock ledges with hanging moss strands, damp dark foliage, olive shadows and weathered stone. Use it for rugged layered garments, earthy textures and natural accents on outdoor fantasy outfits.",
+      "src": "uploads/swatches/moss-ledge.webp"
+    },
+    {
+      "name": "Brass Hours",
+      "type": "Style",
+      "palette": [
+        "Gold",
+        "Brown",
+        "Black"
+      ],
+      "prompt": "Ornate steampunk clockwork style with antique brass gears, filigree scrollwork, Roman numeral clock faces, dark iron pipes and warm golden highlights. Use it for mechanical trims, corset hardware, goggle frames and layered Victorian-industrial outfit details.",
+      "src": "uploads/swatches/brass-hours.webp"
+    },
+    {
+      "name": "Jade Ripples",
+      "type": "Style",
+      "palette": [
+        "Green",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Glossy jade-green style of concentric water ripples radiating from a glowing center, with dark emerald rings and bright lime-white shimmer highlights. Use it for fluid wave patterns, reflective fabric sheen and concentric accents on elegant or aquatic outfits.",
+      "src": "uploads/swatches/jade-ripples.webp"
+    },
+    {
+      "name": "Indigo Swell",
+      "type": "Style",
+      "palette": [
+        "Blue",
+        "Purple",
+        "White"
+      ],
+      "prompt": "Impasto oil-paint style of rolling ocean waves in indigo, cobalt and pale blue, built from thick swirling brush strokes with white foam crests. Use it for painterly fabric prints, textured layers and dramatic flowing garments with a hand-painted look.",
+      "src": "uploads/swatches/indigo-swell.webp"
+    },
+    {
+      "name": "Lilac Agate",
+      "type": "Style",
+      "palette": [
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Fluid marbled style of lilac, lavender and deep violet agate swirls, with soft smoky curls and glossy velvet-like transitions. Use it for swirling fabric patterns, silky wraps, gradient panels and dreamy purple outfit layers.",
+      "src": "uploads/swatches/lilac-agate.webp"
+    }
+  ]
+};
