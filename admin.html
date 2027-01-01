@@ -226,7 +226,7 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 <form class="card fields" id="outfitForm" novalidate>
 <h2>Outfit details</h2>
 <div class="pair">
-<label>Wardrobe<select id="outfitModel"><option value="female">Female</option><option value="male">Male (Casz)</option></select></label>
+<label>Wardrobe<select id="outfitModel"><option value="female">Female</option><option value="male">Male</option></select></label>
 <label>Owner<select id="outfitOwner"></select></label>
 </div>
 <div class="pair">
@@ -235,6 +235,7 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 </div>
 <div><span class="fieldTitle">Colors</span><div class="chips" id="palette" role="group" aria-label="Outfit colors"></div><p class="hint" id="paletteHint"></p></div>
 <label>Name<input id="outfitName" maxlength="80" required placeholder="e.g. Aurora Drift"></label>
+<label id="outfitCreatorField" hidden>Creator credit<input id="outfitCreator" maxlength="80" placeholder="e.g. artist name or @handle"></label>
 <label>Prompt<textarea id="outfitPrompt" required placeholder="Describe the outfit, footwear and accessories."></textarea></label>
 <div class="publishRow"><button class="primary" type="submit" id="outfitPublish">Publish outfit</button><span class="status" id="outfitStatus" role="status" aria-live="polite"></span></div>
 </form>
@@ -598,14 +599,24 @@ function createPalettePicker(wrap, hint, emptyText) {
 }
 const outfitColors = createPalettePicker($('#palette'), $('#paletteHint'), 'Pick all colors that apply. The first color you pick is the primary color.');
 const swatchColors = createPalettePicker($('#swatchPalette'), $('#swatchPaletteHint'), 'Pick all colors that apply. The first color you pick is the primary color.');
-const outfitModel = $('#outfitModel'), outfitOwner = $('#outfitOwner');
+const outfitModel = $('#outfitModel'), outfitOwner = $('#outfitOwner'), outfitCreator = $('#outfitCreator');
+function syncOutfitOwner() {
+  const community = outfitOwner.value === 'Community';
+  $('#outfitCreatorField').hidden = !community;
+  outfitCreator.required = community;
+}
 function syncOutfitModel() {
   const male = outfitModel.value === 'male';
-  outfitOwner.replaceChildren(...(male ? ['Casz'] : ['Meloni', 'Ratstorm', 'Shared']).map(v => new Option(v, v)));
-  outfitOwner.disabled = male;
+  const prev = outfitOwner.value;
+  const list = male ? ['Casz', 'Community'] : ['Meloni', 'Ratstorm', 'Shared', 'Community'];
+  outfitOwner.replaceChildren(...list.map(v => new Option(v, v)));
+  if (list.includes(prev)) outfitOwner.value = prev;
+  outfitOwner.disabled = false;
   $('#femaleStyleField').hidden = male;
   $('#maleStyleField').hidden = !male;
+  syncOutfitOwner();
 }
+outfitOwner.addEventListener('change', syncOutfitOwner);
 outfitModel.addEventListener('change', syncOutfitModel);
 syncOutfitModel();
 
@@ -809,6 +820,7 @@ function resetFieldsFor(type) {
     updatePoseId(true);
   } else if (type === 'outfit') {
     $('#outfitName').value = '';
+    $('#outfitCreator').value = '';
     $('#outfitPrompt').value = '';
     outfitColors.clear();
   } else {
@@ -926,6 +938,7 @@ function resetPoseForm() {
 }
 function resetOutfitForm() {
   $('#outfitName').value = '';
+  $('#outfitCreator').value = '';
   $('#outfitPrompt').value = '';
   outfitColors.clear();
   outfitCropper.clear();
@@ -1133,11 +1146,13 @@ $('#outfitForm').addEventListener('submit', async e => {
     validateCreds(c);
     if (!outfitCropper.hasImage()) throw new Error('Choose an outfit image first.');
     const model = outfitModel.value === 'male' ? 'male' : 'female';
-    const owner = model === 'male' ? 'Casz' : outfitOwner.value;
+    const owner = model === 'male' && outfitOwner.value !== 'Community' ? 'Casz' : outfitOwner.value;
+    const creator = owner === 'Community' ? outfitCreator.value.trim() : '';
     const style = model === 'male' ? $('#outfitMaleStyle').value.trim() : $('#outfitStyle').value;
     const name = $('#outfitName').value.trim();
     const prompt = $('#outfitPrompt').value.trim();
     if (!name) throw new Error('Enter a name for the outfit.');
+    if (owner === 'Community' && !creator) throw new Error('Enter the creator credit for a Community outfit.');
     if (!prompt) throw new Error('Enter the outfit prompt.');
     if (!style) throw new Error(model === 'male' ? 'Enter the outfit style.' : 'Choose a style.');
     const picked = outfitColors.values();
@@ -1145,17 +1160,19 @@ $('#outfitForm').addEventListener('submit', async e => {
     setStatus(status, 'Publishing outfit to GitHub…', 'busy');
     const cur = await readAdditionsFromGitHub(c);
     const image = outfitCropper.getDataURL();
-    const prefix = model === 'male' ? 'male-casz-' : 'female-' + slug(owner) + '-';
+    const prefix = owner === 'Community' ? 'community-' : model === 'male' ? 'male-casz-' : 'female-' + slug(owner) + '-';
     const path = await freePath(c, 'uploads/outfits/' + prefix + slug(name) + '.webp', usedPaths(cur.data));
     await putFile(c, path, dataUrlToBase64(image), 'Add outfit image: ' + name);
+    const credit = owner === 'Community' ? {creator} : {};
     const entry = model === 'male'
-      ? {name, owner: 'Casz', style, palette: picked, prompt, src: path}
-      : {name, owner, style, palette: picked, prompt, collection: 'Admin', src: path};
-    addState = await appendAdditions(c, model === 'male' ? {maleOutfits: [entry]} : {outfits: [entry]}, 'Add outfit: ' + owner + ' ' + name);
+      ? {name, owner, ...credit, style, palette: picked, prompt, src: path}
+      : {name, owner, ...credit, style, palette: picked, prompt, collection: owner === 'Community' ? 'Community' : 'Admin', src: path};
+    const label = owner === 'Community' ? 'Community (' + creator + ')' : owner;
+    addState = await appendAdditions(c, model === 'male' ? {maleOutfits: [entry]} : {outfits: [entry]}, 'Add outfit: ' + label + ' ' + name);
     resetOutfitForm();
     const next = await finishActive('outfit');
     const note = next.loaded ? ' Next queued image loaded.' : next.failed ? ' The next queued image could not be opened.' : '';
-    setStatus(status, 'Published "' + name + '". The site shows it in about a minute.' + note, next.failed ? 'err' : 'ok');
+    setStatus(status, 'Published "' + name + '"' + (owner === 'Community' ? ' by ' + creator : '') + '. The site shows it in about a minute.' + note, next.failed ? 'err' : 'ok');
   } catch (err) {
     setStatus(status, err && err.message ? err.message : String(err), 'err');
   } finally {

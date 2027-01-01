@@ -113,7 +113,7 @@
 <div id="models" role="group" aria-label="Outfit model"><button aria-pressed="true">Female</button><button aria-pressed="false" disabled>Male</button></div>
 <div class="pair"><label>Style<select id="styleFilter"><option value="">All styles</option></select></label>
 <label>Color<select id="colorFilter"><option value="">All colors</option></select></label></div>
-<div class="pair"><label>Wardrobe<select id="wardrobe"><option value="">All wardrobes</option><option>Meloni</option><option>Ratstorm</option></select></label></div><input id="lookup" type="search" aria-label="Search outfit names and descriptions" placeholder="Search outfits, e.g. velvet or boots"><button id="fitRoll">Roll an outfit</button>
+<div class="pair"><label>Wardrobe<select id="wardrobe"><option value="">All wardrobes</option><option>Meloni</option><option>Ratstorm</option><option>Community</option></select></label></div><input id="lookup" type="search" aria-label="Search outfit names and descriptions" placeholder="Search outfits, e.g. velvet or boots"><button id="fitRoll">Roll an outfit</button>
 </div>
 <article id="sheet"><img id="fitImage" alt=""><div class="line"><small id="fitType"></small><button id="fitSave">Save PNG</button></div></article>
 <div id="description"><h2 id="fitTitle" aria-live="polite"></h2>
@@ -2675,7 +2675,7 @@ function setModel(male){
  activeLooks=male?maleLooks:looks;
  modelButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(male))));
  const options=(select,entries)=>select.replaceChildren(select.options[0],...entries.map(v=>new Option(v,v)));
- options(ownerFilter,male?['Casz']:['Meloni','Ratstorm']);
+ options(ownerFilter,male?['Casz','Community']:['Meloni','Ratstorm','Community']);
  options(style,male?[...new Set(maleLooks.map(x=>x.style))].sort():styles);
  lookup.value=ownerFilter.value=style.value=color.value='';
  refresh();
@@ -2694,7 +2694,7 @@ function choose(item){
   img.src=item.src;
   img.alt=item.name+' front and back reference';
   $('#fitTitle').textContent=item.name;
-  $('#fitType').textContent=(item.owner==='Shared'?'Both':item.owner)+' · '+item.style;
+  $('#fitType').textContent=(item.owner==='Shared'?'Both':item.owner==='Community'&&item.creator?'Community · by '+item.creator:item.owner)+' · '+item.style;
   $('#paletteText').textContent=item.palette.join(' · ');
   $('#swatches').replaceChildren(...item.palette.map(v=>{
    const dot=document.createElement('i');dot.style.background=colors[v];return dot
@@ -2716,7 +2716,7 @@ function choose(item){
 function refresh(){
  const key=item=>sort.value==='Color'?item.palette[0]:sort.value==='Style'?item.style:item.name;
  const words=lookup.value.toLowerCase().trim().split(/\s+/);
- filtered=activeLooks.filter(item=>words.every(w=>(item.name+' '+item.prompt+' '+item.owner+' '+item.style+' '+item.palette.join(' ')).toLowerCase().includes(w))&&(!ownerFilter.value||item.owner===ownerFilter.value||item.owner==='Shared')&&(!style.value||style.value===item.style)&&(!color.value||item.palette.includes(color.value)))
+ filtered=activeLooks.filter(item=>words.every(w=>(item.name+' '+item.prompt+' '+item.owner+' '+(item.creator||'')+' '+item.style+' '+item.palette.join(' ')).toLowerCase().includes(w))&&(!ownerFilter.value||item.owner===ownerFilter.value||(item.owner==='Shared'&&ownerFilter.value!=='Community'))&&(!style.value||style.value===item.style)&&(!color.value||item.palette.includes(color.value)))
  .sort((a,b)=>key(a).localeCompare(key(b))||a.name.localeCompare(b.name));
  bag=[];
  const count=filtered.length;
