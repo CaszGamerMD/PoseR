@@ -79,8 +79,23 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 .chip{border-radius:999px;padding:8px 12px;font-size:14px;font-weight:600;background:var(--field)}
 .chip i{width:14px;height:14px;border-radius:50%;border:1px solid var(--swatch);display:block;flex-shrink:0}
 .chip[aria-pressed=true]{background:var(--press-bg);color:var(--press-fg);box-shadow:0 2px var(--shadow)}
+.badgeRow{display:flex;gap:8px;flex-wrap:wrap}
+.subhead{font-size:18px;letter-spacing:-.4px;margin:0 0 12px}
+.divider{border:0;border-top:2px solid var(--line);margin:18px 0 16px}
+.connGrid.two{grid-template-columns:1fr 1fr;margin-top:12px}
+.hint a{color:var(--ink);font-weight:700}
+.extractor .fileRow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.extractor .fileRow .hint{overflow-wrap:anywhere}
+.extractor .pair{margin:12px 0}
+.mint{background:var(--mint);color:var(--mint-ink);font-size:17px;padding:13px 18px;box-shadow:0 4px var(--shadow);width:100%}
+.secondary{background:var(--press-bg);color:var(--press-fg);box-shadow:0 3px var(--shadow)}
+.extractResult{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:14px;border-top:2px solid var(--line)}
+.extractResult img{width:min(230px,100%);height:auto;aspect-ratio:1;object-fit:contain;background:#fff;border:2px solid var(--line);border-radius:12px;flex-shrink:0}
+.extractActions{display:flex;flex-direction:column;gap:8px;align-items:flex-start;flex:1 1 180px}
+.extractActions strong{font-size:16px}
+.extractActions button{width:auto}
 @media(max-width:860px){.editor{grid-template-columns:1fr}}
-@media(max-width:720px){.connGrid{grid-template-columns:1fr}header{padding:18px 0}h1{font-size:25px}.card{padding:16px}}
+@media(max-width:720px){.connGrid,.connGrid.two{grid-template-columns:1fr}header{padding:18px 0}h1{font-size:25px}.card{padding:16px}}
 @media(max-width:480px){.pair{grid-template-columns:1fr}}
 </style>
 </head>
@@ -93,18 +108,14 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 </header>
 
 <section class="card" id="connection">
-<div class="cardHead"><h2>Publish settings</h2><span class="badge" id="connBadge" data-on="false">No token</span></div>
+<div class="cardHead"><h2>Settings</h2><span class="badgeRow"><span class="badge" id="connBadge" data-on="false">GitHub: no token</span><span class="badge" id="imageBadge" data-on="false">Image: no key</span></span></div>
+<h3 class="subhead">GitHub publishing</h3>
 <div class="connGrid">
 <label>Repository<input id="repo" value="CaszGamerMD/PoseR" spellcheck="false" autocomplete="off"></label>
 <label>Branch<input id="branch" value="main" spellcheck="false" autocomplete="off"></label>
 <label>GitHub token<input id="token" type="password" placeholder="github_pat_..." spellcheck="false" autocomplete="off"></label>
 </div>
-<div class="row">
-<label class="check"><input type="checkbox" id="remember" checked> Remember token on this device</label>
-<button id="saveConn" type="button">Save settings</button>
-<button id="testConn" type="button">Test connection</button>
-<span class="status" id="connStatus" role="status" aria-live="polite"></span>
-</div>
+<div class="row"><button id="testConn" type="button">Test GitHub connection</button><span class="status" id="connStatus" role="status" aria-live="polite"></span></div>
 <details class="help"><summary>How to make a GitHub token</summary>
 <ol>
 <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub fine-grained token settings ↗</a> (Settings → Developer settings → Personal access tokens → Fine-grained tokens).</li>
@@ -115,6 +126,15 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 </ol>
 <p class="hint">The token stays in this browser only and is sent only to GitHub. Do not share it.</p>
 </details>
+<hr class="divider">
+<h3 class="subhead">Image editor</h3>
+<p class="hint">Used by Extract outfit in the Outfit tab. Get a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>. Google bills image editing per picture, and image models have no free API tier. The key stays in this browser only and is sent only to Google.</p>
+<div class="connGrid two">
+<label>Google AI Studio API key<input id="imageKey" type="password" placeholder="AIza..." spellcheck="false" autocomplete="off"></label>
+<label>Image model<input id="imageModel" list="imageModelList" spellcheck="false" autocomplete="off"><datalist id="imageModelList"><option value="gemini-3.1-flash-image">Nano Banana 2</option><option value="gemini-3-pro-image">Nano Banana Pro</option><option value="gemini-nano-banana-3">Nano Banana 3</option><option value="gemini-nano-banana-2.1">Nano Banana 2.1</option><option value="gemini-3.1-flash-lite-image">Nano Banana 2 Lite</option><option value="gemini-2.5-flash-image">Legacy Nano Banana</option></datalist></label>
+</div>
+<div class="row"><label class="check"><input type="checkbox" id="remember" checked> Remember keys on this device</label><button id="saveConn" type="button">Save settings</button></div>
+<p class="hint">Keys are saved only in this browser. Clear the checkbox and save to remove them from this device.</p>
 </section>
 
 <div class="tabs" role="tablist" aria-label="Add a new reference">
@@ -155,7 +175,27 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 <div id="paneOutfit" role="tabpanel" aria-labelledby="tabOutfit" hidden>
 <div class="editor">
 <div class="card visual">
-<h2>Outfit image</h2>
+<div class="extractor">
+<h2>Extract outfit from a picture</h2>
+<p class="hint">Upload artwork or a photo of a character wearing the outfit. The image editor removes the character and draws only the outfit on white, ready to crop and publish. It needs a <a href="#connection">Google AI Studio API key</a> in Settings.</p>
+<div class="fileRow"><button id="extractPick" type="button">Choose picture</button><input type="file" id="extractFile" accept="image/*" hidden><span class="hint" id="extractName">No picture chosen</span></div>
+<div class="pair">
+<label>Views<select id="extractViews"><option value="both">Front and back</option><option value="front">Front only</option><option value="back">Back only</option></select></label>
+<label>Extra notes (optional)<input id="extractNotes" maxlength="300" placeholder="e.g. keep the skull bag"></label>
+</div>
+<div class="publishRow"><button class="mint" id="extractRun" type="button" disabled>Extract outfit</button><span class="status" id="extractStatus" role="status" aria-live="polite"></span></div>
+<div class="extractResult" id="extractResult" hidden>
+<img id="extractPreview" alt="Outfit-only result preview">
+<div class="extractActions">
+<strong>Outfit-only result</strong>
+<span class="hint">Check it. Then load it as the outfit image, crop it if you like, fill in details and publish below.</span>
+<button id="extractUse" type="button" class="secondary">Use this image</button>
+<button id="extractAgain" type="button">Extract again</button>
+</div>
+</div>
+</div>
+<hr class="divider">
+<h2 id="outfitHeading">Outfit image</h2>
 <p class="hint">Upload the front and back sheet. The crop box stays square so it fits the outfit sheet format.</p>
 <div class="drop" id="outfitDrop" tabindex="0" role="button" aria-label="Choose an outfit image"><strong>Choose or drop an image</strong><span>PNG, JPG or WebP</span></div>
 <input type="file" id="outfitFile" accept="image/*" hidden>
@@ -228,10 +268,12 @@ function showTab(name) {
 $('#tabPose').onclick = () => showTab('pose');
 $('#tabOutfit').onclick = () => showTab('outfit');
 
-// Connection settings.
+// Settings: GitHub publishing and image editor.
 const repoInput = $('#repo'), branchInput = $('#branch'), tokenInput = $('#token'), rememberInput = $('#remember');
-const connStatus = $('#connStatus'), connBadge = $('#connBadge');
-const defaults = {repo: 'CaszGamerMD/PoseR', branch: 'main', token: '', remember: true};
+const imageKeyInput = $('#imageKey'), imageModelInput = $('#imageModel');
+const connStatus = $('#connStatus'), connBadge = $('#connBadge'), imageBadge = $('#imageBadge');
+const DEFAULT_IMAGE_MODEL = 'gemini-3.1-flash-image';
+const defaults = {repo: 'CaszGamerMD/PoseR', branch: 'main', token: '', remember: true, imageKey: '', imageModel: DEFAULT_IMAGE_MODEL};
 try {
   const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
   if (saved && typeof saved === 'object') {
@@ -239,12 +281,16 @@ try {
     defaults.branch = saved.branch || defaults.branch;
     defaults.remember = saved.remember !== false;
     defaults.token = defaults.remember && typeof saved.token === 'string' ? saved.token : '';
+    defaults.imageKey = defaults.remember && typeof saved.imageKey === 'string' ? saved.imageKey : '';
+    defaults.imageModel = saved.imageModel || defaults.imageModel;
   }
 } catch {}
 repoInput.value = defaults.repo;
 branchInput.value = defaults.branch;
 tokenInput.value = defaults.token;
 rememberInput.checked = defaults.remember;
+imageKeyInput.value = defaults.imageKey;
+imageModelInput.value = defaults.imageModel;
 
 function cleanRepo(v) {
   return (v || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
@@ -252,25 +298,30 @@ function cleanRepo(v) {
 function creds() {
   return {repo: cleanRepo(repoInput.value), branch: branchInput.value.trim() || 'main', token: tokenInput.value.trim()};
 }
+function imageCreds() {
+  return {key: imageKeyInput.value.trim(), model: imageModelInput.value.trim() || DEFAULT_IMAGE_MODEL};
+}
 function refreshBadge() {
-  const c = creds();
-  connBadge.textContent = c.token ? 'Token set' : 'No token';
+  const c = creds(), img = imageCreds();
+  connBadge.textContent = c.token ? 'GitHub: token set' : 'GitHub: no token';
   connBadge.dataset.on = String(!!c.token);
+  imageBadge.textContent = img.key ? 'Image: key set' : 'Image: no key';
+  imageBadge.dataset.on = String(!!img.key);
 }
 function saveConn(show) {
-  const c = creds(), remember = rememberInput.checked;
+  const c = creds(), img = imageCreds(), remember = rememberInput.checked;
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({repo: c.repo, branch: c.branch, remember, token: remember ? c.token : ''}));
+    localStorage.setItem(STORE_KEY, JSON.stringify({repo: c.repo, branch: c.branch, remember, token: remember ? c.token : '', imageKey: remember ? img.key : '', imageModel: img.model}));
   } catch {}
   refreshBadge();
-  if (show) setStatus(connStatus, c.token ? 'Saved. The token stays in this browser only.' : 'Saved. Paste a token to publish.', c.token ? 'ok' : '');
+  if (show) setStatus(connStatus, 'Settings saved. Keys stay in this browser only.', 'ok');
 }
 function validateCreds(c) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(c.repo)) throw new Error('Enter the repository as owner/name, for example CaszGamerMD/PoseR.');
   if (!c.branch) throw new Error('Enter a branch name.');
   if (!c.token) throw new Error('Paste a GitHub token in Publish settings first. Open "How to make a GitHub token" for steps.');
 }
-[repoInput, branchInput, tokenInput, rememberInput].forEach(el => el.addEventListener('change', () => saveConn(false)));
+[repoInput, branchInput, tokenInput, rememberInput, imageKeyInput, imageModelInput].forEach(el => el.addEventListener('change', () => saveConn(false)));
 $('#saveConn').onclick = () => saveConn(true);
 $('#testConn').onclick = testConnection;
 refreshBadge();
@@ -649,6 +700,146 @@ function resetOutfitForm() {
   clearPalette();
   outfitCropper.clear();
 }
+
+// Extract an outfit-only image from source artwork with the Gemini image model.
+const extractFile = $('#extractFile'), extractName = $('#extractName'), extractRun = $('#extractRun');
+const extractStatus = $('#extractStatus'), extractResult = $('#extractResult'), extractPreview = $('#extractPreview');
+let extractSource = null, extractResultUrl = null, extracting = false;
+
+function loadImageFromUrl(url) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = () => reject(new Error('That picture could not be opened.'));
+    im.src = url;
+  });
+}
+async function prepareSourceImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await loadImageFromUrl(url);
+    const max = 1600;
+    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, w, h);
+    const dataUrl = c.toDataURL('image/jpeg', 0.92);
+    return {mime: 'image/jpeg', data: dataUrl.slice(dataUrl.indexOf(',') + 1)};
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+function buildExtractPrompt(views, notes) {
+  const viewText = views === 'front'
+    ? 'Show the FRONT view only.'
+    : views === 'back'
+      ? 'Show the BACK view only.'
+      : 'Show the FRONT view on the left and the BACK view on the right, side by side.';
+  return [
+    'Edit the attached image into a clean outfit reference sheet for a dress-up catalog.',
+    'Remove the character and scene completely: no person, no body, no skin, no face, no hair, no pose, no smoke, no background and no effects.',
+    'Draw ONLY the clothing, footwear and accessories that the character is wearing. Keep their exact colors, patterns, materials, straps, buckles, chains, trims, emblems and art style.',
+    viewText,
+    'Place the outfit on a solid pure white background. Show every piece fully and centered, not cut off, like a flat product illustration with neat spacing.',
+    'If the source hides part of a piece or does not show the back, fill in the missing parts so the outfit is complete and consistent.',
+    'Do not include any human features, text, labels, borders, logos or watermarks. Use the full square 1:1 image.',
+    notes && notes.trim() ? 'Extra notes from the artist: ' + notes.trim() : ''
+  ].filter(Boolean).join(' ');
+}
+async function requestOutfitEdit() {
+  const img = imageCreds();
+  if (!img.key) throw new Error('Paste a Google AI Studio API key in Settings first. Open "How to get an image key" for steps.');
+  if (!/^[\w.-]+$/.test(img.model)) throw new Error('Check the image model name in Settings.');
+  const prepared = await prepareSourceImage(extractSource);
+  const prompt = buildExtractPrompt($('#extractViews').value, $('#extractNotes').value);
+  let res;
+  try {
+    res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(img.model) + ':generateContent', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'x-goog-api-key': img.key},
+      body: JSON.stringify({
+        contents: [{role: 'user', parts: [{inline_data: {mime_type: prepared.mime, data: prepared.data}}, {text: prompt}]}],
+        generationConfig: {responseModalities: ['TEXT', 'IMAGE'], imageConfig: {aspectRatio: '1:1'}}
+      })
+    });
+  } catch {
+    throw new Error('Could not reach the image service. Check your internet connection.');
+  }
+  let json = null;
+  try { json = await res.json(); } catch {}
+  if (!res.ok) {
+    const msg = (json && json.error && json.error.message) || '';
+    let text = 'The image service returned an error (' + res.status + ').';
+    if (res.status === 400) text = 'The image request failed (400). ' + (msg || 'Check the model name and try again.');
+    else if (res.status === 401 || res.status === 403) text = 'Google rejected the API key (' + res.status + '). Check the key and that the image model is enabled for your project.';
+    else if (res.status === 429) text = 'The image service is busy or the quota is used up (429). Wait a moment and try again.';
+    else if (msg) text += ' ' + msg;
+    throw new Error(text);
+  }
+  const block = json && json.promptFeedback && json.promptFeedback.blockReason;
+  const candidate = json && json.candidates && json.candidates[0];
+  const parts = (candidate && candidate.content && candidate.content.parts) || [];
+  const part = parts.find(p => !p.thought && ((p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data)));
+  if (!part) {
+    const reason = block || (candidate && candidate.finishReason) || '';
+    const reply = parts.map(p => p.text).filter(Boolean).join(' ').trim();
+    throw new Error('The image model did not return a picture' + (reason ? ' (' + reason + ')' : '') + '.' + (reply ? ' It said: ' + reply.slice(0, 200) : ' Try again, or change the extra notes.'));
+  }
+  const inline = part.inlineData || part.inline_data;
+  const mime = inline.mimeType || inline.mime_type || 'image/png';
+  return 'data:' + mime + ';base64,' + inline.data;
+}
+async function extractOutfit() {
+  if (extracting) return;
+  if (!extractSource) { setStatus(extractStatus, 'Choose artwork or a picture first.', 'err'); return; }
+  extracting = true; extractRun.disabled = true;
+  $('#extractAgain').disabled = true;
+  setStatus(extractStatus, 'Drawing the outfit without the character… This can take 10 to 30 seconds.', 'busy');
+  try {
+    extractResultUrl = await requestOutfitEdit();
+    extractPreview.src = extractResultUrl;
+    extractResult.hidden = false;
+    setStatus(extractStatus, 'Outfit image ready. Check it, then click Use this image.', 'ok');
+  } catch (err) {
+    setStatus(extractStatus, err && err.message ? err.message : String(err), 'err');
+  } finally {
+    extracting = false; extractRun.disabled = false; $('#extractAgain').disabled = false;
+  }
+}
+async function useExtractedOutfit() {
+  if (!extractResultUrl) return;
+  try {
+    const blob = await (await fetch(extractResultUrl)).blob();
+    const type = blob.type || 'image/png';
+    const ext = type.includes('jpeg') ? 'jpg' : type.includes('webp') ? 'webp' : 'png';
+    await outfitCropper.load(new File([blob], 'outfit-only.' + ext, {type}));
+    setStatus($('#outfitStatus'), 'Outfit image loaded. Check the crop, fill in the outfit details and publish.', 'ok');
+    $('#outfitHeading').scrollIntoView({behavior: 'smooth', block: 'center'});
+  } catch (err) {
+    setStatus(extractStatus, 'Could not load that image into the crop box: ' + (err && err.message ? err.message : err), 'err');
+  }
+}
+$('#extractPick').onclick = () => extractFile.click();
+extractFile.addEventListener('change', () => {
+  const file = extractFile.files && extractFile.files[0];
+  extractFile.value = '';
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { setStatus(extractStatus, 'Choose an image file (PNG, JPG or WebP).', 'err'); return; }
+  extractSource = file;
+  extractName.textContent = file.name;
+  extractRun.disabled = false;
+  extractResultUrl = null;
+  extractResult.hidden = true;
+  extractPreview.removeAttribute('src');
+  setStatus(extractStatus, '');
+});
+extractRun.onclick = extractOutfit;
+$('#extractAgain').onclick = extractOutfit;
+$('#extractUse').onclick = useExtractedOutfit;
 
 // Publish a pose.
 $('#poseForm').addEventListener('submit', async e => {

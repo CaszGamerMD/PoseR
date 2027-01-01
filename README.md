@@ -35,6 +35,8 @@ Open https://caszgamermd.github.io/PoseR/admin.html to add poses and outfits wit
 
 Publishing needs a GitHub token with Contents read and write access to `CaszGamerMD/PoseR`. The admin page has steps to make a fine-grained token. The token stays in that browser only.
 
+To turn artwork or a photo of a character into an outfit-only reference, use **Extract outfit from a picture** in the Outfit tab. Upload the picture, pick the views and click Extract outfit. The picture goes to Google's Gemini image model, which removes the character and draws only the outfit on white. You review the result, click Use this image, then crop and publish as usual. This needs a Google AI Studio API key saved in Settings. Google bills image editing per picture, and these image models have no free API tier. Back views and hidden details are drawn by the model as interpretations.
+
 - A new pose image is square and saved at 640 x 640. Pick Human or Animal, the character count, a name, the prompt and the reference ID.
 - A new outfit image is square and saved at 1024 x 1024. Pick the wardrobe (Female or Male), owner, style, colors, name and prompt.
 - The panel reads `index.html` to suggest the next free pose ID. It writes `uploads/poses/...webp`, `uploads/outfits/...webp` and `additions.js` with the GitHub API.
