@@ -1,12 +1,22 @@
 # Character Roll
 
-[Open the pose picker](https://caszgamermd.github.io/PoseR/)
+[Open the picker](https://caszgamermd.github.io/PoseR/)
+
+[Open the pose picker](https://caszgamermd.github.io/PoseR/#poses)
 
 [Open the outfit picker](https://caszgamermd.github.io/PoseR/#outfits)
 
+[Open the swatches](https://caszgamermd.github.io/PoseR/#swatches)
+
+[Open the batch download](https://caszgamermd.github.io/PoseR/#batch)
+
+The main page is the random roll. It shows your three active picks: one pose, one outfit and one swatch. Press **Roll unlocked** or roll a single slot. Use **Lock** on a slot to keep that pick while the other slots roll. Each card links to the search page for that database.
+
+**Download ZIP** saves the three active picks as PNG files and includes `selected-options.txt` with the name, details and prompt of each pick. The link at the bottom of the Roll page opens the **Batch** page. There you can search and select items from any type (poses, outfits or swatches) and download them together as one ZIP with a `selected-options.txt` list.
+
 The female collection has 203 sheets (103 Meloni, 98 Ratstorm and 2 shared) across Dress, Skirt, Shirt only, Suit, Accessories, Pants, Shorts, Swimwear and Loungewear. Shared looks appear under both wardrobes. Community outfits appear under the Community wardrobe in both the Female and Male wardrobes. Each one shows its creator credit under the name, and search includes the creator. Filter by wardrobe, style and color together. Suits include battle armor and jumpsuits. The Accessories category holds small add-on pieces such as boots, hats, items and charms that can go with any outfit. The Male tab has 40 Casz outfits (20 Multidimensional and 20 Underground) with footwear. His everyday jeans are excluded so you can choose your own bottoms. Unseen back views and details were interpreted from the source art.
 
-Search by name or description. When a coordinating outfit is available, the partner button opens it and clears narrower filters. Select a thumbnail or roll within your filters. Color filtering includes accents. Sorting by color uses the primary color. Save the front and back sheet as a PNG or copy the editable outfit prompt. Copy pose + outfit includes your current pose, so you can switch tabs without losing your selection.
+Search by name or description. When a coordinating outfit is available, the partner button opens it and clears narrower filters. Select a thumbnail or roll within your filters to inspect an outfit; use **Set as active outfit** to put it on the Roll page. Color filtering includes accents. Sorting by color uses the primary color. Save the front and back sheet as a PNG or copy the editable outfit prompt. Copy pose + outfit includes your current pose, so you can switch tabs without losing your selection.
 
 ## Poses
 
@@ -14,7 +24,7 @@ Choose **Human** or **Animal**. Each mode keeps a separate shuffle, recent poses
 
 **Animal** includes 53 cat references. Choose 1 (12 poses), 2 (11), 3 (12), or 4+ (18). Groups include 12 poses for four cats, two each for five and six, and one each for seven and eight. Select Any to shuffle across group sizes.
 
-**Human** has 151 poses. Choose Solo (49 references), Duo (36 references), Trio (36 references), or Group (30 references). Roll for a new pose or press Space. Each category shuffles independently and cycles through every reference before repeating.
+**Human** has 151 poses. Choose Solo (49 references), Duo (36 references), Trio (36 references), or Group (30 references). Roll for a new pose or press Space. Each category shuffles independently and cycles through every reference before repeating. Search poses by name, ID or prompt. Click a pose in the list to inspect it; use **Set as active pose** to put it on the Roll page.
 
 For duos, the blue figure is A and the orange figure is B. For trios, A is red, B is blue, and C is yellow. For Group, choose Any or select 4, 5, 6, 7 or 8 people. Each human group size has six poses. Group roles A through H use red, blue, yellow, green, pink, orange, cyan and gray in that order. Enter names to customize the prompt. Purple outlines indicate props. Edit the wording before copying, or save the individual reference as a PNG.
 
@@ -31,7 +41,7 @@ The first ten [gallery](https://www.deviantart.com/melonimusic/gallery/104985114
 
 ## Pattern and Style Swatches
 
-Open [Swatches](https://caszgamermd.github.io/PoseR/#swatches) (or the Swatches tab) to browse pattern and style references added from the admin panel. Filter by type (Pattern or Style) and color, search by name or prompt, roll a random swatch, save the swatch as a PNG, or copy its editable prompt. Swatches live in `additions.js` under `swatches`.
+Open [Swatches](https://caszgamermd.github.io/PoseR/#swatches) (or the Swatches tab) to browse pattern and style references added from the admin panel. Swatches list in rainbow order (Red, Orange, Yellow, Green, Blue, Indigo, Violet, then the other style swatches). Filter by type (Pattern or Style) and color, search by name or prompt, roll a random swatch, save the swatch as a PNG, or copy its editable prompt. Click a swatch to inspect it, then click **Set as active swatch** to use it on the Roll page. Swatches live in `additions.js` under `swatches`, and the admin panel keeps new swatches in rainbow order.
 
 ## Admin panel
 

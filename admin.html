@@ -443,6 +443,19 @@ function parseAdditions(text) {
 function serializeAdditions(data) {
   return '// Added from admin.html. You can edit or delete entries here.\nwindow.adminAdditions=' + JSON.stringify(data, null, 2) + ';\n';
 }
+const rainbowOrder = ['Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Indigo', 'Violet', 'Purple', 'Pink', 'Gold', 'Brown', 'Silver', 'White', 'Black'];
+function rainbowLead(item) {
+  const first = String(item.name || '').split(/\s+/)[0];
+  if (rainbowOrder.includes(first)) return first;
+  return (Array.isArray(item.palette) && item.palette[0]) || 'Black';
+}
+function swatchRank(item) {
+  const i = rainbowOrder.indexOf(rainbowLead(item));
+  return i < 0 ? 90 : i;
+}
+function sortSwatches(list) {
+  return list.sort((a, b) => swatchRank(a) - swatchRank(b) || String(a.name || '').localeCompare(String(b.name || '')));
+}
 function utf8ToBase64(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = '';
@@ -473,6 +486,7 @@ async function appendAdditions(c, patch, message) {
     for (const key of ['poses', 'outfits', 'maleOutfits', 'swatches']) {
       if (patch[key]) cur.data[key].push(...patch[key]);
     }
+    sortSwatches(cur.data.swatches);
     try {
       await putFile(c, 'additions.js', utf8ToBase64(serializeAdditions(cur.data)), message, cur.sha);
       return cur.data;
