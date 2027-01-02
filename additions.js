@@ -2664,6 +2664,18 @@ window.adminAdditions={
       "columns": 1,
       "rows": 1,
       "added": "2027-01-02T07:24:39.216Z"
+    },
+    {
+      "id": "Solo 100",
+      "count": 1,
+      "name": "Run at you",
+      "prompt": "3D mannequin pose: Run at you.",
+      "sheet": "uploads/poses/solo-100.webp",
+      "row": 1,
+      "column": 1,
+      "columns": 1,
+      "rows": 1,
+      "added": "2027-01-02T09:32:50.168Z"
     }
   ],
   "outfits": [
