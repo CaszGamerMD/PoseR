@@ -2652,6 +2652,18 @@ window.adminAdditions={
       "columns": 2,
       "rows": 3,
       "added": "2027-01-02T00:13:08Z"
+    },
+    {
+      "id": "Solo 99",
+      "count": 1,
+      "name": "test 2",
+      "prompt": "3D mannequin pose: test 2.",
+      "sheet": "uploads/poses/solo-99.webp",
+      "row": 1,
+      "column": 1,
+      "columns": 1,
+      "rows": 1,
+      "added": "2027-01-02T07:24:39.216Z"
     }
   ],
   "outfits": [
