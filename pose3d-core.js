@@ -4,7 +4,7 @@
   'use strict';
   const DEG = Math.PI / 180;
   const TAU = Math.PI * 2;
-  const DEFAULT_CAMERA = {yaw: 0.55, pitch: 0.14, distance: 3.9};
+  const DEFAULT_CAMERA = {yaw: 0.55, pitch: 0.14, distance: 3.5};
   const MAX_DUMMIES = 8;
   const MIN_DISTANCE = 1.2;
   const MAX_DISTANCE = 14;
@@ -70,18 +70,18 @@
     {j: 'ankleR', r: 0.048, group: 'right'}, {j: 'toeR', r: 0.036, group: 'right'}
   ];
 
-  // Color themes for dummies A to H. Each one keeps the shading style of the
-  // original mint and coral mannequin renders, with its own color pair.
-  const FACE = {hi: '#9bc3ce', base: '#365562', lo: '#12242b'};
+  // Each dummy gets one smooth clay color. Dummy A uses the studio blue
+  // from the reference sculpt. The others use clear, separate hues so a
+  // group pose stays easy to read.
   const DUMMY_THEMES = [
-    {name: 'Mint & Coral', body: {hi: '#ffffff', base: '#dbe7ea', lo: '#7b929a'}, left: {hi: '#f0fff9', base: '#99ebca', lo: '#3c7a6b'}, right: {hi: '#fff0ea', base: '#ff9a7d', lo: '#8f4634'}},
-    {name: 'Sky & Indigo', body: {hi: '#ffffff', base: '#d6e6f5', lo: '#7189a0'}, left: {hi: '#eef8ff', base: '#78c6ff', lo: '#2c5f88'}, right: {hi: '#f0f1ff', base: '#8f9cff', lo: '#3d468f'}},
-    {name: 'Sun & Amber', body: {hi: '#ffffff', base: '#f0e8cf', lo: '#96875a'}, left: {hi: '#fffbe0', base: '#ffd75e', lo: '#8a6a12'}, right: {hi: '#fff3e3', base: '#ffab45', lo: '#8a5316'}},
-    {name: 'Leaf & Teal', body: {hi: '#ffffff', base: '#d8ecdf', lo: '#6f947c'}, left: {hi: '#ecfff2', base: '#6fd98a', lo: '#2c6b3a'}, right: {hi: '#e8fcf8', base: '#49c7b8', lo: '#25635c'}},
-    {name: 'Rose & Violet', body: {hi: '#ffffff', base: '#f0dfe9', lo: '#9a7a8c'}, left: {hi: '#ffeaf4', base: '#ff8fc2', lo: '#8a3a62'}, right: {hi: '#f7ecff', base: '#cf8cff', lo: '#5c3a8a'}},
-    {name: 'Ember & Ruby', body: {hi: '#ffffff', base: '#f0e0d8', lo: '#9c7c6c'}, left: {hi: '#fff1e8', base: '#ff9a5e', lo: '#8a4a1f'}, right: {hi: '#ffe9e9', base: '#ff7373', lo: '#8a2d2d'}},
-    {name: 'Aqua & Blue', body: {hi: '#ffffff', base: '#d8eaf0', lo: '#6f8f9c'}, left: {hi: '#e8feff', base: '#5fd9e8', lo: '#246a75'}, right: {hi: '#eaf1ff', base: '#6ea8ff', lo: '#2b4f8a'}},
-    {name: 'Violet & Plum', body: {hi: '#ffffff', base: '#e6dff0', lo: '#847a9c'}, left: {hi: '#f3edff', base: '#b294ff', lo: '#4f3a8a'}, right: {hi: '#ffecfc', base: '#e58cff', lo: '#6b2d7a'}}
+    {name: 'Studio Blue', body: {hi: '#b7d8fb', base: '#5b9ce2', lo: '#2b5d95'}, left: {hi: '#b7d8fb', base: '#5b9ce2', lo: '#2b5d95'}, right: {hi: '#b7d8fb', base: '#5b9ce2', lo: '#2b5d95'}},
+    {name: 'Coral', body: {hi: '#ffd0bf', base: '#ef8264', lo: '#7a3525'}, left: {hi: '#ffd0bf', base: '#ef8264', lo: '#7a3525'}, right: {hi: '#ffd0bf', base: '#ef8264', lo: '#7a3525'}},
+    {name: 'Mint', body: {hi: '#c9f7e6', base: '#54c5a3', lo: '#1f5e4c'}, left: {hi: '#c9f7e6', base: '#54c5a3', lo: '#1f5e4c'}, right: {hi: '#c9f7e6', base: '#54c5a3', lo: '#1f5e4c'}},
+    {name: 'Violet', body: {hi: '#d9cbff', base: '#9879ea', lo: '#44307f'}, left: {hi: '#d9cbff', base: '#9879ea', lo: '#44307f'}, right: {hi: '#d9cbff', base: '#9879ea', lo: '#44307f'}},
+    {name: 'Amber', body: {hi: '#ffe6ae', base: '#eab34f', lo: '#7c5514'}, left: {hi: '#ffe6ae', base: '#eab34f', lo: '#7c5514'}, right: {hi: '#ffe6ae', base: '#eab34f', lo: '#7c5514'}},
+    {name: 'Rose', body: {hi: '#ffd4e4', base: '#e574a0', lo: '#7a2b4a'}, left: {hi: '#ffd4e4', base: '#e574a0', lo: '#7a2b4a'}, right: {hi: '#ffd4e4', base: '#e574a0', lo: '#7a2b4a'}},
+    {name: 'Lime', body: {hi: '#dcf5c0', base: '#8ec65c', lo: '#3f6121'}, left: {hi: '#dcf5c0', base: '#8ec65c', lo: '#3f6121'}, right: {hi: '#dcf5c0', base: '#8ec65c', lo: '#3f6121'}},
+    {name: 'Cyan', body: {hi: '#c3f1f9', base: '#45bdd2', lo: '#185563'}, left: {hi: '#c3f1f9', base: '#45bdd2', lo: '#185563'}, right: {hi: '#c3f1f9', base: '#45bdd2', lo: '#185563'}}
   ];
 
   const PRESET_DEFS = {
@@ -326,71 +326,580 @@
     ctx.closePath();
   }
 
-  function drawCapsule(ctx, a, b, rA, rB, pal, outline) {
-    rA = Math.max(0.4, rA); rB = Math.max(0.4, rB);
-    const dx = b.x - a.x, dy = b.y - a.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len, uy = dy / len;
-    let nx = -uy, ny = ux;
-    if (nx + ny < 0) { nx = -nx; ny = -ny; }
-    const R = Math.max(rA, rB) + 1;
-    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    const g = ctx.createLinearGradient(mx - nx * R, my - ny * R, mx + nx * R, my + ny * R);
-    g.addColorStop(0, pal.hi);
-    g.addColorStop(0.42, pal.base);
-    g.addColorStop(1, pal.lo);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(a.x + nx * rA, a.y + ny * rA);
-    ctx.lineTo(b.x + nx * rB, b.y + ny * rB);
-    ctx.lineTo(b.x - nx * rB, b.y - ny * rB);
-    ctx.lineTo(a.x - nx * rA, a.y - ny * rA);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath(); ctx.arc(a.x, a.y, rA, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.arc(b.x, b.y, rB, 0, TAU); ctx.fill();
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.arc(a.x, a.y, rA, 0, TAU); ctx.stroke();
-    ctx.beginPath(); ctx.arc(b.x, b.y, rB, 0, TAU); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(a.x + nx * rA, a.y + ny * rA);
-    ctx.lineTo(b.x + nx * rB, b.y + ny * rB);
-    ctx.moveTo(a.x - nx * rA, a.y - ny * rA);
-    ctx.lineTo(b.x - nx * rB, b.y - ny * rB);
-    ctx.stroke();
+  // ---------------------------------------------------------------------------
+  // Modeled mannequin renderer
+  // The figure is built as a smooth clay-like body. WebGL draws it with soft
+  // studio light. A simple 2D drawing is used only when WebGL is not available.
+  // ---------------------------------------------------------------------------
+
+  function smoothstep(a, b, x) {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
   }
-  function drawSphere(ctx, p, r, pal, outline) {
-    r = Math.max(0.5, r);
-    const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, r * 0.08, p.x, p.y, r * 1.05);
-    g.addColorStop(0, pal.hi);
-    g.addColorStop(0.55, pal.base);
-    g.addColorStop(1, pal.lo);
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.stroke();
+  function hexToRgb(hex) {
+    const s = String(hex || '#4a8fd8').replace('#', '');
+    const n = parseInt(s.length === 3 ? s.split('').map(c => c + c).join('') : s, 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
   }
 
-  function drawScene(ctx, w, h, pose, opts) {
-    const isLight = !!(opts && opts.isLight);
-    const cam = buildCamera(pose.camera, w, h);
-    const layers = pose.dummies.map((d, i) => {
-      const theme = DUMMY_THEMES[i % DUMMY_THEMES.length];
-      return {
-        dummy: d,
-        index: i,
-        theme,
-        world: computeWorld(d.rotations, d),
-        pal: {body: theme.body, left: theme.left, right: theme.right, face: FACE}
-      };
+  function calcNormals(verts, tris) {
+    const n = verts.map(() => [0, 0, 0]);
+    for (const t of tris) {
+      const a = verts[t[0]], b = verts[t[1]], c = verts[t[2]];
+      if (!a || !b || !c) continue;
+      const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const cr = cross(e1, e2);
+      for (const i of t) {
+        n[i][0] += cr[0]; n[i][1] += cr[1]; n[i][2] += cr[2];
+      }
+    }
+    return n.map(v => {
+      const l = Math.hypot(v[0], v[1], v[2]);
+      return l > 1e-9 ? [v[0] / l, v[1] / l, v[2] / l] : [0, 1, 0];
     });
-    const activeLayer = layers[clamp(pose.active, 0, layers.length - 1)];
-    const outline = isLight ? 'rgba(25,45,54,.28)' : 'rgba(4,14,18,.38)';
+  }
 
-    // Grid floor, soft shadows and the active dummy marker.
-    if (opts && opts.showFloor) {
+  function MeshBuilder() {
+    this.verts = [];
+    this.normals = [];
+    this.tris = [];
+  }
+  MeshBuilder.prototype.addPart = function (verts, normals, tris) {
+    const base = this.verts.length;
+    for (const v of verts) this.verts.push(v);
+    for (const n of normals) this.normals.push(n);
+    for (const t of tris) this.tris.push([t[0] + base, t[1] + base, t[2] + base]);
+  };
+  function addRigidPart(mb, frame, verts, tris) {
+    const normals = calcNormals(verts, tris);
+    const r = frame.rot, p = frame.pos;
+    const wv = verts.map(v => [
+      p[0] + r[0] * v[0] + r[1] * v[1] + r[2] * v[2],
+      p[1] + r[3] * v[0] + r[4] * v[1] + r[5] * v[2],
+      p[2] + r[6] * v[0] + r[7] * v[1] + r[8] * v[2]
+    ]);
+    const wn = normals.map(n => [
+      r[0] * n[0] + r[1] * n[1] + r[2] * n[2],
+      r[3] * n[0] + r[4] * n[1] + r[5] * n[2],
+      r[6] * n[0] + r[7] * n[1] + r[8] * n[2]
+    ]);
+    mb.addPart(wv, wn, tris);
+  }
+
+  // Build a closed tube along a path of rings. The ring path flows along u x v.
+  // Each ring is {c:[x,y,z], rx, rz}. The two ends get a small fan cap.
+  function tubeMesh(rings, segs, u, v) {
+    const S = segs, R = rings.length;
+    const verts = [], tris = [];
+    for (const ring of rings) {
+      const c = ring.c;
+      for (let j = 0; j < S; j++) {
+        const a = TAU * j / S, ca = Math.cos(a), sa = Math.sin(a);
+        const x = c[0] + u[0] * ring.rx * ca + v[0] * ring.rz * sa;
+        const y = c[1] + u[1] * ring.rx * ca + v[1] * ring.rz * sa;
+        const z = c[2] + u[2] * ring.rx * ca + v[2] * ring.rz * sa;
+        verts.push([x, y, z]);
+      }
+    }
+    for (let i = 0; i < R - 1; i++) {
+      for (let j = 0; j < S; j++) {
+        const j1 = (j + 1) % S;
+        const a = i * S + j, b = i * S + j1;
+        const c = (i + 1) * S + j, d = (i + 1) * S + j1;
+        tris.push([a, b, c], [b, d, c]);
+      }
+    }
+    const capA = verts.length;
+    verts.push(rings[0].c.slice());
+    const capB = verts.length;
+    verts.push(rings[R - 1].c.slice());
+    const lastBase = (R - 1) * S;
+    for (let j = 0; j < S; j++) {
+      const j1 = (j + 1) % S;
+      tris.push([capA, j1, j]);
+      tris.push([capB, lastBase + j, lastBase + j1]);
+    }
+    return {verts, tris};
+  }
+  function addTubePart(mb, frame, rings, segs, u, v) {
+    const t = tubeMesh(rings, segs, u, v);
+    addRigidPart(mb, frame, t.verts, t.tris);
+  }
+  function addEllipsoidPart(mb, frame, center, radii, lat, lon) {
+    lat = lat || 12; lon = lon || 18;
+    const verts = [], tris = [];
+    for (let i = 0; i <= lat; i++) {
+      const phi = Math.PI * i / lat;
+      const sy = Math.cos(phi), sr = Math.sin(phi);
+      for (let j = 0; j < lon; j++) {
+        const th = TAU * j / lon;
+        verts.push([
+          center[0] + radii[0] * sr * Math.cos(th),
+          center[1] + radii[1] * sy,
+          center[2] + radii[2] * sr * Math.sin(th)
+        ]);
+      }
+    }
+    for (let i = 0; i < lat; i++) {
+      for (let j = 0; j < lon; j++) {
+        const j1 = (j + 1) % lon;
+        const a = i * lon + j, b = i * lon + j1;
+        const c = (i + 1) * lon + j, d = (i + 1) * lon + j1;
+        tris.push([a, c, b], [b, c, d]);
+      }
+    }
+    // Make sure every face points away from the ellipsoid center.
+    for (const t of tris) {
+      const a = verts[t[0]], b = verts[t[1]], c = verts[t[2]];
+      const cr = cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]);
+      const cen = [(a[0] + b[0] + c[0]) / 3 - center[0], (a[1] + b[1] + c[1]) / 3 - center[1], (a[2] + b[2] + c[2]) / 3 - center[2]];
+      if (dot(cr, cen) < 0) { const k = t[1]; t[1] = t[2]; t[2] = k; }
+    }
+    addRigidPart(mb, frame, verts, tris);
+  }
+
+  // Torso bends smoothly with the hips, lower back and chest.
+  function addTorso(mb, world) {
+    const rings = [
+      {c: [0, 0.792, -0.004], rx: 0.020, rz: 0.020},
+      {c: [0, 0.806, -0.005], rx: 0.072, rz: 0.066},
+      {c: [0, 0.840, -0.008], rx: 0.138, rz: 0.105},
+      {c: [0, 0.890, -0.010], rx: 0.175, rz: 0.122},
+      {c: [0, 0.950, -0.010], rx: 0.184, rz: 0.126},
+      {c: [0, 1.010, -0.004], rx: 0.165, rz: 0.114},
+      {c: [0, 1.060, 0.000], rx: 0.134, rz: 0.097},
+      {c: [0, 1.110, 0.003], rx: 0.112, rz: 0.085},
+      {c: [0, 1.160, 0.005], rx: 0.113, rz: 0.086},
+      {c: [0, 1.210, 0.007], rx: 0.128, rz: 0.095},
+      {c: [0, 1.255, 0.009], rx: 0.142, rz: 0.102},
+      {c: [0, 1.300, 0.010], rx: 0.153, rz: 0.106},
+      {c: [0, 1.340, 0.008], rx: 0.160, rz: 0.107},
+      {c: [0, 1.375, 0.005], rx: 0.165, rz: 0.105},
+      {c: [0, 1.405, 0.003], rx: 0.169, rz: 0.101},
+      {c: [0, 1.430, 0.000], rx: 0.170, rz: 0.093},
+      {c: [0, 1.455, 0.000], rx: 0.132, rz: 0.076},
+      {c: [0, 1.480, 0.000], rx: 0.058, rz: 0.054}
+    ];
+    const t = tubeMesh(rings, 40, [1, 0, 0], [0, 0, -1]);
+    // Smooth chest and hip volumes, shaped into the torso mesh to avoid seams.
+    const chestW = 0.045;
+    const hipW = 0.052;
+    for (const v of t.verts) {
+      const y = v[1], z = v[2];
+      const front = smoothstep(0.020, 0.075, z);
+      if (front > 0) {
+        const amp = smoothstep(1.235, 1.305, y) * (1 - smoothstep(1.405, 1.458, y));
+        if (amp > 0) {
+          const g1 = Math.exp(-((v[0] - 0.085) * (v[0] - 0.085)) / (2 * chestW * chestW));
+          const g2 = Math.exp(-((v[0] + 0.085) * (v[0] + 0.085)) / (2 * chestW * chestW));
+          const dip = 0.014 * Math.exp(-(v[0] * v[0]) / (2 * 0.020 * 0.020));
+          v[2] += amp * front * (0.064 * (g1 + g2) - dip);
+        }
+      }
+      const back = smoothstep(0.015, 0.065, -z);
+      if (back > 0) {
+        const amp = smoothstep(0.795, 0.845, y) * (1 - smoothstep(0.985, 1.035, y));
+        if (amp > 0) {
+          const g1 = Math.exp(-((v[0] - 0.080) * (v[0] - 0.080)) / (2 * hipW * hipW));
+          const g2 = Math.exp(-((v[0] + 0.080) * (v[0] + 0.080)) / (2 * hipW * hipW));
+          v[2] -= 0.050 * amp * back * (g1 + g2);
+        }
+      }
+    }
+    const rest = {pelvis: [0, 0.98, 0], spine: [0, 1.13, 0], chest: [0, 1.33, 0]};
+    const wv = t.verts.map(p => {
+      const wP = 1 - smoothstep(0.98, 1.13, p[1]);
+      const wC = smoothstep(1.15, 1.32, p[1]);
+      const wS = Math.max(0, 1 - wP - wC);
+      const weights = [['pelvis', wP], ['spine', wS], ['chest', wC]];
+      const out = [0, 0, 0];
+      for (const [id, w] of weights) {
+        if (w <= 0.0001) continue;
+        const j = world[id], rp = rest[id];
+        const q = rotVec(j.rot, [p[0] - rp[0], p[1] - rp[1], p[2] - rp[2]]);
+        out[0] += w * (j.pos[0] + q[0]);
+        out[1] += w * (j.pos[1] + q[1]);
+        out[2] += w * (j.pos[2] + q[2]);
+      }
+      return out;
+    });
+    mb.addPart(wv, calcNormals(wv, t.tris), t.tris);
+  }
+
+  function buildDummyMesh(dummy) {
+    const world = computeWorld(dummy.rotations, dummy);
+    const mb = new MeshBuilder();
+    const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], NZ = [0, 0, -1];
+
+    addTorso(mb, world);
+
+    // Neck and smooth featureless head.
+    addTubePart(mb, world.neck, [
+      {c: [0, -0.060, 0.000], rx: 0.064, rz: 0.060},
+      {c: [0, -0.010, 0.000], rx: 0.054, rz: 0.052},
+      {c: [0, 0.050, 0.000], rx: 0.047, rz: 0.046},
+      {c: [0, 0.110, 0.000], rx: 0.045, rz: 0.045},
+      {c: [0, 0.160, 0.000], rx: 0.047, rz: 0.047}
+    ], 16, X, NZ);
+    addTubePart(mb, world.head, [
+      {c: [0, -0.130, 0.030], rx: 0.012, rz: 0.014},
+      {c: [0, -0.112, 0.026], rx: 0.036, rz: 0.044},
+      {c: [0, -0.085, 0.016], rx: 0.062, rz: 0.072},
+      {c: [0, -0.050, 0.006], rx: 0.082, rz: 0.092},
+      {c: [0, -0.010, 0.000], rx: 0.094, rz: 0.104},
+      {c: [0, 0.030, -0.002], rx: 0.099, rz: 0.110},
+      {c: [0, 0.070, -0.004], rx: 0.096, rz: 0.106},
+      {c: [0, 0.105, -0.004], rx: 0.080, rz: 0.090},
+      {c: [0, 0.128, -0.003], rx: 0.050, rz: 0.056},
+      {c: [0, 0.138, -0.002], rx: 0.010, rz: 0.012}
+    ], 24, X, NZ);
+
+    for (const side of ['L', 'R']) {
+      const sh = world['shoulder' + side], el = world['elbow' + side];
+      const hd = world['hand' + side];
+      const hip = world['hip' + side], kn = world['knee' + side], an = world['ankle' + side];
+
+      // Arm
+      addEllipsoidPart(mb, sh, [0, -0.050, 0], [0.058, 0.062, 0.057], 10, 16);
+      addTubePart(mb, sh, [
+        {c: [0, 0.005, 0], rx: 0.044, rz: 0.044},
+        {c: [0, -0.035, 0], rx: 0.056, rz: 0.054},
+        {c: [0, -0.078, 0], rx: 0.060, rz: 0.056},
+        {c: [0, -0.135, 0], rx: 0.056, rz: 0.052},
+        {c: [0, -0.215, 0], rx: 0.049, rz: 0.046},
+        {c: [0, -0.287, 0], rx: 0.043, rz: 0.041}
+      ], 14, X, Z);
+      addEllipsoidPart(mb, el, [0, 0, 0], [0.043, 0.045, 0.041], 10, 14);
+      addTubePart(mb, el, [
+        {c: [0, 0.020, 0], rx: 0.043, rz: 0.042},
+        {c: [0, -0.045, 0], rx: 0.049, rz: 0.046},
+        {c: [0, -0.110, 0], rx: 0.045, rz: 0.043},
+        {c: [0, -0.195, 0], rx: 0.037, rz: 0.035},
+        {c: [0, -0.265, 0], rx: 0.031, rz: 0.030}
+      ], 14, X, Z);
+      addEllipsoidPart(mb, hd, [0, 0.035, 0], [0.024, 0.075, 0.040], 10, 16);
+      const fingerZ = [-0.031, -0.0105, 0.0105, 0.031];
+      const fingerLen = [0.058, 0.070, 0.066, 0.054];
+      for (let k = 0; k < 4; k++) {
+        addTubePart(mb, hd, [
+          {c: [0, -0.020, fingerZ[k]], rx: 0.0115, rz: 0.0105},
+          {c: [0, -0.020 - fingerLen[k] * 0.45, fingerZ[k]], rx: 0.0105, rz: 0.0100},
+          {c: [0, -0.020 - fingerLen[k], fingerZ[k]], rx: 0.0080, rz: 0.0080}
+        ], 8, X, Z);
+      }
+      addTubePart(mb, hd, [
+        {c: [0, 0.005, 0.034], rx: 0.014, rz: 0.013},
+        {c: [0, -0.012, 0.050], rx: 0.012, rz: 0.012},
+        {c: [0, -0.032, 0.060], rx: 0.0085, rz: 0.0085}
+      ], 8, X, Z);
+
+      // Leg. The upper end sits inside the torso so no ball sticks out at the hip.
+      addTubePart(mb, hip, [
+        {c: [0, 0.130, 0], rx: 0.022, rz: 0.030},
+        {c: [0, 0.085, 0], rx: 0.068, rz: 0.078},
+        {c: [0, 0.030, 0], rx: 0.096, rz: 0.098},
+        {c: [0, -0.040, 0], rx: 0.106, rz: 0.104},
+        {c: [0, -0.140, 0], rx: 0.099, rz: 0.097},
+        {c: [0, -0.260, 0], rx: 0.084, rz: 0.081},
+        {c: [0, -0.370, 0], rx: 0.068, rz: 0.066},
+        {c: [0, -0.452, 0], rx: 0.057, rz: 0.056}
+      ], 18, X, Z);
+      addEllipsoidPart(mb, kn, [0, 0, 0.004], [0.057, 0.060, 0.057], 10, 16);
+      addTubePart(mb, kn, [
+        {c: [0, 0.025, 0], rx: 0.057, rz: 0.058},
+        {c: [0, -0.050, -0.008], rx: 0.065, rz: 0.067},
+        {c: [0, -0.130, -0.006], rx: 0.061, rz: 0.064},
+        {c: [0, -0.240, 0], rx: 0.050, rz: 0.052},
+        {c: [0, -0.340, 0], rx: 0.040, rz: 0.040},
+        {c: [0, -0.405, 0], rx: 0.034, rz: 0.034}
+      ], 16, X, Z);
+      addTubePart(mb, an, [
+        {c: [0, -0.035, -0.078], rx: 0.012, rz: 0.013},
+        {c: [0, -0.035, -0.060], rx: 0.030, rz: 0.033},
+        {c: [0, -0.035, -0.035], rx: 0.039, rz: 0.041},
+        {c: [0, -0.037, 0.000], rx: 0.040, rz: 0.038},
+        {c: [0, -0.043, 0.040], rx: 0.042, rz: 0.033},
+        {c: [0, -0.047, 0.085], rx: 0.045, rz: 0.029},
+        {c: [0, -0.049, 0.130], rx: 0.043, rz: 0.026},
+        {c: [0, -0.049, 0.160], rx: 0.036, rz: 0.023},
+        {c: [0, -0.050, 0.176], rx: 0.012, rz: 0.013}
+      ], 16, X, Y);
+    }
+    return mb;
+  }
+
+  function buildPoseMeshes(pose) {
+    const meshes = [];
+    for (const d of pose.dummies) {
+      const mb = buildDummyMesh(d);
+      const data = new Float32Array(mb.verts.length * 6);
+      for (let i = 0; i < mb.verts.length; i++) {
+        const v = mb.verts[i], n = mb.normals[i], o = i * 6;
+        data[o] = v[0]; data[o + 1] = v[1]; data[o + 2] = v[2];
+        data[o + 3] = n[0]; data[o + 4] = n[1]; data[o + 5] = n[2];
+      }
+      meshes.push({data, indices: new Uint16Array(mb.tris.flat())});
+    }
+    return meshes;
+  }
+
+  // WebGL state. One hidden canvas is shared by the studio, previews and
+  // saved pose renders, so the page never runs out of GL contexts.
+  const GL_VERT = `
+attribute vec3 aPos;
+attribute vec3 aNormal;
+uniform vec3 uCamPos;
+uniform vec3 uCamX;
+uniform vec3 uCamY;
+uniform vec3 uCamZ;
+uniform vec2 uFocal;
+uniform vec2 uOffset;
+uniform float uNear;
+uniform float uFar;
+varying vec3 vNormal;
+varying vec3 vView;
+void main() {
+  vec3 rel = aPos - uCamPos;
+  float vz = dot(rel, uCamZ);
+  float vx = dot(rel, uCamX);
+  float vy = dot(rel, uCamY);
+  vec2 ndc = vec2(uOffset.x + uFocal.x * vx / vz, uOffset.y + uFocal.y * vy / vz);
+  float zn = (-(uFar + uNear) / (uFar - uNear)) * vz + (2.0 * uFar * uNear) / (uFar - uNear);
+  gl_Position = vec4(ndc * vz, zn, vz);
+  vNormal = aNormal;
+  vView = uCamPos - aPos;
+}`;
+  const GL_FRAG = `
+precision highp float;
+varying vec3 vNormal;
+varying vec3 vView;
+uniform vec3 uColor;
+uniform vec3 uKeyDir;
+uniform vec3 uFillDir;
+void main() {
+  vec3 N = normalize(vNormal);
+  vec3 V = normalize(vView);
+  vec3 base = pow(max(uColor, vec3(0.0)), vec3(2.2));
+  float up = clamp(0.5 + 0.5 * N.y, 0.0, 1.0);
+  vec3 sky = vec3(0.92, 0.96, 1.02);
+  vec3 bounce = vec3(0.72, 0.74, 0.78);
+  vec3 ambient = mix(bounce, sky, up);
+  float key = clamp((dot(N, uKeyDir) + 0.42) / 1.42, 0.0, 1.0);
+  key = key * key * (3.0 - 2.0 * key);
+  vec3 lit = base * (ambient * 0.70 + vec3(1.04, 1.00, 0.97) * key * 0.58);
+  float fill = clamp(dot(N, uFillDir), 0.0, 1.0);
+  lit += base * fill * 0.16;
+  vec3 H = normalize(uKeyDir + V);
+  float spec = pow(max(dot(N, H), 0.0), 42.0) * 0.08;
+  lit += vec3(spec);
+  float rim = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.2);
+  lit += base * rim * 0.16 + vec3(rim * 0.025);
+  vec3 col = pow(max(lit, 0.0), vec3(1.0 / 2.2));
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+  let glState = null, glTried = false;
+  function compileShader(gl, type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+  function getGLState() {
+    if (glTried) return glState;
+    glTried = true;
+    if (typeof document === 'undefined') return null;
+    try {
+      const canvas = document.createElement('canvas');
+      const opts = {alpha: true, antialias: true, depth: true, premultipliedAlpha: true, preserveDrawingBuffer: true};
+      const gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
+      if (!gl) return null;
+      const vs = compileShader(gl, gl.VERTEX_SHADER, GL_VERT);
+      const fs = compileShader(gl, gl.FRAGMENT_SHADER, GL_FRAG);
+      if (!vs || !fs) return null;
+      const program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+      gl.useProgram(program);
+      const locs = {};
+      for (const name of ['uCamPos', 'uCamX', 'uCamY', 'uCamZ', 'uFocal', 'uOffset', 'uNear', 'uFar', 'uColor', 'uKeyDir', 'uFillDir']) {
+        locs[name] = gl.getUniformLocation(program, name);
+      }
+      glState = {
+        canvas, gl, program, locs,
+        attrs: {pos: gl.getAttribLocation(program, 'aPos'), normal: gl.getAttribLocation(program, 'aNormal')}
+      };
+    } catch (e) {
+      glState = null;
+    }
+    return glState;
+  }
+  function uploadMeshes(S, meshes, cache) {
+    const gl = S.gl;
+    for (let i = 0; i < meshes.length; i++) {
+      let c = cache[i];
+      if (!c) {
+        c = {vbo: gl.createBuffer(), ibo: gl.createBuffer(), count: 0};
+        cache[i] = c;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, c.vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, meshes[i].data, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, c.ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, meshes[i].indices, gl.STATIC_DRAW);
+      c.count = meshes[i].indices.length;
+    }
+    for (let i = meshes.length; i < cache.length; i++) {
+      if (cache[i]) { gl.deleteBuffer(cache[i].vbo); gl.deleteBuffer(cache[i].ibo); }
+    }
+    cache.length = meshes.length;
+  }
+  function freeGLBuffers(S, cache) {
+    if (!S || !cache || !cache.buffers) return;
+    const gl = S.gl;
+    for (const b of cache.buffers) {
+      if (!b) continue;
+      try { gl.deleteBuffer(b.vbo); gl.deleteBuffer(b.ibo); } catch (e) {}
+    }
+    cache.buffers.length = 0;
+    cache.sig = '';
+  }
+  function drawSceneGL(ctx, w, h, pw, ph, pose, cache) {
+    const S = getGLState();
+    if (!S) return false;
+    const gl = S.gl;
+    if (gl.isContextLost && gl.isContextLost()) {
+      if (cache) cache.sig = '';
+      return false;
+    }
+    const temp = !cache;
+    if (temp) cache = {sig: '', buffers: []};
+    try {
+      const sig = JSON.stringify(pose);
+      if (cache.sig !== sig) {
+        const meshes = buildPoseMeshes(pose);
+        uploadMeshes(S, meshes, cache.buffers);
+        cache.sig = sig;
+      }
+      pw = clamp(Math.round(pw), 1, 2048);
+      ph = clamp(Math.round(ph), 1, 2048);
+      if (S.canvas.width !== pw || S.canvas.height !== ph) {
+        S.canvas.width = pw;
+        S.canvas.height = ph;
+      }
+      gl.viewport(0, 0, pw, ph);
+      gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.depthMask(true);
+      gl.disable(gl.CULL_FACE);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(S.program);
+      const cam = buildCamera(pose.camera, pw, ph);
+      const L = S.locs;
+      gl.uniform3f(L.uCamPos, cam.pos[0], cam.pos[1], cam.pos[2]);
+      gl.uniform3f(L.uCamX, cam.xAxis[0], cam.xAxis[1], cam.xAxis[2]);
+      gl.uniform3f(L.uCamY, cam.yAxis[0], cam.yAxis[1], cam.yAxis[2]);
+      gl.uniform3f(L.uCamZ, cam.zAxis[0], cam.zAxis[1], cam.zAxis[2]);
+      gl.uniform2f(L.uFocal, cam.focal / pw, cam.focal / ph);
+      gl.uniform2f(L.uOffset, 2 * cam.cx / pw - 1, 1 - 2 * cam.cy / ph);
+      gl.uniform1f(L.uNear, 0.1);
+      gl.uniform1f(L.uFar, 40);
+      const comb = (ax, ay, az) => norm([
+        cam.xAxis[0] * ax + cam.yAxis[0] * ay + cam.zAxis[0] * az,
+        cam.xAxis[1] * ax + cam.yAxis[1] * ay + cam.zAxis[1] * az,
+        cam.xAxis[2] * ax + cam.yAxis[2] * ay + cam.zAxis[2] * az
+      ]);
+      const key = comb(-0.50, 0.85, -0.55);
+      const fill = comb(0.70, 0.15, -0.35);
+      gl.uniform3f(L.uKeyDir, key[0], key[1], key[2]);
+      gl.uniform3f(L.uFillDir, fill[0], fill[1], fill[2]);
+      gl.enableVertexAttribArray(S.attrs.pos);
+      gl.enableVertexAttribArray(S.attrs.normal);
+      for (let i = 0; i < pose.dummies.length; i++) {
+        const b = cache.buffers[i];
+        if (!b || !b.count) continue;
+        const theme = DUMMY_THEMES[i % DUMMY_THEMES.length];
+        const col = hexToRgb(theme.body.base);
+        gl.uniform3f(L.uColor, col[0], col[1], col[2]);
+        gl.bindBuffer(gl.ARRAY_BUFFER, b.vbo);
+        gl.vertexAttribPointer(S.attrs.pos, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(S.attrs.normal, 3, gl.FLOAT, false, 24, 12);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ibo);
+        gl.drawElements(gl.TRIANGLES, b.count, gl.UNSIGNED_SHORT, 0);
+      }
+      gl.flush();
+      ctx.drawImage(S.canvas, 0, 0, w, h);
+      return true;
+    } catch (e) {
+      cache.sig = '';
+      return false;
+    } finally {
+      if (temp) freeGLBuffers(S, cache);
+    }
+  }
+
+  // Soft floor shadow drawn below the modeled figure.
+  function drawShadowEllipse(ctx, x, y, rx, ry, rgb, alpha) {
+    if (!(rx > 0.5) || !(ry > 0.5) || alpha <= 0.001) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.05, 0, 0, rx);
+    g.addColorStop(0, 'rgba(' + rgb + ',' + alpha.toFixed(3) + ')');
+    g.addColorStop(0.45, 'rgba(' + rgb + ',' + (alpha * 0.55).toFixed(3) + ')');
+    g.addColorStop(0.75, 'rgba(' + rgb + ',' + (alpha * 0.16).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+  const SHADOW_JOINTS = [
+    ['pelvis', 0.52, 1.0], ['hipL', 0.34, 0.9], ['hipR', 0.34, 0.9],
+    ['kneeL', 0.24, 0.9], ['kneeR', 0.24, 0.9],
+    ['ankleL', 0.21, 1.0], ['ankleR', 0.21, 1.0],
+    ['toeL', 0.20, 1.0], ['toeR', 0.20, 1.0],
+    ['handL', 0.16, 0.8], ['handR', 0.16, 0.8]
+  ];
+  function drawShadows(ctx, pose, opts, layers, cam) {
+    if (opts.showShadow === false) return;
+    const isLight = !!opts.isLight;
+    const ratio = clamp(0.24 + 0.55 * Math.sin(Math.min(1.25, Math.abs(pose.camera.pitch))), 0.24, 0.9);
+    const rgb = isLight ? '20,26,36' : '0,0,0';
+    const strength = isLight ? 0.24 : 0.50;
+    for (const l of layers) {
+      const pel = l.world.pelvis.pos;
+      const base = projectPoint([pel[0], 0.002, pel[2]], cam);
+      if (base.z > 0.15) {
+        const rx = 0.72 * base.s;
+        drawShadowEllipse(ctx, base.x, base.y, rx, rx * ratio, rgb, strength * 0.45);
+      }
+      for (const [id, radius, weight] of SHADOW_JOINTS) {
+        const wp = l.world[id].pos;
+        const height = Math.max(0, wp[1]);
+        const p = projectPoint([wp[0], 0.002, wp[2]], cam);
+        if (p.z < 0.15) continue;
+        const contact = Math.exp(-height * 1.7);
+        const a = strength * weight * (0.14 + 0.86 * contact);
+        const rx = radius * p.s * (1 + 0.35 * contact);
+        drawShadowEllipse(ctx, p.x, p.y, rx, rx * ratio, rgb, a);
+      }
+    }
+  }
+
+  function drawBackdrop(ctx, w, h, pose, opts, layers, cam) {
+    const isLight = !!opts.isLight;
+    const activeLayer = layers[clamp(pose.active, 0, layers.length - 1)];
+    if (opts.showGrid) {
       let spread = 0;
       for (const l of layers) spread = Math.max(spread, Math.abs(l.dummy.offset[0]), Math.abs(l.dummy.offset[2]));
       const step = 0.3;
@@ -406,73 +915,108 @@
         const a2 = projectPoint([v, 0, -ext], cam), b2 = projectPoint([v, 0, ext], cam);
         ctx.beginPath(); ctx.moveTo(a2.x, a2.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
       }
-      for (const l of layers) {
-        const pel = l.world.pelvis.pos;
-        const sh = projectPoint([pel[0], 0, pel[2]], cam);
-        if (sh.z < 0.15) continue;
-        const rx = 0.52 * sh.s, ry = rx * 0.34;
-        ctx.save();
-        ctx.translate(sh.x, sh.y);
-        ctx.scale(1, ry / Math.max(1, rx));
-        const sg = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
-        sg.addColorStop(0, isLight ? 'rgba(25,45,54,.22)' : 'rgba(0,0,0,.42)');
-        sg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = sg;
-        ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill();
-        ctx.restore();
-      }
-      if (opts.activeRing) {
-        const pel = activeLayer.world.pelvis.pos;
-        const dotP = projectPoint([pel[0], 0.002, pel[2]], cam);
-        if (dotP.z >= 0.15) {
-          const rx = 0.46 * dotP.s, ry = rx * 0.34;
-          ctx.save();
-          ctx.translate(dotP.x, dotP.y);
-          ctx.scale(1, ry / Math.max(1, rx));
-          ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU);
-          ctx.lineWidth = Math.max(2, 0.022 * dotP.s);
-          ctx.strokeStyle = isLight ? 'rgba(15,122,90,.85)' : activeLayer.theme.left.base;
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
       ctx.restore();
     }
+    drawShadows(ctx, pose, opts, layers, cam);
+    if (opts.activeRing) {
+      const pel = activeLayer.world.pelvis.pos;
+      const dotP = projectPoint([pel[0], 0.002, pel[2]], cam);
+      if (dotP.z >= 0.15) {
+        const rx = 0.46 * dotP.s, ry = rx * 0.34;
+        ctx.save();
+        ctx.translate(dotP.x, dotP.y);
+        ctx.scale(1, ry / Math.max(1, rx));
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, TAU);
+        ctx.lineWidth = Math.max(2, 0.022 * dotP.s);
+        ctx.strokeStyle = isLight ? 'rgba(15,122,90,.85)' : activeLayer.theme.left.base;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
 
+  // Fallback drawing for browsers without WebGL.
+  function drawFlatModel(ctx, w, h, pose, opts, layers, cam) {
+    const isLight = !!opts.isLight;
+    const outline = isLight ? 'rgba(25,45,54,.28)' : 'rgba(4,14,18,.38)';
+    function drawCapsule(a, b, rA, rB, pal) {
+      rA = Math.max(0.4, rA); rB = Math.max(0.4, rB);
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      let nx = -uy, ny = ux;
+      if (nx + ny < 0) { nx = -nx; ny = -ny; }
+      const R = Math.max(rA, rB) + 1;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const g = ctx.createLinearGradient(mx - nx * R, my - ny * R, mx + nx * R, my + ny * R);
+      g.addColorStop(0, pal.hi);
+      g.addColorStop(0.42, pal.base);
+      g.addColorStop(1, pal.lo);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(a.x + nx * rA, a.y + ny * rA);
+      ctx.lineTo(b.x + nx * rB, b.y + ny * rB);
+      ctx.lineTo(b.x - nx * rB, b.y - ny * rB);
+      ctx.lineTo(a.x - nx * rA, a.y - ny * rA);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(a.x, a.y, rA, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(b.x, b.y, rB, 0, TAU); ctx.fill();
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(a.x, a.y, rA, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(b.x, b.y, rB, 0, TAU); ctx.stroke();
+    }
+    function drawSphere(p, r, pal) {
+      r = Math.max(0.5, r);
+      const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, r * 0.08, p.x, p.y, r * 1.05);
+      g.addColorStop(0, pal.hi);
+      g.addColorStop(0.55, pal.base);
+      g.addColorStop(1, pal.lo);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.stroke();
+    }
     const items = [];
     for (const l of layers) {
+      const pal = {body: l.theme.body, left: l.theme.left, right: l.theme.right};
       for (const b of BONES) {
         const wa = l.world[b.a], wb = l.world[b.b];
         const pa = projectPoint(wa.pos, cam), pb = projectPoint(wb.pos, cam);
         if (pa.z < 0.15 || pb.z < 0.15) continue;
-        items.push({type: 'bone', a: pa, b: pb, rA: b.r1 * pa.s, rB: b.r2 * pb.s, pal: l.pal[b.group], depth: (pa.z + pb.z) / 2});
+        items.push({type: 'bone', a: pa, b: pb, rA: b.r1 * pa.s, rB: b.r2 * pb.s, pal: pal[b.group], depth: (pa.z + pb.z) / 2});
       }
       for (const s of SPHERES) {
         const p = projectPoint(l.world[s.j].pos, cam);
         if (p.z < 0.15) continue;
-        items.push({type: 'sphere', p, r: s.r * p.s, pal: l.pal[s.group], depth: p.z});
+        items.push({type: 'sphere', p, r: s.r * p.s, pal: pal[s.group], depth: p.z});
       }
-      const headW = l.world.head;
-      const faceOff = mulVec(headW.rot, [0, -0.012, 0.128]);
-      const faceP = projectPoint([headW.pos[0] + faceOff[0], headW.pos[1] + faceOff[1], headW.pos[2] + faceOff[2]], cam);
-      if (faceP.z >= 0.15) items.push({type: 'sphere', p: faceP, r: 0.03 * faceP.s, pal: l.pal.face, depth: faceP.z - 0.01});
     }
     items.sort((a, b) => b.depth - a.depth);
-
     for (const it of items) {
-      if (it.type === 'bone') drawCapsule(ctx, it.a, it.b, it.rA, it.rB, it.pal, outline);
-      else drawSphere(ctx, it.p, it.r, it.pal, outline);
+      if (it.type === 'bone') drawCapsule(it.a, it.b, it.rA, it.rB, it.pal);
+      else drawSphere(it.p, it.r, it.pal);
     }
+  }
 
-    const world = activeLayer.world;
+  function computeHits(world, cam) {
     const hits = {};
     for (const j of SELECTABLE) {
       const p = projectPoint(world[j.id].pos, cam);
       if (p.z < 0.15) continue;
       hits[j.id] = {x: p.x, y: p.y, r: j.radius * p.s, z: p.z};
     }
-    const hover = opts && opts.hover, selected = opts && opts.selected;
-    if (opts && opts.showLocks) {
+    return hits;
+  }
+
+  function drawOverlay(ctx, w, h, pose, opts, layers, cam, hits) {
+    const isLight = !!opts.isLight;
+    const activeLayer = layers[clamp(pose.active, 0, layers.length - 1)];
+    const hover = opts.hover, selected = opts.selected;
+    if (opts.showLocks) {
       for (const id of activeLayer.dummy.locks) {
         const h = hits[id];
         if (!h || id === selected) continue;
@@ -517,7 +1061,29 @@
         ctx.fillText(label, lx + padX, ly + bh / 2 + 0.5);
       }
     }
-    return {hits, world, cam};
+  }
+
+  function drawScene(ctx, w, h, pose, opts) {
+    opts = opts || {};
+    const cam = buildCamera(pose.camera, w, h);
+    const layers = pose.dummies.map((d, i) => ({
+      dummy: d, index: i, theme: DUMMY_THEMES[i % DUMMY_THEMES.length],
+      world: computeWorld(d.rotations, d)
+    }));
+    drawBackdrop(ctx, w, h, pose, opts, layers, cam);
+    const pw = opts.pixelW || w, ph = opts.pixelH || h;
+    let drawn = false;
+    try {
+      drawn = drawSceneGL(ctx, w, h, pw, ph, pose, opts.glCache || null);
+    } catch (e) {
+      drawn = false;
+      if (opts.glCache) opts.glCache.sig = '';
+    }
+    if (!drawn) drawFlatModel(ctx, w, h, pose, opts, layers, cam);
+    const activeLayer = layers[clamp(pose.active, 0, layers.length - 1)];
+    const hits = computeHits(activeLayer.world, cam);
+    drawOverlay(ctx, w, h, pose, opts, layers, cam, hits);
+    return {hits, world: activeLayer.world, cam};
   }
 
   function mount(canvas, options) {
@@ -534,6 +1100,7 @@
     let cssW = 0, cssH = 0, dpr = 1;
     let drag = null;
     let destroyed = false;
+    const glCache = {sig: '', buffers: []};
 
     function resize() {
       const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -554,9 +1121,10 @@
       ctx.clearRect(0, 0, cssW, cssH);
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
       const res = drawScene(ctx, cssW, cssH, pose, {
-        selected, hover, showFloor: opts.showFloor, isLight,
+        selected, hover, showGrid: opts.showFloor !== false, showShadow: true, isLight,
         activeRing: !!opts.interactive,
-        showLocks: !!opts.interactive
+        showLocks: !!opts.interactive,
+        pixelW: Math.round(cssW * dpr), pixelH: Math.round(cssH * dpr), glCache
       });
       hitMap = res.hits;
     }
@@ -725,15 +1293,16 @@
         if (ro) ro.disconnect();
         for (const [el, type, fn, opt] of listeners) el.removeEventListener(type, fn, opt);
         listeners.length = 0;
+        freeGLBuffers(getGLState(), glCache);
       }
     };
   }
 
-  // Draw one pose into a plain canvas at a fixed size, with no input handlers.
-  // It uses the saved stage camera, so the image matches the studio view.
+  // Draw one pose into a plain canvas at a fixed size. It uses the saved
+  // stage camera, with a white studio backdrop and a soft floor shadow.
   function renderToCanvas(canvas, pose, options) {
     if (!canvas || typeof canvas.getContext !== 'function') throw new Error('A canvas is needed for the 3D view.');
-    const opts = Object.assign({isLight: true, showFloor: true, background: '#ffffff', width: 0, height: 0}, options || {});
+    const opts = Object.assign({isLight: true, showFloor: false, background: '#ffffff', width: 0, height: 0, showShadow: true}, options || {});
     const w = Math.max(1, Math.round(opts.width || canvas.width));
     const h = Math.max(1, Math.round(opts.height || canvas.height));
     if (canvas.width !== w) canvas.width = w;
@@ -746,8 +1315,8 @@
       ctx.fillRect(0, 0, w, h);
     }
     drawScene(ctx, w, h, normalizePose(pose), {
-      selected: null, hover: null, showFloor: !!opts.showFloor, isLight: !!opts.isLight,
-      activeRing: false, showLocks: false
+      selected: null, hover: null, showGrid: false, showShadow: opts.showShadow !== false,
+      isLight: !!opts.isLight, activeRing: false, showLocks: false, pixelW: w, pixelH: h
     });
     return canvas;
   }

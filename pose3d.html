@@ -212,8 +212,8 @@ if (adminSecret) adminSecret.addEventListener('dblclick', () => { if (!creditsPa
 const shared = PendingDB.isShared();
 $('#modeBadge').textContent = shared ? 'Shared queue' : 'Queue: this device';
 $('#dbHint').textContent = shared
-  ? 'Your pose goes to the shared pending queue. The Admin reviews it there. The saved pose keeps the camera view shown on the stage.'
-  : 'Saved poses stay in this browser only until a shared database is connected. The saved pose keeps the camera view shown on the stage.';
+  ? 'Your pose goes to the shared pending queue. The Admin reviews it there. The saved picture keeps the camera view shown on the stage and renders it as a modeled figure on white.'
+  : 'Saved poses stay in this browser only until a shared database is connected. The saved picture keeps the camera view shown on the stage and renders it as a modeled figure on white.';
 
 // Status lines.
 const studioStatus = $('#studioStatus'), statusEl = $('#saveStatus');
@@ -495,10 +495,10 @@ resetPoseBtn.onclick = () => {
 
 // Camera view buttons and zoom.
 const CAM_VIEWS = {
-  front: {yaw: 0, pitch: 0.06, distance: 4.0},
-  angle: {yaw: 0.55, pitch: 0.14, distance: 3.9},
-  side: {yaw: Math.PI / 2, pitch: 0.08, distance: 4.0},
-  back: {yaw: Math.PI, pitch: 0.08, distance: 4.0},
+  front: {yaw: 0, pitch: 0.06, distance: 3.6},
+  angle: {yaw: 0.55, pitch: 0.14, distance: 3.5},
+  side: {yaw: Math.PI / 2, pitch: 0.08, distance: 3.6},
+  back: {yaw: Math.PI, pitch: 0.08, distance: 3.6},
   resetview: {yaw: Pose3D.DEFAULT_CAMERA.yaw, pitch: Pose3D.DEFAULT_CAMERA.pitch, distance: Pose3D.DEFAULT_CAMERA.distance}
 };
 document.querySelectorAll('.p3camRow button').forEach(b => {
