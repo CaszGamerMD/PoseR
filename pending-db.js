@@ -47,6 +47,10 @@
       createdAt
     };
     if (typeof r.reviewedAt === 'string' && r.reviewedAt) out.reviewedAt = r.reviewedAt;
+    if (r.published && typeof r.published === 'object') {
+      const pid = cleanText(r.published.id, 40), sheet = cleanText(r.published.sheet, 160);
+      if (pid) out.published = {id: pid, sheet, at: typeof r.published.at === 'string' ? r.published.at : ''};
+    }
     return out;
   }
   function sortNewest(list) {
@@ -158,6 +162,29 @@
     return item;
   }
 
+  async function markPublished(id, info) {
+    const published = {
+      id: cleanText(info && info.id, 40),
+      sheet: cleanText(info && info.sheet, 160),
+      at: new Date().toISOString()
+    };
+    if (!published.id) throw new Error('Enter the pose ID first.');
+    if (isShared()) {
+      await request(itemUrl(id), {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({published})
+      });
+      return published;
+    }
+    const items = readLocal();
+    const item = items.find(i => i.id === id);
+    if (!item) throw new Error('That pose is no longer in the queue.');
+    item.published = published;
+    writeLocal(items);
+    return published;
+  }
+
   async function remove(id) {
     if (isShared()) {
       await request(itemUrl(id), {method: 'DELETE'});
@@ -182,6 +209,7 @@
     list,
     submit,
     setStatus,
+    markPublished,
     remove,
     onChange(fn) {
       if (typeof fn !== 'function') return function () {};

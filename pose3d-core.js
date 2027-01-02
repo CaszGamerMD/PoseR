@@ -575,6 +575,26 @@
     };
   }
 
+  // Draw one pose into a plain canvas at a fixed size, with no input handlers.
+  // Used to render approved poses into images for the pose list.
+  function renderToCanvas(canvas, pose, options) {
+    if (!canvas || typeof canvas.getContext !== 'function') throw new Error('A canvas is needed for the 3D view.');
+    const opts = Object.assign({isLight: true, showFloor: true, background: '#ffffff', width: 0, height: 0}, options || {});
+    const w = Math.max(1, Math.round(opts.width || canvas.width));
+    const h = Math.max(1, Math.round(opts.height || canvas.height));
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (opts.background) {
+      ctx.fillStyle = opts.background;
+      ctx.fillRect(0, 0, w, h);
+    }
+    drawScene(ctx, w, h, normalizePose(pose), {selected: null, hover: null, showFloor: !!opts.showFloor, isLight: !!opts.isLight});
+    return canvas;
+  }
+
   global.Pose3D = {
     JOINTS,
     SELECTABLE,
@@ -587,6 +607,7 @@
     hasPreset,
     computeWorld,
     buildCamera,
+    renderToCanvas,
     mount
   };
 })(typeof window !== 'undefined' ? window : this);

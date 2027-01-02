@@ -122,6 +122,12 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 .pdbActions button{padding:8px 11px;font-size:13px}
 .pdbApprove{background:var(--mint);color:var(--mint-ink)}
 .pdbReject{background:var(--coral);color:var(--coral-ink)}
+.pdbPublish{display:flex;flex-direction:column;gap:8px;border-top:2px dashed var(--line);padding-top:10px}
+.pdbPubRow{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px}
+.pdbPublish input,.pdbPublish textarea{font:15px Arial,sans-serif;padding:8px 10px}
+.pdbPublish textarea{min-height:58px}
+.pdbPublish button{padding:9px 12px;font-size:13px;background:var(--mint);color:var(--mint-ink)}
+.pdbPublished{font-size:13px;font-weight:700;color:var(--ok);line-height:1.4}
 .lockScreen{width:min(430px,92%);margin:0 auto;padding:9vh 0 40px}
 .lockCard{display:flex;flex-direction:column;gap:14px}
 .lockCard h1{font-size:27px;margin:0;gap:10px;letter-spacing:-1.2px}
@@ -304,7 +310,7 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 <div id="panePending" role="tabpanel" aria-labelledby="tabPending" hidden>
 <section class="card">
 <div class="cardHead"><h2>Pending 3D poses</h2><span class="badgeRow"><span class="badge" id="pdbMode">Queue on this device</span><span class="badge" id="pdbCount" data-on="false">0 pending</span></span></div>
-<p class="hint">Review poses saved from the <a href="pose3d.html" target="_blank" rel="noopener noreferrer">3D Pose Studio ↗</a>. Approve a pose to show it in the studio's Approved poses list. Reject or delete poses you do not want.</p>
+<p class="hint">Review poses saved from the <a href="pose3d.html" target="_blank" rel="noopener noreferrer">3D Pose Studio ↗</a>. Approve a pose to show it in the studio's Approved poses list. Reject or delete poses you do not want. For an approved pose, click Render image &amp; add to pose list to draw a 640 × 640 picture of the model and add it to the Pose list with your GitHub token.</p>
 <div class="row"><button id="pdbRefresh" type="button">Refresh queue</button><span class="status" id="pdbStatus" role="status" aria-live="polite"></span></div>
 <div class="pdbFilters" id="pdbFilters" role="group" aria-label="Filter pending poses">
 <button type="button" data-pdb-filter="pending" aria-pressed="true">Pending</button>
@@ -1299,6 +1305,87 @@ function pdbDate(iso) {
   try { return d.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}); }
   catch { return d.toLocaleString(); }
 }
+function suggestSoloId(poses) {
+  let max = 0;
+  const all = [...(baseIds || []), ...poses.map(p => p.id)];
+  for (const id of all) {
+    if (typeof id !== 'string') continue;
+    const m = id.match(/^Solo (\d+)$/);
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return 'Solo ' + String(max + 1).padStart(2, '0');
+}
+function buildPendingPublish(item) {
+  const wrap = document.createElement('div');
+  wrap.className = 'pdbPublish';
+  if (item.published && item.published.id) {
+    const done = document.createElement('span');
+    done.className = 'pdbPublished';
+    done.textContent = 'Added to the pose list as ' + item.published.id + '.';
+    wrap.append(done);
+    return wrap;
+  }
+  const row = document.createElement('div');
+  row.className = 'pdbPubRow';
+  const idLabel = document.createElement('label');
+  idLabel.textContent = 'Reference ID';
+  const idInput = document.createElement('input');
+  idInput.value = suggestSoloId(addState.poses);
+  idInput.maxLength = 40;
+  idInput.spellcheck = false;
+  idInput.autocomplete = 'off';
+  idLabel.append(idInput);
+  const promptLabel = document.createElement('label');
+  promptLabel.textContent = 'Pose list prompt';
+  const promptInput = document.createElement('textarea');
+  promptInput.maxLength = 600;
+  promptInput.value = item.notes || ('3D mannequin pose: ' + item.name + '.');
+  promptLabel.append(promptInput);
+  row.append(idLabel, promptLabel);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Render image & add to pose list';
+  const st = document.createElement('p');
+  st.className = 'status';
+  btn.onclick = () => publishPendingPose(item, {idInput, promptInput, btn, statusEl: st});
+  wrap.append(row, btn, st);
+  return wrap;
+}
+async function publishPendingPose(item, ui) {
+  if (publishing) return;
+  publishing = true; ui.btn.disabled = true;
+  try {
+    const c = creds();
+    validateCreds(c);
+    const id = ui.idInput.value.trim();
+    const prompt = ui.promptInput.value.trim();
+    if (!id) throw new Error('Enter the reference ID for the pose list.');
+    if (!prompt) throw new Error('Enter the pose list prompt.');
+    setStatus(ui.statusEl, 'Rendering the pose image…', 'busy');
+    setPdbStatus('Rendering the pose image…', 'busy');
+    const canvas = document.createElement('canvas');
+    Pose3D.renderToCanvas(canvas, item.pose, {width: 640, height: 640, isLight: true, background: '#ffffff'});
+    const webp = canvas.toDataURL('image/webp', 0.9);
+    const image = webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.92);
+    setPdbStatus('Adding the pose to GitHub…', 'busy');
+    const cur = await readAdditionsFromGitHub(c);
+    const allIds = [...(baseIds || []), ...cur.data.poses.map(p => p.id)];
+    if (allIds.includes(id)) throw new Error('The ID "' + id + '" is already used. Pick another free ID.');
+    const path = await freePath(c, 'uploads/poses/' + slug(id) + '.webp', usedPaths(cur.data));
+    await putFile(c, path, dataUrlToBase64(image), 'Add pose image: ' + item.name);
+    const entry = {id, count: 1, name: item.name, prompt, sheet: path, row: 1, column: 1, columns: 1, rows: 1, added: new Date().toISOString()};
+    addState = await appendAdditions(c, {poses: [entry]}, 'Add pose: ' + id + ' ' + item.name);
+    try { await PendingDB.markPublished(item.id, {id, sheet: path}); } catch {}
+    setPdbStatus('Rendered "' + item.name + '" and added it to the pose list as ' + id + '. The site shows it in about a minute.', 'ok');
+    await refreshPendingPoses();
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    setStatus(ui.statusEl, msg, 'err');
+    setPdbStatus(msg, 'err');
+  } finally {
+    publishing = false; ui.btn.disabled = false;
+  }
+}
 function disposePdbPreviews() {
   for (const v of pdbPreviews) { try { v.destroy(); } catch {} }
   pdbPreviews = [];
@@ -1363,6 +1450,7 @@ function renderPendingPoses() {
     if (item.status !== 'pending') addBtn('Move to pending', '', 'pending');
     addBtn('Delete', '', 'delete');
     card.append(meta, actions);
+    if (item.status === 'approved') card.append(buildPendingPublish(item));
     return card;
   }));
   pdbEmpty.hidden = filtered.length > 0;

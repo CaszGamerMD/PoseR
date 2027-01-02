@@ -45,6 +45,8 @@ Enter a pose name, optional credit and optional notes, then click **Save to pend
 
 The **Admin panel** has a **Pending 3D** tab. It lists saved poses with a 3D preview, the name, credit, date and notes. Use **Approve** to show a pose in the studio's **Approved poses** list, **Reject** to keep it out of the studio, **Move to pending** to send it back, or **Delete** to remove it. Filters show Pending, Approved, Rejected or All poses.
 
+An approved pose also gets a **Render image & add to pose list** button. Set the reference ID and prompt, then click it. The panel draws the pose into a white 640 × 640 image, saves it under `uploads/poses/` and adds the entry to `additions.js` like a pose from the Add pose tab. This step needs the GitHub token in Settings. The pose stays marked with its pose list ID so it is not added twice.
+
 By default the pending queue is stored in browser storage and is shared between the 3D Pose Studio and the Admin panel in the same browser on this device. To collect poses from all visitors and review them from any device, connect a free Firebase Realtime Database:
 
 1. Open the [Firebase console](https://console.firebase.google.com/), create a project and open **Build → Realtime Database**.
