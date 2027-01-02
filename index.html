@@ -151,10 +151,19 @@
 #batchPane .pair{align-items:flex-end}
 #batchPane .pair label{flex:0 0 auto;min-width:120px}
 @media(max-width:720px){#pickGrid{grid-template-columns:1fr}.rollHead{align-items:flex-start}#rollPane h2{font-size:28px}}
+#newPane{margin:24px 0}
+#newTabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+#newTabs button{flex:1}
+#newTabs button[aria-pressed=true]{background:var(--mint);color:var(--mint-ink)}
+#newTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,44%),1fr));gap:14px;margin:16px 0}
+#newTiles button{display:block;position:relative;padding:7px;font-size:13px;text-align:left;max-width:230px}
+#newTiles img,#newTiles canvas{width:100%;aspect-ratio:1;display:block;border-radius:6px;margin-bottom:7px;background:#fff;object-fit:contain}
+#newTiles .badge{position:absolute;top:10px;left:10px;padding:1px 7px;border-radius:999px;border:2px solid var(--line);background:var(--field);color:var(--ink);font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.04em}
+#newTiles small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 </style>
 <main>
 <header><h1><svg width="42" height="42" viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="10" fill="#ff815c" stroke="currentColor" stroke-width="3"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M12 12h0M30 12h0M21 21h0M12 30h0M30 30h0"/></svg>Character Roll</h1><small id="total"></small><button id="theme" type="button"></button></header>
-<div role="navigation" class="rollNav" aria-label="Character Roll"><div class="tabs"><a href="#roll">Roll</a><a href="#poses">Poses</a><a href="#outfits">Outfits</a><a href="#swatches">Swatches</a><a href="#batch">Batch</a></div><details class="contribute"><summary id="submitRef">Submit a reference</summary><p>Send one pose or outfit image (up to 10 MB) for private review. Only approved designs appear here.</p><p>Google requires sign-in and records your account name, email and photo with the upload. You can choose anonymous public credit.</p><a href="https://docs.google.com/forms/d/e/1FAIpQLScGrnCyjFNQhMP-7p6lMHHWO29gENfTvdSyz36qtlNeAF5nFw/viewform" target="_blank" rel="noopener noreferrer">Open Google Form ↗</a></details></div>
+<div role="navigation" class="rollNav" aria-label="Character Roll"><div class="tabs"><a href="#roll">Roll</a><a href="#new">New</a><a href="#poses">Poses</a><a href="#outfits">Outfits</a><a href="#swatches">Swatches</a><a href="#batch">Batch</a></div><details class="contribute"><summary id="submitRef">Submit a reference</summary><p>Send one pose or outfit image (up to 10 MB) for private review. Only approved designs appear here.</p><p>Google requires sign-in and records your account name, email and photo with the upload. You can choose anonymous public credit.</p><a href="https://docs.google.com/forms/d/e/1FAIpQLScGrnCyjFNQhMP-7p6lMHHWO29gENfTvdSyz36qtlNeAF5nFw/viewform" target="_blank" rel="noopener noreferrer">Open Google Form ↗</a></details></div>
 
 <div id="rollPane">
 <div class="rollHead"><div><h2>Random roll</h2><p class="hint">Roll the three slots. Lock a slot to keep its pick while you roll the others. Search a database to inspect items and set one as your active pick.</p></div>
@@ -246,6 +255,15 @@
 <div id="swatchRack"><div class="line"><small id="swatchMatches" aria-live="polite"></small><button id="swatchReset">Reset</button></div>
 <p id="swatchEmpty" hidden>No pattern or style swatches yet. Add them from the admin panel.</p>
 <div id="swatchTiles"></div></div>
+</div>
+
+<div id="newPane" hidden>
+<h2>New additions</h2>
+<p class="hint">Newest first. Click an item to open it in its own tab. Dates show when each item was added to the site.</p>
+<div id="newTabs" role="group" aria-label="New item type"><button data-kind="all" type="button" aria-pressed="true">All</button><button data-kind="outfit" type="button" aria-pressed="false">Outfits</button><button data-kind="pose" type="button" aria-pressed="false">Poses</button><button data-kind="swatch" type="button" aria-pressed="false">Swatches</button></div>
+<div class="line"><small id="newMatches" aria-live="polite"></small><label>Added <select id="newDate"><option value="">All dates</option></select></label></div>
+<p id="newEmpty" hidden class="hint"></p>
+<div id="newTiles"></div>
 </div>
 
 <div id="batchPane" hidden>
@@ -3423,6 +3441,72 @@ async function zipBatch(){
 }
 $('#batchZip').onclick=zipBatch;
 
+// ---------- New additions page ----------
+const newTabsEls=[...document.querySelectorAll('#newTabs button')];
+const newDateSel=$('#newDate');
+const newEntries=[];
+for(const item of looks)if(item.added)newEntries.push({kind:'outfit',male:false,item});
+for(const item of maleLooks)if(item.added)newEntries.push({kind:'outfit',male:true,item});
+for(const item of swatchList)if(item.added)newEntries.push({kind:'swatch',item});
+for(const item of PoseDB.items)if(item.added)newEntries.push({kind:'pose',item});
+const newTime=e=>{const t=Date.parse(e.item.added);return isNaN(t)?0:t};
+newEntries.sort((a,b)=>newTime(b)-newTime(a));
+function newDay(e){return String(e.item.added).slice(0,10)}
+function newDayLabel(day){const d=new Date(day+'T00:00:00Z');return isNaN(d)?day:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}
+for(const day of [...new Set(newEntries.map(newDay))].filter(Boolean).sort().reverse())newDateSel.add(new Option(newDayLabel(day),day));
+let newKind='all';
+function openNewEntry(e){
+ if(e.kind==='outfit'){
+  lookup.value=ownerFilter.value=style.value=color.value='';
+  setModel(!!e.male);
+  refresh();
+  choose(e.item);
+  location.hash='#outfits';route();
+  $('#sheet').scrollIntoView({block:'nearest'});
+ }else if(e.kind==='pose'){
+  location.hash='#poses';route();
+  PoseDB.inspect(e.item,true);
+ }else{
+  swLookup.value=swType.value=swColor.value='';
+  refreshSwatches();
+  chooseSwatch(e.item);
+  location.hash='#swatches';route();
+  $('#swatchSheet').scrollIntoView({block:'nearest'});
+ }
+}
+function renderNew(){
+ const list=newEntries.filter(e=>(newKind==='all'||e.kind===newKind)&&(!newDateSel.value||newDay(e)===newDateSel.value));
+ const total=newEntries.length;
+ $('#newMatches').textContent=list.length+' of '+total+' new '+(total===1?'item':'items');
+ const empty=$('#newEmpty');
+ empty.hidden=list.length>0;
+ empty.textContent=total?'No new items match these filters.':'No new items yet. Add them from the admin panel.';
+ $('#newTiles').replaceChildren(...list.map(e=>{
+  const b=document.createElement('button'),badge=document.createElement('span'),when=document.createElement('small');
+  b.type='button';
+  badge.className='badge';
+  badge.textContent=e.kind==='outfit'?'Outfit':e.kind==='pose'?'Pose':'Swatch';
+  if(e.kind==='pose'){
+   const c=document.createElement('canvas');PoseDB.paint(e.item,c,150);b.append(c);
+  }else{
+   const pic=new Image();pic.loading='lazy';pic.src=e.item.src;pic.alt='';b.append(pic);
+  }
+  const label=e.kind==='pose'?PoseDB.label(e.item):e.item.name;
+  when.textContent=newDayLabel(newDay(e));
+  b.append(badge,document.createTextNode(label),when);
+  b.setAttribute('aria-label',badge.textContent+' '+label+', added '+newDayLabel(newDay(e)));
+  b.onclick=()=>openNewEntry(e);
+  return b;
+ }));
+}
+newTabsEls.forEach(b=>b.onclick=()=>{
+ newKind=b.dataset.kind;
+ newTabsEls.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ renderNew();
+});
+newDateSel.onchange=renderNew;
+renderNew();
+
 // ---------- Theme, space bar, routes and startup ----------
 const themeBtn=$('#theme');
 function syncTheme(){
@@ -3448,15 +3532,15 @@ document.addEventListener('keydown',e=>{
  else if(!$('#closet').hidden){if(!$('#fitRoll').disabled){e.preventDefault();$('#fitRoll').click()}}
  else if(!$('#swatchPane').hidden){if(!$('#swatchRoll').disabled){e.preventDefault();$('#swatchRoll').click()}}
 });
-const panes={roll:$('#rollPane'),poses:$('#posePane'),outfits:$('#closet'),swatches:$('#swatchPane'),batch:$('#batchPane')};
+const panes={roll:$('#rollPane'),new:$('#newPane'),poses:$('#posePane'),outfits:$('#closet'),swatches:$('#swatchPane'),batch:$('#batchPane')};
 const tabLinks=[...document.querySelectorAll('.tabs a')];
 function setTotal(view){
- $('#total').textContent=view==='poses'?poses.length+' pose references':view==='outfits'?activeLooks.length+' outfit sheets':view==='swatches'?swatchList.length+(swatchList.length===1?' swatch':' swatches'):view==='batch'?'Batch download':poses.length+' poses · '+looks.length+' outfits · '+swatchList.length+' swatches';
+ $('#total').textContent=view==='new'?newEntries.length+' new '+(newEntries.length===1?'item':'items'):view==='poses'?poses.length+' pose references':view==='outfits'?activeLooks.length+' outfit sheets':view==='swatches'?swatchList.length+(swatchList.length===1?' swatch':' swatches'):view==='batch'?'Batch download':poses.length+' poses · '+looks.length+' outfits · '+swatchList.length+' swatches';
 }
 let lastView='';
 function route(){
  const hash=location.hash;
- const view=hash==='#poses'?'poses':['#outfits','#batch1','#batch2'].includes(hash)?'outfits':hash==='#swatches'?'swatches':hash==='#batch'?'batch':'roll';
+ const view=hash==='#new'?'new':hash==='#poses'?'poses':['#outfits','#batch1','#batch2'].includes(hash)?'outfits':hash==='#swatches'?'swatches':hash==='#batch'?'batch':'roll';
  for(const [key,pane] of Object.entries(panes))pane.hidden=key!==view;
  tabLinks.forEach(a=>{
   const target=a.getAttribute('href').slice(1);

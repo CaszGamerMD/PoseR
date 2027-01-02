@@ -1136,7 +1136,7 @@ $('#poseForm').addEventListener('submit', async e => {
     const image = poseCropper.getDataURL();
     const path = await freePath(c, 'uploads/poses/' + slug(id) + '.webp', usedPaths(cur0.data));
     await putFile(c, path, dataUrlToBase64(image), 'Add pose image: ' + name);
-    const entry = {id, ...(animal ? {animal: true} : {}), count, name, prompt, sheet: path, row: 1, column: 1, columns: 1, rows: 1};
+    const entry = {id, ...(animal ? {animal: true} : {}), count, name, prompt, sheet: path, row: 1, column: 1, columns: 1, rows: 1, added: new Date().toISOString()};
     addState = await appendAdditions(c, {poses: [entry]}, 'Add pose: ' + id + ' ' + name);
     resetPoseForm();
     const next = await finishActive('pose');
@@ -1179,8 +1179,8 @@ $('#outfitForm').addEventListener('submit', async e => {
     await putFile(c, path, dataUrlToBase64(image), 'Add outfit image: ' + name);
     const credit = owner === 'Community' ? {creator} : {};
     const entry = model === 'male'
-      ? {name, owner, ...credit, style, palette: picked, prompt, src: path}
-      : {name, owner, ...credit, style, palette: picked, prompt, collection: owner === 'Community' ? 'Community' : 'Admin', src: path};
+      ? {name, owner, ...credit, style, palette: picked, prompt, src: path, added: new Date().toISOString()}
+      : {name, owner, ...credit, style, palette: picked, prompt, collection: owner === 'Community' ? 'Community' : 'Admin', src: path, added: new Date().toISOString()};
     const label = owner === 'Community' ? 'Community (' + creator + ')' : owner;
     addState = await appendAdditions(c, model === 'male' ? {maleOutfits: [entry]} : {outfits: [entry]}, 'Add outfit: ' + label + ' ' + name);
     resetOutfitForm();
@@ -1216,7 +1216,7 @@ $('#swatchForm').addEventListener('submit', async e => {
     const image = swatchCropper.getDataURL();
     const path = await freePath(c, 'uploads/swatches/' + slug(name) + '.webp', usedPaths(cur.data));
     await putFile(c, path, dataUrlToBase64(image), 'Add swatch image: ' + name);
-    const entry = {name, type, palette: picked, prompt, src: path};
+    const entry = {name, type, palette: picked, prompt, src: path, added: new Date().toISOString()};
     addState = await appendAdditions(c, {swatches: [entry]}, 'Add swatch: ' + name);
     resetSwatchForm();
     const next = await finishActive('swatch');
