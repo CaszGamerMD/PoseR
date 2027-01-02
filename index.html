@@ -2684,6 +2684,7 @@ function paint(p,c,limit){
   c.getContext('2d').drawImage(im,sx,sy,tw,th,0,0,tw,th);
  }
  c.setAttribute('aria-label',p.name);
+ if(c===art&&p===current)document.querySelector('#save').disabled=false;
  if(c===art&&window.PoseDB?.onLoaded)window.PoseDB.onLoaded(p);
  })();
 }
@@ -2796,7 +2797,7 @@ function switchTo(next){
 });
 document.querySelector('#roll').onclick=()=>roll(mode);
 document.querySelector('#back').onclick=()=>{const e=historyList.shift();if(e)show(e.p,false,e.mode)};
-document.querySelector('#save').onclick=()=>{const link=document.createElement('a');link.download=current.id+' - '+current.name+'.png';link.href=art.toDataURL();link.click()};
+document.querySelector('#save').onclick=async()=>{const p=current;if(!p)return;const c=document.createElement('canvas');await PoseDB.paint(p,c);window.saveCanvasPng(c,p.id+' - '+p.name+'.png')};
 document.querySelector('#copy').onclick=async()=>{
  let ok=false;try{await navigator.clipboard.writeText(poseField.value);ok=true}catch{poseField.select();try{ok=document.execCommand('copy')}catch{}}
  document.querySelector('#notice').textContent=ok?'Prompt copied!':'Select the prompt and copy it manually.';
@@ -3015,7 +3016,7 @@ $('#fitSave').onclick=async()=>{
  if(item!==selected)return;
  const c=document.createElement('canvas'),link=document.createElement('a');
  c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);
- link.download=item.owner+' - '+item.name+'.png';link.href=c.toDataURL();link.click()
+ window.saveCanvasPng(c,item.owner+' - '+item.name+'.png')
 };
 async function copyLook(both){
  const value=(both?$('#promptText').value+'\n\n':'')+prompt.value;
@@ -3095,7 +3096,7 @@ $('#swatchSave').onclick=async()=>{
  if(item!==swSelected)return;
  const c=document.createElement('canvas'),link=document.createElement('a');
  c.width=swImg.naturalWidth;c.height=swImg.naturalHeight;c.getContext('2d').drawImage(swImg,0,0);
- link.download=(item.name||'swatch')+'.png';link.href=c.toDataURL();link.click();
+ window.saveCanvasPng(c,(item.name||'swatch')+'.png');
 };
 $('#swatchCopy').onclick=async()=>{
  try{await navigator.clipboard.writeText(swPrompt.value);swStatus.textContent='Swatch prompt copied!'}
@@ -3319,6 +3320,15 @@ function downloadBlob(name,blob){
  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
+window.saveCanvasPng=async function(canvas,name){
+ try{
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG export failed')),'image/png'));
+  downloadBlob(name,blob);
+ }catch(err){
+  const a=document.createElement('a');
+  a.href=canvas.toDataURL('image/png');a.download=name;document.body.append(a);a.click();a.remove();
+ }
+};
 function activeText(){
  const lines=['Character Roll — active picks',''];
  if(pickState.pose)lines.push('POSE: '+PoseDB.label(pickState.pose),PoseDB.promptFor(pickState.pose),'');

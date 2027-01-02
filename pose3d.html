@@ -58,6 +58,22 @@ button:disabled{opacity:.52;cursor:default}
 .p3rot[data-axis="0"] output{color:var(--coral)}
 #lockJoint[aria-pressed=true]{background:var(--coral);color:var(--coral-ink)}
 .p3save{width:100%;margin-top:14px;background:var(--coral);color:var(--coral-ink);font-size:17px;padding:13px 16px;box-shadow:0 4px var(--shadow)}
+.p3nestCard{display:flex;flex-direction:column;gap:12px;padding:14px}
+.p3nest{border:2px solid var(--line);border-radius:16px;background:var(--field);overflow:hidden;min-width:0}
+.p3nestHead{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-radius:0;background:transparent;padding:13px 14px;font-size:17px;letter-spacing:-.3px;text-align:left;box-shadow:none}
+.p3nestHead:hover:enabled{transform:none;box-shadow:none}
+.p3nest[data-open=true] .p3nestHead{background:var(--surface)}
+.p3nestTitle{display:flex;align-items:center;gap:10px;min-width:0}
+.p3nestNum{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--field);border:2px solid var(--line);color:var(--ink);font:800 13px ui-monospace,SFMono-Regular,Consolas,monospace;flex-shrink:0}
+.p3nest[data-open=true] .p3nestNum{background:var(--mint);border-color:var(--mint);color:var(--mint-ink)}
+.p3nestArrow{width:10px;height:10px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .15s;margin:0 4px 4px 0;flex-shrink:0}
+.p3nest[data-open=true] .p3nestArrow{transform:rotate(-135deg);margin:4px 4px 0 0}
+.p3nestBody{padding:12px 14px 14px;border-top:2px dashed var(--line)}
+.p3nest[data-open=false] .p3nestBody{display:none}
+.p3sub{font-size:15px;letter-spacing:-.2px;margin:14px 0 8px}
+.p3check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font-size:14px;font-weight:700;line-height:1.4;cursor:pointer}
+.p3card .p3check input{width:20px;height:20px;flex-shrink:0;margin:1px 0 0;padding:0;accent-color:var(--mint);cursor:pointer}
+.p3check input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .status{font-size:14px;font-weight:700;line-height:1.4;min-height:20px;margin:10px 0 0}
 .status:empty{display:none}
 .status.ok{color:var(--ok)}
@@ -117,42 +133,50 @@ button:disabled{opacity:.52;cursor:default}
 <div class="p3row"><button id="addDummy" type="button">+ Add dummy</button><button id="removeDummy" type="button">Remove active dummy</button></div>
 </section>
 
-<section class="p3card">
-<h2>Move dummy</h2>
+<section class="p3card p3nestCard" aria-label="Pose panels">
+<div class="p3nest" data-open="true">
+<button type="button" class="p3nestHead" id="nestBtnJoints" aria-expanded="true" aria-controls="nestJoints"><span class="p3nestTitle"><span class="p3nestNum">1</span>Joints</span><i class="p3nestArrow" aria-hidden="true"></i></button>
+<div class="p3nestBody" id="nestJoints" role="region" aria-labelledby="nestBtnJoints">
+<p class="hint">Click a joint on the stage or choose it here, then drag it or use the sliders. Presets pose the active dummy.</p>
+<label class="p3field">Joint<select id="jointSelect"></select></label>
+<div class="p3row"><button id="lockJoint" type="button" aria-pressed="false" title="Lock the selected joint so it does not rotate">Lock joint</button></div>
+<div class="p3rot" data-axis="0"><label for="rotX">X rotation <output id="outX">0°</output></label><input id="rotX" type="range" min="-180" max="180" step="1" value="0"></div>
+<div class="p3rot" data-axis="1"><label for="rotY">Y rotation <output id="outY">0°</output></label><input id="rotY" type="range" min="-180" max="180" step="1" value="0"></div>
+<div class="p3rot" data-axis="2"><label for="rotZ">Z rotation <output id="outZ">0°</output></label><input id="rotZ" type="range" min="-180" max="180" step="1" value="0"></div>
+<h3 class="p3sub">Presets</h3>
+<div class="p3chips" id="presetBtns"></div>
+<div class="p3row"><button id="resetJoint" type="button">Reset joint</button><button id="resetPose" type="button">Reset all</button><button id="undoBtn" type="button" title="Undo the last change (Ctrl+Z)">Undo</button></div>
+<p class="hint">Reset all resets the active dummy and camera. Locked joints keep their angles. Ctrl+Z or Undo steps back.</p>
+</div>
+</div>
+
+<div class="p3nest" data-open="false">
+<button type="button" class="p3nestHead" id="nestBtnMove" aria-expanded="false" aria-controls="nestMove"><span class="p3nestTitle"><span class="p3nestNum">2</span>Move dummy</span><i class="p3nestArrow" aria-hidden="true"></i></button>
+<div class="p3nestBody" id="nestMove" role="region" aria-labelledby="nestBtnMove">
 <p class="hint">Move the active dummy on the stage. Use Turn body to spin the whole dummy.</p>
 <div class="p3rot"><label for="moveX">Left / right <output id="outMoveX">0.00</output></label><input id="moveX" type="range" min="-4" max="4" step="0.05" value="0"></div>
 <div class="p3rot"><label for="moveZ">Forward / back <output id="outMoveZ">0.00</output></label><input id="moveZ" type="range" min="-4" max="4" step="0.05" value="0"></div>
 <div class="p3rot"><label for="moveY">Lift <output id="outMoveY">0.00</output></label><input id="moveY" type="range" min="0" max="2.5" step="0.05" value="0"></div>
 <div class="p3rot"><label for="moveYaw">Turn body <output id="outMoveYaw">0°</output></label><input id="moveYaw" type="range" min="-180" max="180" step="1" value="0"></div>
 <div class="p3row"><button id="resetDummyPos" type="button">Reset position</button></div>
-</section>
+</div>
+</div>
 
-<section class="p3card">
-<h2>Pose</h2>
-<div class="p3chips" id="presetBtns"></div>
-<div class="p3row"><button id="resetJoint" type="button">Reset joint</button><button id="resetPose" type="button">Reset all</button><button id="undoBtn" type="button" title="Undo the last change (Ctrl+Z)">Undo</button></div>
-<p class="hint">Reset all resets the active dummy and camera. Locked joints keep their angles. Ctrl+Z or Undo steps back.</p>
-</section>
-
-<section class="p3card">
-<h2>Joint</h2>
-<label class="p3field">Joint<select id="jointSelect"></select></label>
-<div class="p3row"><button id="lockJoint" type="button" aria-pressed="false" title="Lock the selected joint so it does not rotate">Lock joint</button></div>
-<div class="p3rot" data-axis="0"><label for="rotX">X rotation <output id="outX">0°</output></label><input id="rotX" type="range" min="-180" max="180" step="1" value="0"></div>
-<div class="p3rot" data-axis="1"><label for="rotY">Y rotation <output id="outY">0°</output></label><input id="rotY" type="range" min="-180" max="180" step="1" value="0"></div>
-<div class="p3rot" data-axis="2"><label for="rotZ">Z rotation <output id="outZ">0°</output></label><input id="rotZ" type="range" min="-180" max="180" step="1" value="0"></div>
-</section>
-
-<section class="p3card">
-<h2>Save for Admin review</h2>
+<div class="p3nest" data-open="false">
+<button type="button" class="p3nestHead" id="nestBtnSave" aria-expanded="false" aria-controls="nestSave"><span class="p3nestTitle"><span class="p3nestNum">3</span>Save pose</span><i class="p3nestArrow" aria-hidden="true"></i></button>
+<div class="p3nestBody" id="nestSave" role="region" aria-labelledby="nestBtnSave">
+<p class="hint">The saved picture uses the stage view above: the same angle, zoom and floor. Check the box to confirm the framing.</p>
 <form id="saveForm" novalidate>
 <label class="p3field">Pose name<input id="poseName" maxlength="80" required autocomplete="off" placeholder="e.g. Victory Wave"></label>
 <label class="p3field">Credit (optional)<input id="poseCredit" maxlength="80" autocomplete="off" placeholder="Your name or @handle"></label>
 <label class="p3field">Notes (optional)<textarea id="poseNotes" maxlength="600" placeholder="Tell the Admin what this pose is for."></textarea></label>
-<button class="p3save" type="submit" id="saveBtn">Save to pending queue</button>
+<label class="p3check"><input type="checkbox" id="framingOk"><span>I am happy with the framing. The stage view above is how the saved picture will look.</span></label>
+<button class="p3save" type="submit" id="saveBtn" disabled>Save to pending queue</button>
 <p class="status" id="saveStatus" role="status" aria-live="polite"></p>
 <p class="hint" id="dbHint"></p>
 </form>
+</div>
+</div>
 </section>
 </div>
 </section>
@@ -174,7 +198,7 @@ button:disabled{opacity:.52;cursor:default}
 </footer>
 </main>
 <script src="pose-db-config.js"></script>
-<script src="pose3d-core.js"></script>
+<script src="pose3d-core.js?v=20270102c"></script>
 <script src="pending-db.js"></script>
 <script>
 (() => {
@@ -242,6 +266,36 @@ const moveSliders = {x: $('#moveX'), z: $('#moveZ'), y: $('#moveY'), yaw: $('#mo
 const moveOutputs = {x: $('#outMoveX'), z: $('#outMoveZ'), y: $('#outMoveY'), yaw: $('#outMoveYaw')};
 const addDummyBtn = $('#addDummy'), removeDummyBtn = $('#removeDummy'), resetDummyPosBtn = $('#resetDummyPos');
 const dummyBtns = $('#dummyBtns'), dummyCountEl = $('#dummyCount'), presetBtns = $('#presetBtns');
+const saveBtn = $('#saveBtn'), nameInput = $('#poseName'), creditInput = $('#poseCredit'), notesInput = $('#poseNotes'), framingOk = $('#framingOk');
+
+// Nested panels: Joints first, then Move dummy, then Save pose. One panel is open at a time.
+const nests = [...document.querySelectorAll('.p3nest')];
+function openNest(nest) {
+  for (const n of nests) {
+    const open = n === nest;
+    n.dataset.open = String(open);
+    const btn = n.querySelector('.p3nestHead');
+    if (btn) btn.setAttribute('aria-expanded', String(open));
+  }
+}
+for (const n of nests) {
+  const head = n.querySelector('.p3nestHead');
+  if (head) head.addEventListener('click', () => openNest(n));
+}
+if (nests.length) openNest(nests[0]);
+
+// Save pose framing check. The saved image uses the stage camera, so any
+// camera move clears the check and the Save button waits for a new check.
+function syncFraming() { saveBtn.disabled = !framingOk.checked; }
+function resetFraming() {
+  if (framingOk.checked) {
+    framingOk.checked = false;
+    syncFraming();
+    setStudioStatus('Camera changed. Check the framing box again before saving.', 'ok');
+  }
+}
+framingOk.addEventListener('change', syncFraming);
+syncFraming();
 const DUMMY_LETTERS = 'ABCDEFGH';
 const DUMMY_SLOTS = [[0, 0], [1.05, 0], [-1.05, 0], [0, -1.05], [1.05, -1.05], [-1.05, -1.05], [2.1, 0], [-2.1, 0]];
 
@@ -271,7 +325,8 @@ const view = Pose3D.mount($('#p3canvas'), {
     jointSelect.value = id;
     syncJointControls();
   },
-  onEditStart(snapshot) { pushHistory(snapshot); }
+  onEditStart(snapshot) { pushHistory(snapshot); },
+  onCamera() { resetFraming(); }
 });
 
 function activeDummy() {
@@ -489,6 +544,7 @@ resetPoseBtn.onclick = () => {
   selected = 'shoulderR';
   jointSelect.value = selected;
   view.setSelected(selected);
+  resetFraming();
   syncAll();
   setStudioStatus('Reset dummy ' + DUMMY_LETTERS[p.active] + ' and the camera. Locked joints did not change.', 'ok');
 };
@@ -513,21 +569,26 @@ document.querySelectorAll('.p3camRow button').forEach(b => {
       p.camera = Object.assign({}, p.camera, CAM_VIEWS[kind] || CAM_VIEWS.angle);
     }
     view.setPose(p);
+    resetFraming();
     setStudioStatus(kind === 'zoomin' ? 'Zoomed in.' : kind === 'zoomout' ? 'Zoomed out.' : 'Camera view changed.', 'ok');
   };
 });
 
 // Save to the pending queue. The pose keeps the current stage camera.
-const saveBtn = $('#saveBtn'), nameInput = $('#poseName'), creditInput = $('#poseCredit'), notesInput = $('#poseNotes');
 $('#saveForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if (saveBtn.disabled) return;
+  if (!framingOk.checked) {
+    setSaveStatus('Check the framing box first. The saved picture uses the stage view.', 'err');
+    framingOk.focus();
+    return;
+  }
   const name = nameInput.value.trim();
   if (!name) {
     setSaveStatus('Enter a name for the pose first.', 'err');
     nameInput.focus();
     return;
   }
+  if (saveBtn.disabled) return;
   saveBtn.disabled = true;
   setSaveStatus('Saving to the pending queue…', 'busy');
   try {
@@ -539,13 +600,14 @@ $('#saveForm').addEventListener('submit', async e => {
     });
     nameInput.value = '';
     notesInput.value = '';
+    framingOk.checked = false;
     setSaveStatus(shared
       ? 'Saved "' + saved.name + '" to the pending queue. The Admin will review it.'
       : 'Saved "' + saved.name + '" to the local pending queue. It stays in this browser until the Admin reviews it here.', 'ok');
   } catch (err) {
     setSaveStatus(err && err.message ? err.message : String(err), 'err');
   } finally {
-    saveBtn.disabled = false;
+    syncFraming();
   }
 });
 

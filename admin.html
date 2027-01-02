@@ -128,6 +128,9 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 .pdbPublish textarea{min-height:58px}
 .pdbPublish button{padding:9px 12px;font-size:13px;background:var(--mint);color:var(--mint-ink)}
 .pdbPublished{font-size:13px;font-weight:700;color:var(--ok);line-height:1.4}
+.pdbProgress{height:12px;border:2px solid var(--line);border-radius:999px;background:var(--field);overflow:hidden}
+.pdbProgress i{display:block;height:100%;width:0;background:var(--mint);transition:width .25s ease}
+.pdbProgress[data-fail=true] i{background:var(--coral)}
 .delTools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
 .delTools label{flex:1 1 180px}
 .delList{display:flex;flex-direction:column;gap:8px;margin-top:14px}
@@ -350,7 +353,7 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 </main>
 <script src="additions.js"></script>
 <script src="pose-db-config.js"></script>
-<script src="pose3d-core.js"></script>
+<script src="pose3d-core.js?v=20270102c"></script>
 <script src="pending-db.js"></script>
 <script>
 (() => {
@@ -1378,9 +1381,14 @@ function buildPendingPublish(item) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.textContent = item.status === 'pending' ? 'Approve, render & add to pose list' : 'Render image & add to pose list';
+  const prog = document.createElement('div');
+  prog.className = 'pdbProgress';
+  prog.hidden = true;
+  const bar = document.createElement('i');
+  prog.append(bar);
   const st = document.createElement('p');
   st.className = 'status';
-  btn.onclick = () => publishPendingPose(item, {idInput, promptInput, btn, statusEl: st});
+  btn.onclick = () => publishPendingPose(item, {idInput, promptInput, btn, statusEl: st, progress: prog, bar});
   wrap.append(row);
   if (count > 1) {
     const note = document.createElement('p');
@@ -1388,12 +1396,17 @@ function buildPendingPublish(item) {
     note.textContent = 'This pose has ' + count + ' dummies. The prompt can use A, B, C… for the characters. The image uses the camera view from the studio.';
     wrap.append(note);
   }
-  wrap.append(btn, st);
+  wrap.append(btn, prog, st);
   return wrap;
 }
 async function publishPendingPose(item, ui) {
   if (publishing) return;
   publishing = true; ui.btn.disabled = true;
+  const nextFrame = () => new Promise(resolve => setTimeout(resolve, 30));
+  const step = (pct, text) => {
+    if (ui.progress) { ui.progress.hidden = false; ui.progress.dataset.fail = 'false'; ui.bar.style.width = pct + '%'; }
+    if (text) { setStatus(ui.statusEl, text, 'busy'); setPdbStatus(text, 'busy'); }
+  };
   try {
     const c = creds();
     validateCreds(c);
@@ -1401,33 +1414,47 @@ async function publishPendingPose(item, ui) {
     const prompt = ui.promptInput.value.trim();
     if (!id) throw new Error('Enter the reference ID for the pose list.');
     if (!prompt) throw new Error('Enter the pose list prompt.');
-    setStatus(ui.statusEl, 'Rendering the pose image…', 'busy');
-    setPdbStatus('Rendering the pose image…', 'busy');
+    step(8, 'Preparing the render…');
+    await nextFrame();
+    step(20, 'Step 2 of 5: rendering the pose image…');
+    await nextFrame();
     const canvas = document.createElement('canvas');
-    Pose3D.renderToCanvas(canvas, item.pose, {width: 640, height: 640, isLight: true, background: '#ffffff'});
+    Pose3D.renderToCanvas(canvas, item.pose, {width: 800, height: 800, isLight: true, background: '#ffffff'});
+    step(48, 'Step 3 of 5: packing the image…');
+    await nextFrame();
     const webp = canvas.toDataURL('image/webp', 0.9);
     const image = webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.92);
-    setPdbStatus('Adding the pose to GitHub…', 'busy');
+    step(60, 'Step 4 of 5: reading additions.js from GitHub…');
+    await nextFrame();
     const cur = await readAdditionsFromGitHub(c);
     const allIds = [...(baseIds || []), ...cur.data.poses.map(p => p.id)];
     if (allIds.includes(id)) throw new Error('The ID "' + id + '" is already used. Pick another free ID.');
-    const path = await freePath(c, 'uploads/poses/' + slug(id) + '.webp', usedPaths(cur.data));
-    await putFile(c, path, dataUrlToBase64(image), 'Add pose image: ' + item.name);
     const count = Pose3D.dummyCount ? Pose3D.dummyCount(item.pose) : 1;
-    const entry = {id, count, name: item.name, prompt, sheet: path, row: 1, column: 1, columns: 1, rows: 1, added: new Date().toISOString()};
+    // The picture is stored inside additions.js as a data URL. The pose entry
+    // and its picture then go live in the same commit, so the pose list never
+    // shows a missing image while GitHub Pages updates.
+    const entry = {id, count, name: item.name, prompt, sheet: image, row: 1, column: 1, columns: 1, rows: 1, added: new Date().toISOString()};
+    step(74, 'Step 5 of 5: adding the pose to the list…');
+    await nextFrame();
     addState = await appendAdditions(c, {poses: [entry]}, 'Add pose: ' + id + ' ' + item.name);
+    step(92, 'Finishing the pending queue…');
+    await nextFrame();
     let leftQueue = true;
     try { await PendingDB.remove(item.id); }
     catch {
       leftQueue = false;
       try { await PendingDB.setStatus(item.id, 'approved'); } catch {}
-      try { await PendingDB.markPublished(item.id, {id, sheet: path}); } catch {}
+      try { await PendingDB.markPublished(item.id, {id, sheet: ''}); } catch {}
     }
+    if (ui.progress) { ui.progress.dataset.fail = 'false'; ui.bar.style.width = '100%'; }
     renderManage();
-    setPdbStatus('Rendered "' + item.name + '" and added it to the pose list as ' + id + '.' + (leftQueue ? ' The pose left the 3D queue.' : ' It stays in the Approved list.') + ' The site shows it in about a minute.', 'ok');
+    const doneMsg = 'Rendered "' + item.name + '" and added it to the pose list as ' + id + '.' + (leftQueue ? ' The pose left the 3D queue.' : ' It stays in the Approved list.') + ' The site shows it in about a minute.';
+    setStatus(ui.statusEl, doneMsg, 'ok');
+    setPdbStatus(doneMsg, 'ok');
     await refreshPendingPoses();
   } catch (err) {
     const msg = err && err.message ? err.message : String(err);
+    if (ui.progress) ui.progress.dataset.fail = 'true';
     setStatus(ui.statusEl, msg, 'err');
     setPdbStatus(msg, 'err');
   } finally {

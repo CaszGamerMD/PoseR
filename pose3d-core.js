@@ -534,6 +534,23 @@
 
     addTorso(mb, world);
 
+    // Shoulder bridges blend the torso into each arm so no ball sticks out.
+    for (const side of ['L', 'R']) {
+      const sx = side === 'L' ? -1 : 1;
+      const rings = [
+        {c: [sx * 0.095, 0.070, 0], a: 0.036, b: 0.040},
+        {c: [sx * 0.135, 0.076, 0], a: 0.056, b: 0.056},
+        {c: [sx * 0.175, 0.082, 0], a: 0.064, b: 0.062},
+        {c: [sx * 0.212, 0.088, 0], a: 0.058, b: 0.057},
+        {c: [sx * 0.230, 0.090, 0], a: 0.034, b: 0.034},
+        {c: [sx * 0.238, 0.090, 0], a: 0.005, b: 0.005}
+      ];
+      const part = side === 'L'
+        ? rings.map(r => ({c: r.c, rx: r.b, rz: r.a}))
+        : rings.map(r => ({c: r.c, rx: r.a, rz: r.b}));
+      addTubePart(mb, world.chest, part, 16, side === 'L' ? Z : Y, side === 'L' ? Y : Z);
+    }
+
     // Neck and smooth featureless head.
     addTubePart(mb, world.neck, [
       {c: [0, -0.060, 0.000], rx: 0.064, rz: 0.060},
@@ -560,24 +577,36 @@
       const hd = world['hand' + side];
       const hip = world['hip' + side], kn = world['knee' + side], an = world['ankle' + side];
 
-      // Arm
-      addEllipsoidPart(mb, sh, [0, -0.050, 0], [0.058, 0.062, 0.057], 10, 16);
+      // Arm. Rounded tube ends blend the shoulder and elbow so the limb
+      // reads as one smooth clay form instead of ball joints.
       addTubePart(mb, sh, [
-        {c: [0, 0.005, 0], rx: 0.044, rz: 0.044},
-        {c: [0, -0.035, 0], rx: 0.056, rz: 0.054},
-        {c: [0, -0.078, 0], rx: 0.060, rz: 0.056},
-        {c: [0, -0.135, 0], rx: 0.056, rz: 0.052},
+        {c: [0, 0.066, 0], rx: 0.004, rz: 0.004},
+        {c: [0, 0.052, 0], rx: 0.026, rz: 0.026},
+        {c: [0, 0.032, 0], rx: 0.044, rz: 0.043},
+        {c: [0, 0.005, 0], rx: 0.050, rz: 0.048},
+        {c: [0, -0.035, 0], rx: 0.057, rz: 0.055},
+        {c: [0, -0.078, 0], rx: 0.060, rz: 0.057},
+        {c: [0, -0.135, 0], rx: 0.057, rz: 0.053},
         {c: [0, -0.215, 0], rx: 0.049, rz: 0.046},
-        {c: [0, -0.287, 0], rx: 0.043, rz: 0.041}
-      ], 14, X, Z);
-      addEllipsoidPart(mb, el, [0, 0, 0], [0.043, 0.045, 0.041], 10, 14);
+        {c: [0, -0.266, 0], rx: 0.044, rz: 0.042},
+        {c: [0, -0.287, 0], rx: 0.043, rz: 0.041},
+        {c: [0, -0.305, 0], rx: 0.037, rz: 0.035},
+        {c: [0, -0.316, 0], rx: 0.020, rz: 0.019},
+        {c: [0, -0.320, 0], rx: 0.004, rz: 0.004}
+      ], 16, X, Z);
       addTubePart(mb, el, [
-        {c: [0, 0.020, 0], rx: 0.043, rz: 0.042},
+        {c: [0, 0.016, 0], rx: 0.006, rz: 0.006},
+        {c: [0, 0.006, 0], rx: 0.030, rz: 0.029},
+        {c: [0, -0.012, 0], rx: 0.043, rz: 0.041},
         {c: [0, -0.045, 0], rx: 0.049, rz: 0.046},
         {c: [0, -0.110, 0], rx: 0.045, rz: 0.043},
         {c: [0, -0.195, 0], rx: 0.037, rz: 0.035},
-        {c: [0, -0.265, 0], rx: 0.031, rz: 0.030}
-      ], 14, X, Z);
+        {c: [0, -0.248, 0], rx: 0.031, rz: 0.030},
+        {c: [0, -0.266, 0], rx: 0.030, rz: 0.029},
+        {c: [0, -0.278, 0], rx: 0.024, rz: 0.023},
+        {c: [0, -0.284, 0], rx: 0.010, rz: 0.010},
+        {c: [0, -0.286, 0], rx: 0.004, rz: 0.004}
+      ], 16, X, Z);
       addEllipsoidPart(mb, hd, [0, 0.035, 0], [0.024, 0.075, 0.040], 10, 16);
       const fingerZ = [-0.031, -0.0105, 0.0105, 0.031];
       const fingerLen = [0.058, 0.070, 0.066, 0.054];
@@ -603,17 +632,26 @@
         {c: [0, -0.140, 0], rx: 0.099, rz: 0.097},
         {c: [0, -0.260, 0], rx: 0.084, rz: 0.081},
         {c: [0, -0.370, 0], rx: 0.068, rz: 0.066},
-        {c: [0, -0.452, 0], rx: 0.057, rz: 0.056}
-      ], 18, X, Z);
-      addEllipsoidPart(mb, kn, [0, 0, 0.004], [0.057, 0.060, 0.057], 10, 16);
+        {c: [0, -0.425, 0], rx: 0.059, rz: 0.058},
+        {c: [0, -0.458, 0], rx: 0.058, rz: 0.057},
+        {c: [0, -0.484, 0], rx: 0.050, rz: 0.049},
+        {c: [0, -0.498, 0], rx: 0.028, rz: 0.028},
+        {c: [0, -0.503, 0], rx: 0.005, rz: 0.005}
+      ], 20, X, Z);
       addTubePart(mb, kn, [
-        {c: [0, 0.025, 0], rx: 0.057, rz: 0.058},
+        {c: [0, 0.020, 0.002], rx: 0.008, rz: 0.009},
+        {c: [0, 0.010, 0.003], rx: 0.036, rz: 0.038},
+        {c: [0, -0.012, 0.004], rx: 0.055, rz: 0.057},
         {c: [0, -0.050, -0.008], rx: 0.065, rz: 0.067},
         {c: [0, -0.130, -0.006], rx: 0.061, rz: 0.064},
         {c: [0, -0.240, 0], rx: 0.050, rz: 0.052},
         {c: [0, -0.340, 0], rx: 0.040, rz: 0.040},
-        {c: [0, -0.405, 0], rx: 0.034, rz: 0.034}
-      ], 16, X, Z);
+        {c: [0, -0.392, 0], rx: 0.034, rz: 0.034},
+        {c: [0, -0.410, 0], rx: 0.032, rz: 0.032},
+        {c: [0, -0.422, 0], rx: 0.026, rz: 0.026},
+        {c: [0, -0.429, 0], rx: 0.012, rz: 0.012},
+        {c: [0, -0.431, 0], rx: 0.004, rz: 0.004}
+      ], 20, X, Z);
       addTubePart(mb, an, [
         {c: [0, -0.035, -0.078], rx: 0.012, rz: 0.013},
         {c: [0, -0.035, -0.060], rx: 0.030, rz: 0.033},
@@ -677,24 +715,41 @@ varying vec3 vView;
 uniform vec3 uColor;
 uniform vec3 uKeyDir;
 uniform vec3 uFillDir;
+uniform vec3 uRimDir;
 void main() {
   vec3 N = normalize(vNormal);
   vec3 V = normalize(vView);
+  float NdotV = clamp(dot(N, V), 0.0, 1.0);
   vec3 base = pow(max(uColor, vec3(0.0)), vec3(2.2));
+  // Studio environment: cool sky above, soft bounce from the floor below.
   float up = clamp(0.5 + 0.5 * N.y, 0.0, 1.0);
-  vec3 sky = vec3(0.92, 0.96, 1.02);
-  vec3 bounce = vec3(0.72, 0.74, 0.78);
-  vec3 ambient = mix(bounce, sky, up);
-  float key = clamp((dot(N, uKeyDir) + 0.42) / 1.42, 0.0, 1.0);
+  vec3 sky = vec3(0.86, 0.93, 1.06);
+  vec3 bounce = vec3(0.62, 0.64, 0.70);
+  vec3 ambient = mix(bounce, sky, up) * (0.60 + 0.22 * up);
+  // Soft wrapped key light for a clay-like falloff.
+  float key = clamp((dot(N, uKeyDir) + 0.45) / 1.45, 0.0, 1.0);
   key = key * key * (3.0 - 2.0 * key);
-  vec3 lit = base * (ambient * 0.70 + vec3(1.04, 1.00, 0.97) * key * 0.58);
-  float fill = clamp(dot(N, uFillDir), 0.0, 1.0);
-  lit += base * fill * 0.16;
+  vec3 keyCol = vec3(1.10, 1.03, 0.95);
+  // Cool fill light from the other side.
+  float fill = clamp((dot(N, uFillDir) + 0.30) / 1.30, 0.0, 1.0);
+  vec3 fillCol = vec3(0.58, 0.74, 1.00);
+  // Back light picks out the silhouette.
+  float rimD = clamp(dot(N, uRimDir) * 0.5 + 0.5, 0.0, 1.0);
+  float rim = pow(1.0 - NdotV, 2.6);
+  vec3 lit = base * (ambient + keyCol * key * 0.82 + fillCol * fill * 0.30);
+  // Broad sheen plus a small glossy highlight, like painted clay.
   vec3 H = normalize(uKeyDir + V);
-  float spec = pow(max(dot(N, H), 0.0), 42.0) * 0.08;
-  lit += vec3(spec);
-  float rim = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.2);
-  lit += base * rim * 0.16 + vec3(rim * 0.025);
+  float nh = max(dot(N, H), 0.0);
+  float sheen = pow(nh, 20.0) * 0.16;
+  float gloss = pow(nh, 96.0) * 0.34;
+  vec3 Hr = normalize(uRimDir + V);
+  float rimSpec = pow(max(dot(N, Hr), 0.0), 44.0) * 0.24;
+  lit += keyCol * sheen * (0.30 + 0.70 * key);
+  lit += mix(keyCol, vec3(1.0), 0.45) * gloss * (0.25 + 0.75 * key);
+  lit += base * rim * (0.22 + 0.50 * rimD);
+  lit += keyCol * rimSpec * rimD;
+  // Soft tone curve keeps bright areas gentle instead of clipped.
+  lit = 1.0 - exp(-lit * 1.35);
   vec3 col = pow(max(lit, 0.0), vec3(1.0 / 2.2));
   gl_FragColor = vec4(col, 1.0);
 }`;
@@ -729,7 +784,7 @@ void main() {
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
       gl.useProgram(program);
       const locs = {};
-      for (const name of ['uCamPos', 'uCamX', 'uCamY', 'uCamZ', 'uFocal', 'uOffset', 'uNear', 'uFar', 'uColor', 'uKeyDir', 'uFillDir']) {
+      for (const name of ['uCamPos', 'uCamX', 'uCamY', 'uCamZ', 'uFocal', 'uOffset', 'uNear', 'uFar', 'uColor', 'uKeyDir', 'uFillDir', 'uRimDir']) {
         locs[name] = gl.getUniformLocation(program, name);
       }
       glState = {
@@ -768,25 +823,56 @@ void main() {
       try { gl.deleteBuffer(b.vbo); gl.deleteBuffer(b.ibo); } catch (e) {}
     }
     cache.buffers.length = 0;
+    if (cache.sigs) cache.sigs.length = 0;
     cache.sig = '';
   }
   function drawSceneGL(ctx, w, h, pw, ph, pose, cache) {
     const S = getGLState();
     if (!S) return false;
     const gl = S.gl;
+    function dropCache(c) { if (!c) return; c.sig = ''; if (c.sigs) c.sigs.length = 0; }
     if (gl.isContextLost && gl.isContextLost()) {
-      if (cache) cache.sig = '';
+      dropCache(cache);
       return false;
     }
     const temp = !cache;
-    if (temp) cache = {sig: '', buffers: []};
+    if (temp) cache = {sig: '', sigs: [], buffers: []};
     try {
-      const sig = JSON.stringify(pose);
-      if (cache.sig !== sig) {
-        const meshes = buildPoseMeshes(pose);
-        uploadMeshes(S, meshes, cache.buffers);
-        cache.sig = sig;
+      // Rebuild a dummy mesh only when that dummy changed. Camera moves and
+      // active-dummy switches reuse the uploaded buffers.
+      if (!cache.sigs) cache.sigs = [];
+      const sigs = pose.dummies.map(d => JSON.stringify([d.rotations, d.offset, d.yaw]));
+      const toBuild = [];
+      for (let i = 0; i < sigs.length; i++) {
+        if (!cache.buffers[i] || cache.sigs[i] !== sigs[i]) toBuild.push(i);
       }
+      if (cache.buffers.length !== sigs.length) {
+        for (let i = sigs.length; i < cache.buffers.length; i++) {
+          const old = cache.buffers[i];
+          if (old) { try { gl.deleteBuffer(old.vbo); gl.deleteBuffer(old.ibo); } catch (e) {} }
+        }
+        cache.buffers.length = sigs.length;
+        cache.sigs.length = sigs.length;
+      }
+      for (const i of toBuild) {
+        const mb = buildDummyMesh(pose.dummies[i]);
+        const data = new Float32Array(mb.verts.length * 6);
+        for (let k = 0; k < mb.verts.length; k++) {
+          const v = mb.verts[k], n = mb.normals[k], o = k * 6;
+          data[o] = v[0]; data[o + 1] = v[1]; data[o + 2] = v[2];
+          data[o + 3] = n[0]; data[o + 4] = n[1]; data[o + 5] = n[2];
+        }
+        const indices = new Uint16Array(mb.tris.flat());
+        let b = cache.buffers[i];
+        if (!b) { b = {vbo: gl.createBuffer(), ibo: gl.createBuffer(), count: 0}; cache.buffers[i] = b; }
+        gl.bindBuffer(gl.ARRAY_BUFFER, b.vbo);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+        b.count = indices.length;
+        cache.sigs[i] = sigs[i];
+      }
+      cache.sig = 'v2';
       pw = clamp(Math.round(pw), 1, 2048);
       ph = clamp(Math.round(ph), 1, 2048);
       if (S.canvas.width !== pw || S.canvas.height !== ph) {
@@ -819,8 +905,10 @@ void main() {
       ]);
       const key = comb(-0.50, 0.85, -0.55);
       const fill = comb(0.70, 0.15, -0.35);
+      const rimDir = comb(0.28, 0.62, 0.86);
       gl.uniform3f(L.uKeyDir, key[0], key[1], key[2]);
       gl.uniform3f(L.uFillDir, fill[0], fill[1], fill[2]);
+      gl.uniform3f(L.uRimDir, rimDir[0], rimDir[1], rimDir[2]);
       gl.enableVertexAttribArray(S.attrs.pos);
       gl.enableVertexAttribArray(S.attrs.normal);
       for (let i = 0; i < pose.dummies.length; i++) {
@@ -839,7 +927,7 @@ void main() {
       ctx.drawImage(S.canvas, 0, 0, w, h);
       return true;
     } catch (e) {
-      cache.sig = '';
+      dropCache(cache);
       return false;
     } finally {
       if (temp) freeGLBuffers(S, cache);
@@ -875,7 +963,7 @@ void main() {
     const isLight = !!opts.isLight;
     const ratio = clamp(0.24 + 0.55 * Math.sin(Math.min(1.25, Math.abs(pose.camera.pitch))), 0.24, 0.9);
     const rgb = isLight ? '20,26,36' : '0,0,0';
-    const strength = isLight ? 0.24 : 0.50;
+    const strength = isLight ? 0.30 : 0.50;
     for (const l of layers) {
       const pel = l.world.pelvis.pos;
       const base = projectPoint([pel[0], 0.002, pel[2]], cam);
@@ -899,6 +987,15 @@ void main() {
   function drawBackdrop(ctx, w, h, pose, opts, layers, cam) {
     const isLight = !!opts.isLight;
     const activeLayer = layers[clamp(pose.active, 0, layers.length - 1)];
+    if (isLight && !opts.showGrid) {
+      // Soft studio pool under the figure on the saved white backdrop.
+      const pool = ctx.createRadialGradient(w / 2, h * 0.80, Math.min(w, h) * 0.05, w / 2, h * 0.80, Math.min(w, h) * 0.62);
+      pool.addColorStop(0, 'rgba(148,170,190,0.16)');
+      pool.addColorStop(0.55, 'rgba(160,180,198,0.06)');
+      pool.addColorStop(1, 'rgba(170,188,204,0)');
+      ctx.fillStyle = pool;
+      ctx.fillRect(0, 0, w, h);
+    }
     if (opts.showGrid) {
       let spread = 0;
       for (const l of layers) spread = Math.max(spread, Math.abs(l.dummy.offset[0]), Math.abs(l.dummy.offset[2]));
