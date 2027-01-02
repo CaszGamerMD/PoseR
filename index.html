@@ -172,6 +172,10 @@
 #creditsPanel a:hover{transform:translateY(-2px);box-shadow:0 3px var(--shadow)}
 #creditsPanel a span{font:12px monospace;font-weight:normal;color:var(--muted);white-space:nowrap}
 @media(max-width:720px){#creditsPanel{grid-template-columns:1fr}.rollNav .tabs{width:100%;flex-wrap:wrap;gap:4px}.rollNav .tabs a{flex:1 1 auto;padding:9px 6px;font-size:14px}}
+#adminSecret{position:fixed;right:0;bottom:0;width:52px;height:52px;padding:0;margin:0;border:0;border-radius:0;background:transparent;opacity:0;z-index:60;display:none;pointer-events:none;cursor:default;-webkit-tap-highlight-color:transparent}
+#adminSecret.on{pointer-events:auto}
+#adminSecret:focus,#adminSecret:focus-visible{outline:none;box-shadow:none}
+@media(hover:hover) and (pointer:fine) and (min-width:721px){#adminSecret{display:block}}
 </style>
 <main>
 <header><h1><svg width="42" height="42" viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="10" fill="#ff815c" stroke="currentColor" stroke-width="3"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M12 12h0M30 12h0M21 21h0M12 30h0M30 30h0"/></svg>Character Roll</h1><small id="total"></small><button id="theme" type="button"></button></header>
@@ -303,6 +307,7 @@
 <li><a href="https://www.deviantart.com/melonimusic" target="_blank" rel="noopener noreferrer">Meloni on DeviantArt <span>deviantart.com ↗</span></a></li>
 </ul></div>
 </div>
+<button id="adminSecret" type="button" tabindex="-1" aria-hidden="true" aria-label=""></button>
 </footer>
 </main>
 <script src="additions.js"></script>
@@ -3586,13 +3591,15 @@ refreshSwatches();
 for(const slot of ['pose','outfit','swatch'])rollPool(slot);
 renderActive();
 renderBatch();
-const creditsBtn=$('#creditsBtn'),creditsPanel=$('#creditsPanel');
+const creditsBtn=$('#creditsBtn'),creditsPanel=$('#creditsPanel'),adminSecret=$('#adminSecret');
 creditsBtn.addEventListener('click',()=>{
  const open=creditsPanel.hidden;
  creditsPanel.hidden=!open;
  creditsBtn.setAttribute('aria-expanded',String(open));
+ if(adminSecret)adminSecret.classList.toggle('on',open);
  if(open)creditsPanel.scrollIntoView({block:'nearest',behavior:'smooth'});
 });
+if(adminSecret)adminSecret.addEventListener('dblclick',()=>{if(!creditsPanel.hidden)location.href='admin.html';});
 route();
 })();
 </script></html>

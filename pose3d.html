@@ -77,6 +77,10 @@ button:disabled{opacity:.52;cursor:default}
 #creditsPanel a:hover{transform:translateY(-2px);box-shadow:0 3px var(--shadow)}
 #creditsPanel a span{font:12px monospace;font-weight:normal;color:var(--muted);white-space:nowrap}
 @media(max-width:720px){#creditsPanel{grid-template-columns:1fr}}
+#adminSecret{position:fixed;right:0;bottom:0;width:52px;height:52px;padding:0;margin:0;border:0;border-radius:0;background:transparent;opacity:0;z-index:60;display:none;pointer-events:none;cursor:default;-webkit-tap-highlight-color:transparent}
+#adminSecret.on{pointer-events:auto}
+#adminSecret:focus,#adminSecret:focus-visible{outline:none;box-shadow:none}
+@media(hover:hover) and (pointer:fine) and (min-width:721px){#adminSecret{display:block}}
 </style>
 </head>
 <body>
@@ -149,6 +153,7 @@ button:disabled{opacity:.52;cursor:default}
 <li><a href="https://www.deviantart.com/melonimusic" target="_blank" rel="noopener noreferrer">Meloni on DeviantArt <span>deviantart.com ↗</span></a></li>
 </ul></div>
 </div>
+<button id="adminSecret" type="button" tabindex="-1" aria-hidden="true" aria-label=""></button>
 </footer>
 </main>
 <script src="pose-db-config.js"></script>
@@ -177,12 +182,14 @@ themeBtn.onclick = () => {
 syncTheme();
 
 // Credits / Socials.
-const creditsBtn = $('#creditsBtn'), creditsPanel = $('#creditsPanel');
+const creditsBtn = $('#creditsBtn'), creditsPanel = $('#creditsPanel'), adminSecret = $('#adminSecret');
 creditsBtn.addEventListener('click', () => {
   const open = creditsPanel.hidden;
   creditsPanel.hidden = !open;
   creditsBtn.setAttribute('aria-expanded', String(open));
+  if (adminSecret) adminSecret.classList.toggle('on', open);
 });
+if (adminSecret) adminSecret.addEventListener('dblclick', () => { if (!creditsPanel.hidden) location.href = 'admin.html'; });
 
 // Pending queue hints.
 const shared = PendingDB.isShared();
