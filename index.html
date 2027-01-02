@@ -128,6 +128,9 @@
 #poseLookup{margin:0 0 12px;padding:10px 12px;font-size:16px}
 #poseRack{margin-top:26px;padding-top:16px;border-top:2px solid var(--line)}
 #poseRack .line{margin-bottom:8px}
+.rackTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.rackTools label{display:flex;align-items:center;gap:8px;margin:0}
+#poseRackSubject{border:2px solid var(--line);border-radius:10px;color:inherit;background:var(--field);padding:9px 10px;font:bold 14px Arial}
 #poseTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,30%),1fr));gap:12px;margin:14px 0}
 #poseTiles button{display:block;padding:7px;font-size:13px}
 #poseTiles canvas{width:100%;aspect-ratio:1;display:block;border-radius:6px;margin-bottom:7px;background:#fff;object-fit:contain}
@@ -196,7 +199,7 @@
 <button id="roll"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M2 5h3c5 0 8 14 13 14h4m-4-4 4 4-4 4M2 19h3q2 0 5-4M14 9q2-4 4-4h4m-4-4 4 4-4 4"/></svg>Roll another pose</button><p id="notice" role="status"></p><p class="hint">Roll inspects a new pose. Use “Set as active pose” to put it on your Roll page.</p></aside></section>
 <footer><span id="legend"></span><span>Space to roll</span></footer>
 <details open><summary>Recent poses</summary><div id="recent"></div></details>
-<div id="poseRack"><div class="line"><small id="poseMatches" aria-live="polite"></small><button id="poseReset" type="button">Reset search</button></div>
+<div id="poseRack"><div class="line"><small id="poseMatches" aria-live="polite"></small><div class="rackTools"><label>Subjects<select id="poseRackSubject" aria-label="Filter the pose list by number of subjects"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label><button id="poseReset" type="button">Reset search</button></div></div>
 <p class="hint">Click a pose to inspect it here.</p>
 <div id="poseTiles"></div></div>
 </div>
@@ -2572,7 +2575,7 @@ const countNav=poseAside.querySelector('nav');
 const poseHeading=poseAside.querySelector('h2');
 const recentBox=document.querySelector('#posePane details');
 const recentList=document.querySelector('#recent');
-const poseLookup=document.querySelector('#poseLookup'), poseMatches=document.querySelector('#poseMatches'), poseTiles=document.querySelector('#poseTiles'), poseSubject=document.querySelector('#poseSubject');
+const poseLookup=document.querySelector('#poseLookup'), poseMatches=document.querySelector('#poseMatches'), poseTiles=document.querySelector('#poseTiles'), poseSubject=document.querySelector('#poseSubject'), poseRackSubject=document.querySelector('#poseRackSubject');
 const libraries=[false,true].map(animal=>({items:poses.filter(p=>!!p.animal===animal),names:Array(8).fill(''),bags:{},historyList:[],last:null,selection:1}));
 let current,timer,mode=1,animal=false,query='',subjectFilter='';
 let {names,bags,historyList}=libraries[0];
@@ -2600,6 +2603,7 @@ function setSubjectFilter(value){
  if(next===subjectFilter&&poseSubject.value===next)return false;
  subjectFilter=next;
  poseSubject.value=next;
+ poseRackSubject.value=next;
  bags={};
  if(subjectFilter&&current&&current.count!==+subjectFilter&&pool(+subjectFilter).length)roll(+subjectFilter);
  refreshControls();
@@ -2750,6 +2754,9 @@ document.querySelector('#copy').onclick=async()=>{
 poseLookup.oninput=()=>{query=poseLookup.value;bags={};refreshControls()};
 poseSubject.onchange=()=>{
  if(setSubjectFilter(poseSubject.value)&&window.PoseDB?.onSubjectChange)window.PoseDB.onSubjectChange(subjectFilter);
+};
+poseRackSubject.onchange=()=>{
+ if(setSubjectFilter(poseRackSubject.value)&&window.PoseDB?.onSubjectChange)window.PoseDB.onSubjectChange(subjectFilter);
 };
 document.querySelector('#poseReset').onclick=()=>{
  poseLookup.value='';query='';
