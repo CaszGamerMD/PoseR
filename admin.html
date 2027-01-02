@@ -122,6 +122,11 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 .pdbActions button{padding:8px 11px;font-size:13px}
 .pdbApprove{background:var(--mint);color:var(--mint-ink)}
 .pdbReject{background:var(--coral);color:var(--coral-ink)}
+.lockScreen{width:min(430px,92%);margin:0 auto;padding:9vh 0 40px}
+.lockCard{display:flex;flex-direction:column;gap:14px}
+.lockCard h1{font-size:27px;margin:0;gap:10px;letter-spacing:-1.2px}
+.lockCard .hint{font-size:14px}
+.lockCard .primary{margin-top:2px}
 @media(max-width:720px){.tabs{flex-wrap:wrap}.tabs button{flex:1 1 42%;font-size:16px;padding:10px 8px}}
 @media(max-width:860px){.editor{grid-template-columns:1fr}}
 @media(max-width:720px){.connGrid,.connGrid.two{grid-template-columns:1fr}header{padding:18px 0}h1{font-size:25px}.card{padding:16px}}
@@ -129,7 +134,15 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 </style>
 </head>
 <body>
-<main>
+<section class="lockScreen" id="lockScreen" aria-label="Admin password">
+<form class="card lockCard" id="lockForm" novalidate>
+<h1><svg width="34" height="34" viewBox="0 0 42 42" aria-hidden="true"><rect x="2" y="2" width="38" height="38" rx="10" fill="#ff815c" stroke="currentColor" stroke-width="3"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M12 12h0M30 12h0M21 21h0M12 30h0M30 30h0"/></svg>Character Roll <span class="adminTag">Admin</span></h1>
+<p class="hint">Enter the admin password to open the admin panel.</p>
+<label>Password<input id="lockPass" type="password" autocomplete="off" spellcheck="false" required></label>
+<div class="publishRow"><button class="primary" type="submit" id="lockBtn">Unlock</button><span class="status" id="lockStatus" role="status" aria-live="polite"></span></div>
+</form>
+</section>
+<main id="adminMain" hidden>
 <header>
 <h1><svg width="38" height="38" viewBox="0 0 42 42" aria-hidden="true"><rect x="2" y="2" width="38" height="38" rx="10" fill="#ff815c" stroke="currentColor" stroke-width="3"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M12 12h0M30 12h0M21 21h0M12 30h0M30 30h0"/></svg>Character Roll <span class="adminTag">Admin</span></h1>
 <a class="openSite" href="./">Open site ↗</a>
@@ -1412,9 +1425,62 @@ function initPendingPoses() {
   refreshPendingPoses();
 }
 
-loadCatalog();
-if (creds().token) refreshAdditions(creds());
-initPendingPoses();
+// Password check. The page stores only a one-way hash of the password, not the password itself.
+const LOCK_SALT = '71e3ab6f38b743b8101cc8f301243964';
+const LOCK_ITER = 250000;
+const LOCK_HASH = '9STuxTp48I2YkzMS+OJQfVwU42nSBrV9TfvccWrreC0=';
+async function checkPassword(pw) {
+  if (!(window.crypto && crypto.subtle)) throw new Error('Password check needs a secure https connection.');
+  const enc = new TextEncoder();
+  const salt = new Uint8Array(LOCK_SALT.match(/../g).map(h => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', salt, iterations: LOCK_ITER, hash: 'SHA-256'}, key, 256);
+  const got = btoa(String.fromCharCode(...new Uint8Array(bits)));
+  if (got.length !== LOCK_HASH.length) return false;
+  let diff = 0;
+  for (let i = 0; i < got.length; i++) diff |= got.charCodeAt(i) ^ LOCK_HASH.charCodeAt(i);
+  return diff === 0;
+}
+function unlockAdmin() {
+  $('#lockScreen').hidden = true;
+  $('#adminMain').hidden = false;
+  loadCatalog();
+  if (creds().token) refreshAdditions(creds());
+  initPendingPoses();
+}
+function initLock() {
+  const form = $('#lockForm'), input = $('#lockPass'), btn = $('#lockBtn'), status = $('#lockStatus');
+  let busy = false;
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (busy) return;
+    const pw = input.value;
+    if (!pw) { setStatus(status, 'Enter the password.', 'err'); input.focus(); return; }
+    busy = true;
+    btn.disabled = true;
+    input.disabled = true;
+    setStatus(status, 'Checking…', 'busy');
+    try {
+      if (await checkPassword(pw)) {
+        setStatus(status, '', '');
+        input.value = '';
+        unlockAdmin();
+        return;
+      }
+      setStatus(status, 'Wrong password. Try again.', 'err');
+      input.value = '';
+      input.focus();
+    } catch (err) {
+      setStatus(status, err && err.message ? err.message : 'Could not check the password.', 'err');
+    } finally {
+      busy = false;
+      btn.disabled = false;
+      input.disabled = false;
+    }
+  });
+  input.focus();
+}
+initLock();
 })();
 </script>
 </body>
