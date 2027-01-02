@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Pose Studio • Character Roll</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('roll-theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<style>
+:root{color-scheme:dark;--ink:#e9f1f3;--line:#54737f;--mint:#99ebca;--mint-ink:#10262b;--coral:#ff815c;--coral-ink:#192d36;--bg:#0d181d;--grid:#99ebca0a;--surface:#15252c;--field:#0f1c22;--fieldarea:#0f1c22;--press-bg:#99ebca;--press-fg:#10262b;--shadow:#03090c;--muted:#93a8ae;--swatch:#ffffff40;--ok:#99ebca;--bad:#ff9b7e}
+:root[data-theme=light]{color-scheme:light;--ink:#192d36;--line:#192d36;--mint:#99ebca;--mint-ink:#192d36;--coral:#ff815c;--coral-ink:#192d36;--bg:#f8f6ec;--grid:#3854560b;--surface:#ffffff;--field:#ffffff;--fieldarea:#fffefa;--press-bg:#192d36;--press-fg:#ffffff;--shadow:#192d36;--muted:#46545a;--swatch:#192d3640;--ok:#127a5a;--bad:#b4311a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;margin:0;font:16px Arial,sans-serif}
+main{width:min(1100px,94%);margin:0 auto 48px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:26px 0 20px;border-bottom:2px solid var(--line)}
+h1{font-size:30px;letter-spacing:-1.5px;margin:0 auto 0 0;display:flex;align-items:center;gap:12px;font-weight:1000}
+h1 svg{transform:rotate(-12deg);flex-shrink:0}
+#modeBadge{font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
+.openSite{font:700 14px Arial,sans-serif;color:var(--ink);text-decoration:none;border:2px solid var(--line);border-radius:11px;padding:9px 12px;background:var(--field)}
+.openSite:hover{text-decoration:underline}
+#theme{padding:8px 12px;font-size:14px;flex-shrink:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;justify-content:center;font-weight:bold;gap:8px;transition:transform .12s;display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:11px;background:var(--field);padding:10px 12px}
+button:hover:enabled{transform:translateY(-2px);box-shadow:0 3px var(--shadow)}
+button:active:enabled{transform:translateY(1px);box-shadow:none}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.hint{font-size:13px;line-height:1.45;color:var(--muted);margin:8px 0 0}
+.p3grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;align-items:start;margin-top:24px}
+.p3stageCard,.p3card{background:var(--surface);border:2px solid var(--line);border-radius:20px;box-shadow:5px 5px var(--shadow);padding:16px}
+.p3stageCard{padding:14px}
+.p3stageWrap{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 38%,rgba(153,235,202,.15),transparent 62%),var(--field)}
+:root[data-theme=light] .p3stageWrap{background:radial-gradient(circle at 50% 38%,rgba(153,235,202,.32),transparent 62%),var(--field)}
+#p3canvas{display:block;width:100%;aspect-ratio:1;touch-action:none}
+.p3camRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.p3camRow button{flex:1;padding:8px 6px;font-size:13px;white-space:nowrap}
+.p3controls{display:flex;flex-direction:column;gap:16px;min-width:0}
+.p3card h2{font-size:21px;letter-spacing:-.5px;margin:0 0 10px}
+.p3cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.p3cardHead h2{margin:0}
+.p3mini{padding:6px 10px;font-size:12px}
+.p3chips{display:flex;flex-wrap:wrap;gap:8px}
+.p3chips button{padding:8px 12px;font-size:14px;border-radius:999px}
+.p3row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.p3row button{padding:8px 11px;font-size:13px}
+.p3field{display:flex;flex-direction:column;gap:6px;font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.p3field:first-of-type{margin-top:0}
+.p3card input,.p3card select,.p3card textarea{width:100%;min-width:0;border:2px solid var(--line);border-radius:11px;background:var(--field);color:var(--ink);padding:10px 12px;font:16px Arial,sans-serif}
+.p3card textarea{min-height:68px;resize:vertical;line-height:1.45;background:var(--fieldarea)}
+.p3rot{margin-top:10px}
+.p3rot label{display:flex;justify-content:space-between;align-items:center;font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.p3rot output{color:var(--ink);letter-spacing:0;font-size:12px}
+.p3rot input[type=range]{display:block;width:100%;height:28px;margin:2px 0 4px;padding:0;border:0;background:transparent;accent-color:var(--mint);cursor:pointer}
+.p3rot[data-axis="0"] output{color:var(--coral)}
+.p3save{width:100%;margin-top:14px;background:var(--coral);color:var(--coral-ink);font-size:17px;padding:13px 16px;box-shadow:0 4px var(--shadow)}
+.status{font-size:14px;font-weight:700;line-height:1.4;min-height:20px;margin:10px 0 0}
+.status:empty{display:none}
+.status.ok{color:var(--ok)}
+.status.err{color:var(--bad)}
+.status.busy{color:var(--muted)}
+.p3approved{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.p3approved button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;font-size:14px;background:var(--field)}
+.p3approved button span{min-width:0;overflow-wrap:anywhere}
+.p3approved button small{font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+@media(max-width:860px){.p3grid{grid-template-columns:1fr}}
+@media(max-width:720px){header{padding:18px 0}h1{font-size:25px}.p3card,.p3stageCard{padding:14px}}
+@media(max-width:480px){.p3camRow button{flex:1 1 30%}}
+.siteFoot{display:block;margin-top:36px}
+.footBtns{display:flex;justify-content:center}
+#creditsBtn{font:bold 15px Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase;padding:11px 24px}
+#creditsBtn[aria-expanded=true]{background:var(--mint);color:var(--mint-ink)}
+#creditsPanel{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px;padding:18px;border:2px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:5px 5px var(--shadow)}
+#creditsPanel[hidden]{display:none}
+#creditsPanel h3{margin:0 0 9px;font:bold 12px monospace;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+#creditsPanel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#creditsPanel a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:2px solid var(--line);border-radius:11px;background:var(--field);text-decoration:none;font:bold 15px Arial,sans-serif;text-transform:none;letter-spacing:0}
+#creditsPanel a:hover{transform:translateY(-2px);box-shadow:0 3px var(--shadow)}
+#creditsPanel a span{font:12px monospace;font-weight:normal;color:var(--muted);white-space:nowrap}
+@media(max-width:720px){#creditsPanel{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><svg width="38" height="38" viewBox="0 0 42 42" aria-hidden="true"><rect x="2" y="2" width="38" height="38" rx="10" fill="#ff815c" stroke="currentColor" stroke-width="3"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M12 12h0M30 12h0M21 21h0M12 30h0M30 30h0"/></svg>3D Pose Studio</h1>
+<span id="modeBadge"></span>
+<a class="openSite" href="./">← Character Roll</a>
+<button id="theme" type="button"></button>
+</header>
+
+<section class="p3grid">
+<div class="p3stageCard">
+<div class="p3stageWrap"><canvas id="p3canvas" role="img" aria-label="3D mannequin. Drag a joint to rotate it, or drag empty space to orbit around the model."></canvas></div>
+<div class="p3camRow" role="group" aria-label="Camera view">
+<button type="button" data-view="front">Front</button>
+<button type="button" data-view="angle">3/4</button>
+<button type="button" data-view="side">Side</button>
+<button type="button" data-view="back">Back</button>
+<button type="button" data-view="resetview">Reset view</button>
+</div>
+<p class="hint">Click a joint and drag to rotate it. Hold Shift and drag to twist. Drag empty space to orbit around the model. Scroll to zoom.</p>
+</div>
+
+<div class="p3controls">
+<section class="p3card">
+<h2>Pose</h2>
+<div class="p3chips" id="presetBtns"></div>
+<div class="p3row"><button id="resetJoint" type="button">Reset joint</button><button id="resetPose" type="button">Reset all</button></div>
+</section>
+
+<section class="p3card">
+<h2>Joint</h2>
+<label class="p3field">Joint<select id="jointSelect"></select></label>
+<div class="p3rot" data-axis="0"><label for="rotX">X rotation <output id="outX">0°</output></label><input id="rotX" type="range" min="-180" max="180" step="1" value="0"></div>
+<div class="p3rot" data-axis="1"><label for="rotY">Y rotation <output id="outY">0°</output></label><input id="rotY" type="range" min="-180" max="180" step="1" value="0"></div>
+<div class="p3rot" data-axis="2"><label for="rotZ">Z rotation <output id="outZ">0°</output></label><input id="rotZ" type="range" min="-180" max="180" step="1" value="0"></div>
+</section>
+
+<section class="p3card">
+<h2>Save for Admin review</h2>
+<form id="saveForm" novalidate>
+<label class="p3field">Pose name<input id="poseName" maxlength="80" required autocomplete="off" placeholder="e.g. Victory Wave"></label>
+<label class="p3field">Credit (optional)<input id="poseCredit" maxlength="80" autocomplete="off" placeholder="Your name or @handle"></label>
+<label class="p3field">Notes (optional)<textarea id="poseNotes" maxlength="600" placeholder="Tell the Admin what this pose is for."></textarea></label>
+<button class="p3save" type="submit" id="saveBtn">Save to pending queue</button>
+<p class="status" id="saveStatus" role="status" aria-live="polite"></p>
+<p class="hint" id="dbHint"></p>
+</form>
+</section>
+
+<section class="p3card">
+<div class="p3cardHead"><h2>Approved poses</h2><button id="approvedRefresh" class="p3mini" type="button">Refresh</button></div>
+<p class="hint" id="approvedEmpty">No approved poses yet.</p>
+<div id="approvedList" class="p3approved"></div>
+</section>
+</div>
+</section>
+
+<footer class="siteFoot">
+<div class="footBtns"><button id="creditsBtn" type="button" aria-expanded="false" aria-controls="creditsPanel">Credits / Socials</button></div>
+<div id="creditsPanel" hidden>
+<div><h3>Credits</h3><ul>
+<li><a href="https://x.com/CaszGamerMD" target="_blank" rel="noopener noreferrer">@CaszGamerMD <span>X ↗</span></a></li>
+<li><a href="https://x.com/Meloni_music" target="_blank" rel="noopener noreferrer">@Meloni_music <span>X ↗</span></a></li>
+<li><a href="https://x.com/Rats_0F_Meloni" target="_blank" rel="noopener noreferrer">@Rats_0F_Meloni <span>X ↗</span></a></li>
+</ul></div>
+<div><h3>Socials</h3><ul>
+<li><a href="https://aethrmusik.com/artist/meloni" target="_blank" rel="noopener noreferrer">Meloni on Aethr MusiK <span>aethrmusik.com ↗</span></a></li>
+<li><a href="https://www.deviantart.com/melonimusic" target="_blank" rel="noopener noreferrer">Meloni on DeviantArt <span>deviantart.com ↗</span></a></li>
+</ul></div>
+</div>
+</footer>
+</main>
+<script src="pose-db-config.js"></script>
+<script src="pose3d-core.js"></script>
+<script src="pending-db.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+
+// Theme toggle, same setting as the main site.
+const themeBtn = $('#theme');
+function syncTheme() {
+  const dark = document.documentElement.dataset.theme !== 'light';
+  themeBtn.textContent = dark ? '☀ Light mode' : '☾ Dark mode';
+  themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  themeBtn.setAttribute('aria-pressed', String(dark));
+}
+themeBtn.onclick = () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('roll-theme', next); } catch {}
+  syncTheme();
+  view.render();
+};
+syncTheme();
+
+// Credits / Socials.
+const creditsBtn = $('#creditsBtn'), creditsPanel = $('#creditsPanel');
+creditsBtn.addEventListener('click', () => {
+  const open = creditsPanel.hidden;
+  creditsPanel.hidden = !open;
+  creditsBtn.setAttribute('aria-expanded', String(open));
+});
+
+// Pending queue hints.
+const shared = PendingDB.isShared();
+$('#modeBadge').textContent = shared ? 'Shared queue' : 'Queue: this device';
+$('#dbHint').textContent = shared
+  ? 'Your pose goes to the shared pending queue. The Admin reviews it there.'
+  : 'Saved poses stay in this browser only until a shared database is connected.';
+
+// Build preset buttons and joint choices.
+const presetBtns = $('#presetBtns');
+for (const name of Object.keys(Pose3D.PRESETS)) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = Pose3D.PRESET_LABELS[name] || name;
+  b.onclick = () => {
+    view.setPose(Pose3D.poseFromPreset(name, view.getPose().camera));
+    syncJointControls();
+  };
+  presetBtns.append(b);
+}
+const jointSelect = $('#jointSelect');
+for (const j of Pose3D.SELECTABLE) jointSelect.add(new Option(j.name, j.id));
+let selected = 'shoulderR';
+jointSelect.value = selected;
+
+const sliders = [$('#rotX'), $('#rotY'), $('#rotZ')];
+const outputs = [$('#outX'), $('#outY'), $('#outZ')];
+const statusEl = $('#saveStatus');
+function setSaveStatus(text, kind) {
+  statusEl.textContent = text || '';
+  statusEl.className = 'status' + (kind ? ' ' + kind : '');
+}
+
+const view = Pose3D.mount($('#p3canvas'), {
+  pose: Pose3D.poseFromPreset('neutral'),
+  selected,
+  interactive: true,
+  onSelect(id) {
+    selected = id;
+    jointSelect.value = id;
+    syncJointControls();
+  },
+  onChange() {
+    syncJointControls();
+  }
+});
+
+function syncJointControls() {
+  const p = view.getPose();
+  const rot = p.rotations[selected] || [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    const val = Math.round(rot[i]);
+    if (String(sliders[i].value) !== String(val) || sliders[i] !== document.activeElement) sliders[i].value = val;
+    outputs[i].textContent = val + '°';
+  }
+}
+function applySlider(axis, value) {
+  const p = view.getPose();
+  if (!p.rotations[selected]) p.rotations[selected] = [0, 0, 0];
+  const rot = p.rotations[selected];
+  rot[axis] = Number(value);
+  view.setPose(p);
+  outputs[axis].textContent = Math.round(Number(value)) + '°';
+}
+sliders.forEach((slider, axis) => slider.addEventListener('input', () => applySlider(axis, slider.value)));
+jointSelect.addEventListener('change', () => {
+  selected = jointSelect.value;
+  view.setSelected(selected);
+  syncJointControls();
+});
+$('#resetJoint').onclick = () => {
+  const p = view.getPose();
+  p.rotations[selected] = [0, 0, 0];
+  view.setPose(p);
+  syncJointControls();
+};
+$('#resetPose').onclick = () => {
+  view.setPose(Pose3D.poseFromPreset('neutral'));
+  selected = 'shoulderR';
+  jointSelect.value = selected;
+  view.setSelected(selected);
+  syncJointControls();
+};
+
+// Camera view buttons.
+const CAM_VIEWS = {
+  front: {yaw: 0, pitch: 0.06, distance: 4.0},
+  angle: {yaw: 0.55, pitch: 0.14, distance: 3.9},
+  side: {yaw: Math.PI / 2, pitch: 0.08, distance: 4.0},
+  back: {yaw: Math.PI, pitch: 0.08, distance: 4.0},
+  resetview: {yaw: Pose3D.DEFAULT_CAMERA.yaw, pitch: Pose3D.DEFAULT_CAMERA.pitch, distance: Pose3D.DEFAULT_CAMERA.distance}
+};
+document.querySelectorAll('.p3camRow button').forEach(b => {
+  b.onclick = () => view.setCamera(CAM_VIEWS[b.dataset.view] || CAM_VIEWS.angle);
+});
+
+// Save to the pending queue.
+const saveBtn = $('#saveBtn'), nameInput = $('#poseName'), creditInput = $('#poseCredit'), notesInput = $('#poseNotes');
+$('#saveForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (saveBtn.disabled) return;
+  const name = nameInput.value.trim();
+  if (!name) {
+    setSaveStatus('Enter a name for the pose first.', 'err');
+    nameInput.focus();
+    return;
+  }
+  saveBtn.disabled = true;
+  setSaveStatus('Saving to the pending queue…', 'busy');
+  try {
+    const saved = await PendingDB.submit({
+      name,
+      credit: creditInput.value.trim(),
+      notes: notesInput.value.trim(),
+      pose: view.getPose()
+    });
+    nameInput.value = '';
+    notesInput.value = '';
+    setSaveStatus(shared
+      ? 'Saved "' + saved.name + '" to the pending queue. The Admin will review it.'
+      : 'Saved "' + saved.name + '" to the local pending queue. It stays in this browser until the Admin reviews it here.', 'ok');
+    loadApproved();
+  } catch (err) {
+    setSaveStatus(err && err.message ? err.message : String(err), 'err');
+  } finally {
+    saveBtn.disabled = false;
+  }
+});
+
+// Approved poses.
+let approved = [];
+function renderApproved() {
+  const listEl = $('#approvedList'), empty = $('#approvedEmpty');
+  empty.hidden = approved.length > 0;
+  if (!approved.length) empty.textContent = 'No approved poses yet.';
+  listEl.replaceChildren(...approved.slice(0, 30).map(item => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.title = 'Load approved pose "' + item.name + '"';
+    const nm = document.createElement('span');
+    nm.textContent = item.name;
+    const meta = document.createElement('small');
+    meta.textContent = item.credit ? 'by ' + item.credit : 'Load';
+    b.append(nm, meta);
+    b.onclick = () => {
+      view.setPose(item.pose);
+      syncJointControls();
+      setSaveStatus('Loaded approved pose "' + item.name + '".', 'ok');
+    };
+    return b;
+  }));
+}
+async function loadApproved() {
+  try {
+    approved = await PendingDB.list('approved');
+    renderApproved();
+  } catch (err) {
+    approved = [];
+    renderApproved();
+    $('#approvedEmpty').hidden = false;
+    $('#approvedEmpty').textContent = err && err.message ? err.message : 'Could not load approved poses.';
+  }
+}
+$('#approvedRefresh').onclick = () => loadApproved();
+PendingDB.onChange(loadApproved);
+window.addEventListener('focus', loadApproved);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadApproved(); });
+
+syncJointControls();
+loadApproved();
+})();
+</script>
+</body>
+</html>

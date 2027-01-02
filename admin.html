@@ -104,6 +104,25 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 .queueItem[data-active=true] .queueOpen{background:var(--press-bg);color:var(--press-fg);box-shadow:0 3px var(--shadow)}
 .queueItem[data-active=true] .queueOpen small{color:inherit;opacity:.8}
 .queueRemove{position:absolute;top:-9px;right:-9px;width:26px;height:26px;padding:0;border-radius:50%;font-size:15px;line-height:1;background:var(--surface);box-shadow:0 2px var(--shadow)}
+.pdbFilters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.pdbFilters button{padding:7px 12px;font-size:13px}
+.pdbFilters button[aria-pressed=true]{background:var(--press-bg);color:var(--press-fg);box-shadow:0 2px var(--shadow)}
+.pdbList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:16px;margin-top:16px}
+.pdbList:empty{display:none}
+.pdbCard{display:flex;flex-direction:column;gap:10px;border:2px solid var(--line);border-radius:16px;background:var(--field);padding:12px;min-width:0}
+.pdbCard canvas{display:block;width:100%;aspect-ratio:1;border:2px solid var(--line);border-radius:12px;background:radial-gradient(circle at 50% 38%,rgba(153,235,202,.14),transparent 62%),var(--surface)}
+.pdbMeta{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pdbMeta strong{font-size:17px;overflow-wrap:anywhere}
+.pdbMeta small{font:700 11px ui-monospace,monospace;letter-spacing:.04em;color:var(--muted);overflow-wrap:anywhere}
+.pdbMeta p{margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.pdbStatusBadge{align-self:flex-start;font:700 11px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)}
+.pdbStatusBadge[data-status=approved]{background:var(--mint);color:var(--mint-ink);border-color:var(--mint)}
+.pdbStatusBadge[data-status=rejected]{background:var(--coral);color:var(--coral-ink);border-color:var(--coral)}
+.pdbActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.pdbActions button{padding:8px 11px;font-size:13px}
+.pdbApprove{background:var(--mint);color:var(--mint-ink)}
+.pdbReject{background:var(--coral);color:var(--coral-ink)}
+@media(max-width:720px){.tabs{flex-wrap:wrap}.tabs button{flex:1 1 42%;font-size:16px;padding:10px 8px}}
 @media(max-width:860px){.editor{grid-template-columns:1fr}}
 @media(max-width:720px){.connGrid,.connGrid.two{grid-template-columns:1fr}header{padding:18px 0}h1{font-size:25px}.card{padding:16px}}
 @media(max-width:480px){.pair{grid-template-columns:1fr}}
@@ -147,10 +166,11 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 <p class="hint">Keys are saved only in this browser. Clear the checkbox and save to remove them from this device.</p>
 </section>
 
-<div class="tabs" role="tablist" aria-label="Add a new reference">
+<div class="tabs" role="tablist" aria-label="Admin sections">
 <button role="tab" id="tabPose" type="button" aria-selected="true" aria-controls="panePose">Add pose</button>
 <button role="tab" id="tabOutfit" type="button" aria-selected="false" aria-controls="paneOutfit">Add outfit</button>
 <button role="tab" id="tabSwatch" type="button" aria-selected="false" aria-controls="paneSwatch">Add swatch</button>
+<button role="tab" id="tabPending" type="button" aria-selected="false" aria-controls="panePending">Pending 3D</button>
 </div>
 
 <section class="card queueCard" id="queueCard" hidden>
@@ -267,8 +287,27 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 </form>
 </div>
 </div>
+
+<div id="panePending" role="tabpanel" aria-labelledby="tabPending" hidden>
+<section class="card">
+<div class="cardHead"><h2>Pending 3D poses</h2><span class="badgeRow"><span class="badge" id="pdbMode">Queue on this device</span><span class="badge" id="pdbCount" data-on="false">0 pending</span></span></div>
+<p class="hint">Review poses saved from the <a href="pose3d.html" target="_blank" rel="noopener noreferrer">3D Pose Studio ↗</a>. Approve a pose to show it in the studio's Approved poses list. Reject or delete poses you do not want.</p>
+<div class="row"><button id="pdbRefresh" type="button">Refresh queue</button><span class="status" id="pdbStatus" role="status" aria-live="polite"></span></div>
+<div class="pdbFilters" id="pdbFilters" role="group" aria-label="Filter pending poses">
+<button type="button" data-pdb-filter="pending" aria-pressed="true">Pending</button>
+<button type="button" data-pdb-filter="approved" aria-pressed="false">Approved</button>
+<button type="button" data-pdb-filter="rejected" aria-pressed="false">Rejected</button>
+<button type="button" data-pdb-filter="all" aria-pressed="false">All</button>
+</div>
+<p class="hint" id="pdbEmpty" hidden>No poses in the pending queue yet.</p>
+<div id="pdbList" class="pdbList"></div>
+</section>
+</div>
 </main>
 <script src="additions.js"></script>
+<script src="pose-db-config.js"></script>
+<script src="pose3d-core.js"></script>
+<script src="pending-db.js"></script>
 <script>
 (() => {
 'use strict';
@@ -301,7 +340,7 @@ themeBtn.onclick = () => {
 syncTheme();
 
 // Tabs.
-const tabs = {pose: [$('#tabPose'), $('#panePose')], outfit: [$('#tabOutfit'), $('#paneOutfit')], swatch: [$('#tabSwatch'), $('#paneSwatch')]};
+const tabs = {pose: [$('#tabPose'), $('#panePose')], outfit: [$('#tabOutfit'), $('#paneOutfit')], swatch: [$('#tabSwatch'), $('#paneSwatch')], pending: [$('#tabPending'), $('#panePending')]};
 function showTab(name) {
   for (const key of Object.keys(tabs)) {
     const [tab, pane] = tabs[key];
@@ -313,6 +352,11 @@ function showTab(name) {
 $('#tabPose').onclick = () => showTab('pose');
 $('#tabOutfit').onclick = () => showTab('outfit');
 $('#tabSwatch').onclick = () => showTab('swatch');
+$('#tabPending').onclick = () => {
+  showTab('pending');
+  if (pdbItems.length) renderPendingPoses();
+  refreshPendingPoses();
+};
 
 // Settings: GitHub publishing and image editor.
 const repoInput = $('#repo'), branchInput = $('#branch'), tokenInput = $('#token'), rememberInput = $('#remember');
@@ -1229,8 +1273,148 @@ $('#swatchForm').addEventListener('submit', async e => {
   }
 });
 
+
+// Pending 3D poses from the 3D Pose Studio.
+const pdbList = $('#pdbList'), pdbEmpty = $('#pdbEmpty'), pdbStatusEl = $('#pdbStatus');
+const pdbCount = $('#pdbCount'), pdbModeEl = $('#pdbMode');
+let pdbFilter = 'pending', pdbItems = [], pdbPreviews = [], pdbLoading = false, pdbActing = false;
+
+function setPdbStatus(text, kind) { setStatus(pdbStatusEl, text || '', kind); }
+function pdbDate(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  try { return d.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}); }
+  catch { return d.toLocaleString(); }
+}
+function disposePdbPreviews() {
+  for (const v of pdbPreviews) { try { v.destroy(); } catch {} }
+  pdbPreviews = [];
+}
+function updatePdbCounts() {
+  const pending = pdbItems.filter(i => i.status === 'pending').length;
+  const approved = pdbItems.filter(i => i.status === 'approved').length;
+  pdbCount.textContent = pending + ' pending' + (approved ? ' · ' + approved + ' approved' : '');
+  pdbCount.dataset.on = String(pending > 0);
+  $('#tabPending').textContent = 'Pending 3D' + (pending ? ' (' + pending + ')' : '');
+  document.querySelectorAll('#pdbFilters button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pdbFilter === pdbFilter)));
+}
+function renderPendingPoses() {
+  disposePdbPreviews();
+  const filtered = pdbItems.filter(i => pdbFilter === 'all' || i.status === pdbFilter);
+  pdbList.replaceChildren(...filtered.map(item => {
+    const card = document.createElement('article');
+    card.className = 'pdbCard';
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', '3D preview of ' + item.name);
+    card.append(canvas);
+    try {
+      pdbPreviews.push(Pose3D.mount(canvas, {pose: item.pose, interactive: false, showFloor: true, selected: null}));
+    } catch (err) {
+      canvas.replaceWith(document.createTextNode('Preview not available.'));
+    }
+    const meta = document.createElement('div');
+    meta.className = 'pdbMeta';
+    const name = document.createElement('strong');
+    name.textContent = item.name;
+    meta.append(name);
+    const when = pdbDate(item.createdAt);
+    if (item.credit || when) {
+      const line = document.createElement('small');
+      line.textContent = (item.credit ? 'by ' + item.credit : '') + (item.credit && when ? ' · ' : '') + when;
+      meta.append(line);
+    }
+    const badge = document.createElement('span');
+    badge.className = 'pdbStatusBadge';
+    badge.dataset.status = item.status;
+    badge.textContent = item.status;
+    meta.append(badge);
+    if (item.notes) {
+      const p = document.createElement('p');
+      p.textContent = item.notes;
+      meta.append(p);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'pdbActions';
+    function addBtn(label, cls, action) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      if (cls) b.className = cls;
+      b.disabled = pdbActing;
+      b.onclick = () => reviewPendingPose(item.id, action);
+      actions.append(b);
+    }
+    if (item.status !== 'approved') addBtn('Approve', 'pdbApprove', 'approved');
+    if (item.status !== 'rejected') addBtn('Reject', 'pdbReject', 'rejected');
+    if (item.status !== 'pending') addBtn('Move to pending', '', 'pending');
+    addBtn('Delete', '', 'delete');
+    card.append(meta, actions);
+    return card;
+  }));
+  pdbEmpty.hidden = filtered.length > 0;
+  if (!filtered.length) {
+    pdbEmpty.textContent = pdbFilter === 'all' ? 'No poses in the pending queue yet.' : 'No ' + pdbFilter + ' poses.';
+  }
+  updatePdbCounts();
+}
+async function refreshPendingPoses(showMsg) {
+  if (pdbLoading) return;
+  pdbLoading = true;
+  try {
+    pdbItems = await PendingDB.list();
+    renderPendingPoses();
+    if (showMsg) setPdbStatus('Pending queue refreshed.', 'ok');
+  } catch (err) {
+    disposePdbPreviews();
+    pdbList.replaceChildren();
+    updatePdbCounts();
+    pdbEmpty.hidden = false;
+    pdbEmpty.textContent = 'Could not load the pending queue.';
+    setPdbStatus(err && err.message ? err.message : String(err), 'err');
+  } finally {
+    pdbLoading = false;
+  }
+}
+async function reviewPendingPose(id, action) {
+  if (pdbActing) return;
+  pdbActing = true;
+  setPdbStatus(action === 'delete' ? 'Deleting pose…' : 'Updating pose…', 'busy');
+  try {
+    if (action === 'delete') await PendingDB.remove(id);
+    else await PendingDB.setStatus(id, action);
+    pdbActing = false;
+    await refreshPendingPoses();
+    setPdbStatus(action === 'delete' ? 'Pose deleted.'
+      : action === 'approved' ? 'Pose approved. It now appears in the Approved poses list in the 3D Pose Studio.'
+      : action === 'rejected' ? 'Pose rejected. It stays out of the studio.'
+      : 'Pose moved back to pending.', 'ok');
+  } catch (err) {
+    setPdbStatus(err && err.message ? err.message : String(err), 'err');
+  } finally {
+    pdbActing = false;
+  }
+}
+function initPendingPoses() {
+  pdbModeEl.textContent = PendingDB.isShared() ? 'Shared database' : 'Queue on this device';
+  pdbModeEl.dataset.on = String(PendingDB.isShared());
+  document.querySelectorAll('#pdbFilters button').forEach(b => {
+    b.onclick = () => {
+      pdbFilter = b.dataset.pdbFilter;
+      updatePdbCounts();
+      renderPendingPoses();
+    };
+  });
+  $('#pdbRefresh').onclick = () => refreshPendingPoses(true);
+  PendingDB.onChange(() => refreshPendingPoses());
+  window.addEventListener('focus', () => { if (!$('#panePending').hidden) refreshPendingPoses(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#panePending').hidden) refreshPendingPoses(); });
+  refreshPendingPoses();
+}
+
 loadCatalog();
 if (creds().token) refreshAdditions(creds());
+initPendingPoses();
 })();
 </script>
 </body>

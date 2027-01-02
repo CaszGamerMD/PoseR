@@ -10,6 +10,8 @@
 
 [Open the batch download](https://caszgamermd.github.io/PoseR/#batch)
 
+[Open the 3D Pose Studio](https://caszgamermd.github.io/PoseR/pose3d.html)
+
 The main page is the random roll. It shows your three active picks: one pose, one outfit and one swatch. Press **Roll unlocked** or roll a single slot. Use **Lock** on a slot to keep that pick while the other slots roll. Set **Pose subjects** to Any or 1 through 8 to roll poses with that many characters (or cats in Animal mode). Set **Outfit** to Women or Men to choose which wardrobe outfit rolls use. Each card links to the search page for that database.
 
 Open **New** to see the newest additions first. Each tile shows its type (Outfit, Pose or Swatch) and the date it was added, and a click opens that item in its own tab. Filter the list by type or by date. The admin panel puts the add date on every new item.
@@ -35,6 +37,35 @@ The additional sculpted mannequin references begin at Solo 50, Duo 37, Trio 37, 
 
 Recent poses and names stay in the current tab until you reload. The picker runs entirely in your browser. To use it offline, save the raw index.html, batch1.js, batch2.js, casz.js and additions.js in the same folder and open index.html locally.
 
+## 3D Pose Studio and pending queue
+
+Open the [3D Pose Studio](https://caszgamermd.github.io/PoseR/pose3d.html), or use the **3D Pose** tab on the main site. It shows a 3D mannequin drawn in the browser. Click a joint and drag to rotate it, or choose a joint and move the X, Y and Z sliders. Hold Shift while dragging to twist. Drag empty space to orbit, scroll to zoom, and use Front, 3/4, Side, Back and Reset view. Pose presets include Neutral, Wave, Run, Cheer, Bow, Kick, Dance and Point. Reset joint clears the selected joint; Reset all returns the model and camera to the start.
+
+Enter a pose name, optional credit and optional notes, then click **Save to pending queue**. The pose is saved as joint angles and a camera view, not as an image.
+
+The **Admin panel** has a **Pending 3D** tab. It lists saved poses with a 3D preview, the name, credit, date and notes. Use **Approve** to show a pose in the studio's **Approved poses** list, **Reject** to keep it out of the studio, **Move to pending** to send it back, or **Delete** to remove it. Filters show Pending, Approved, Rejected or All poses.
+
+By default the pending queue is stored in browser storage and is shared between the 3D Pose Studio and the Admin panel in the same browser on this device. To collect poses from all visitors and review them from any device, connect a free Firebase Realtime Database:
+
+1. Open the [Firebase console](https://console.firebase.google.com/), create a project and open **Build → Realtime Database**.
+2. Create a database, open its **Rules** tab, paste the rules below and click **Publish**.
+3. Copy the database URL, for example `https://your-project-default-rtdb.firebaseio.com`, and paste it into `firebaseUrl` in `pose-db-config.js`.
+4. Publish that file. The studio badge then reads **Shared queue** and the Admin tab reads **Shared database**.
+
+```json
+{
+  "rules": {
+    "pendingPoses": {
+      ".read": true,
+      ".write": true,
+      ".indexOn": ["status", "createdAt"]
+    }
+  }
+}
+```
+
+The shared queue has no sign-in and no secret keys. Anyone can read or write the `pendingPoses` path, so keep it to pose data and moderate if spam appears. The studio, admin tab and queue code live in `pose3d.html`, `pose3d-core.js`, `pending-db.js` and `pose-db-config.js`. Keep those files together to use the studio offline.
+
 ## Outfit Exploration coverage
 
 The first ten [gallery](https://www.deviantart.com/melonimusic/gallery/104985114/outfit-exploration) titles were matched to saved artwork. Check designs visually before adding further references, since gallery order can change.
@@ -50,7 +81,7 @@ Open [Swatches](https://caszgamermd.github.io/PoseR/#swatches) (or the Swatches 
 
 ## Admin panel
 
-Open https://caszgamermd.github.io/PoseR/admin.html to add poses and outfits without editing code. Upload an image, drag the square crop box, fill in the details, and click Publish. The panel saves the cropped image under `uploads/` and adds the entry to `additions.js` in the repo. GitHub Pages shows the new entry in about a minute.
+Open https://caszgamermd.github.io/PoseR/admin.html to add poses and outfits without editing code. Upload an image, drag the square crop box, fill in the details, and click Publish. The panel saves the cropped image under `uploads/` and adds the entry to `additions.js` in the repo. GitHub Pages shows the new entry in about a minute. The **Pending 3D** tab reviews poses from the 3D Pose Studio and does not need a GitHub token.
 
 Publishing needs a GitHub token with Contents read and write access to `CaszGamerMD/PoseR`. The admin page has steps to make a fine-grained token. The token stays in that browser only.
 
