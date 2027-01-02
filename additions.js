@@ -2720,6 +2720,19 @@ window.adminAdditions={
       "collection": "Admin",
       "src": "uploads/outfits/female-meloni-pearl-champagne-gown.webp",
       "added": "2027-01-02T01:58:55Z"
+    },
+    {
+      "name": "Luminous Bunny",
+      "owner": "Meloni",
+      "style": "Dress",
+      "palette": [
+        "Green",
+        "Yellow"
+      ],
+      "prompt": "Green and Gold Ribbons, wrapping the body just enough to cover necessary parts. Matching ribbon magic aura surrounds the subject and provides bunny ears and a headband.",
+      "collection": "Admin",
+      "src": "uploads/outfits/female-meloni-luminous-bunny.webp",
+      "added": "2027-01-02T06:50:20.835Z"
     }
   ],
   "maleOutfits": [],
