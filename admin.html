@@ -128,6 +128,16 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 .pdbPublish textarea{min-height:58px}
 .pdbPublish button{padding:9px 12px;font-size:13px;background:var(--mint);color:var(--mint-ink)}
 .pdbPublished{font-size:13px;font-weight:700;color:var(--ok);line-height:1.4}
+.delTools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+.delTools label{flex:1 1 180px}
+.delList{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.delList:empty{display:none}
+.delRow{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:12px;background:var(--field);padding:8px 10px}
+.delRow img{width:48px;height:48px;border-radius:8px;border:1px solid var(--line);background:#fff;object-fit:cover;flex-shrink:0}
+.delMeta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.delMeta strong{font-size:15px;overflow-wrap:anywhere}
+.delMeta small{font:700 11px ui-monospace,monospace;letter-spacing:.04em;color:var(--muted);overflow-wrap:anywhere}
+.delRow button{padding:7px 11px;font-size:13px;background:var(--coral);color:var(--coral-ink);flex-shrink:0}
 .lockScreen{width:min(430px,92%);margin:0 auto;padding:9vh 0 40px}
 .lockCard{display:flex;flex-direction:column;gap:14px}
 .lockCard h1{font-size:27px;margin:0;gap:10px;letter-spacing:-1.2px}
@@ -190,6 +200,7 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 <button role="tab" id="tabOutfit" type="button" aria-selected="false" aria-controls="paneOutfit">Add outfit</button>
 <button role="tab" id="tabSwatch" type="button" aria-selected="false" aria-controls="paneSwatch">Add swatch</button>
 <button role="tab" id="tabPending" type="button" aria-selected="false" aria-controls="panePending">Pending 3D</button>
+<button role="tab" id="tabManage" type="button" aria-selected="false" aria-controls="paneManage">Delete entries</button>
 </div>
 
 <section class="card queueCard" id="queueCard" hidden>
@@ -310,7 +321,7 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 <div id="panePending" role="tabpanel" aria-labelledby="tabPending" hidden>
 <section class="card">
 <div class="cardHead"><h2>Pending 3D poses</h2><span class="badgeRow"><span class="badge" id="pdbMode">Queue on this device</span><span class="badge" id="pdbCount" data-on="false">0 pending</span></span></div>
-<p class="hint">Review poses saved from the <a href="pose3d.html" target="_blank" rel="noopener noreferrer">3D Pose Studio ↗</a>. Approve a pose to show it in the studio's Approved poses list. Reject or delete poses you do not want. For an approved pose, click Render image &amp; add to pose list to draw a 640 × 640 picture of the model and add it to the Pose list with your GitHub token.</p>
+<p class="hint">Review poses saved from the <a href="pose3d.html" target="_blank" rel="noopener noreferrer">3D Pose Studio ↗</a>. Approve a pose to render a 640 × 640 image of the model on white and add it to the pose list. The pose then leaves this queue. Reject or delete poses you do not want. Approving needs the GitHub token in Settings. Poses approved before this change stay in the Approved filter until you publish or delete them.</p>
 <div class="row"><button id="pdbRefresh" type="button">Refresh queue</button><span class="status" id="pdbStatus" role="status" aria-live="polite"></span></div>
 <div class="pdbFilters" id="pdbFilters" role="group" aria-label="Filter pending poses">
 <button type="button" data-pdb-filter="pending" aria-pressed="true">Pending</button>
@@ -320,6 +331,20 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 </div>
 <p class="hint" id="pdbEmpty" hidden>No poses in the pending queue yet.</p>
 <div id="pdbList" class="pdbList"></div>
+</section>
+</div>
+
+<div id="paneManage" role="tabpanel" aria-labelledby="tabManage" hidden>
+<section class="card">
+<div class="cardHead"><h2>Delete entries</h2><span class="badge" id="delCount">0 entries</span></div>
+<p class="hint">Delete entries that were added from the admin panel. Deleting removes the entry from additions.js and deletes its image file from GitHub. This needs the GitHub token in Settings. Built-in entries inside index.html are not in this list.</p>
+<div class="delTools">
+<label>Type<select id="delType"><option value="all">All types</option><option value="poses">Poses</option><option value="outfits">Outfits · Women</option><option value="maleOutfits">Outfits · Men</option><option value="swatches">Swatches</option></select></label>
+<label>Search<input id="delSearch" type="search" placeholder="Name or ID" autocomplete="off"></label>
+</div>
+<div class="row"><button id="delRefresh" type="button">Refresh list</button><span class="status" id="delStatus" role="status" aria-live="polite"></span></div>
+<p class="hint" id="delEmpty" hidden>No entries match.</p>
+<div id="delList" class="delList"></div>
 </section>
 </div>
 </main>
@@ -359,7 +384,7 @@ themeBtn.onclick = () => {
 syncTheme();
 
 // Tabs.
-const tabs = {pose: [$('#tabPose'), $('#panePose')], outfit: [$('#tabOutfit'), $('#paneOutfit')], swatch: [$('#tabSwatch'), $('#paneSwatch')], pending: [$('#tabPending'), $('#panePending')]};
+const tabs = {pose: [$('#tabPose'), $('#panePose')], outfit: [$('#tabOutfit'), $('#paneOutfit')], swatch: [$('#tabSwatch'), $('#paneSwatch')], pending: [$('#tabPending'), $('#panePending')], manage: [$('#tabManage'), $('#paneManage')]};
 function showTab(name) {
   for (const key of Object.keys(tabs)) {
     const [tab, pane] = tabs[key];
@@ -375,6 +400,11 @@ $('#tabPending').onclick = () => {
   showTab('pending');
   if (pdbItems.length) renderPendingPoses();
   refreshPendingPoses();
+};
+$('#tabManage').onclick = () => {
+  showTab('manage');
+  renderManage();
+  if (creds().token) refreshManage(false);
 };
 
 // Settings: GitHub publishing and image editor.
@@ -565,6 +595,7 @@ async function refreshAdditions(c) {
     const cur = await readAdditionsFromGitHub(c);
     addState = cur.data;
     updatePoseId(true);
+    renderManage();
   } catch {}
 }
 function usedPaths(data) {
@@ -1344,7 +1375,7 @@ function buildPendingPublish(item) {
   row.append(idLabel, promptLabel);
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.textContent = 'Render image & add to pose list';
+  btn.textContent = item.status === 'pending' ? 'Approve, render & add to pose list' : 'Render image & add to pose list';
   const st = document.createElement('p');
   st.className = 'status';
   btn.onclick = () => publishPendingPose(item, {idInput, promptInput, btn, statusEl: st});
@@ -1375,8 +1406,15 @@ async function publishPendingPose(item, ui) {
     await putFile(c, path, dataUrlToBase64(image), 'Add pose image: ' + item.name);
     const entry = {id, count: 1, name: item.name, prompt, sheet: path, row: 1, column: 1, columns: 1, rows: 1, added: new Date().toISOString()};
     addState = await appendAdditions(c, {poses: [entry]}, 'Add pose: ' + id + ' ' + item.name);
-    try { await PendingDB.markPublished(item.id, {id, sheet: path}); } catch {}
-    setPdbStatus('Rendered "' + item.name + '" and added it to the pose list as ' + id + '. The site shows it in about a minute.', 'ok');
+    let leftQueue = true;
+    try { await PendingDB.remove(item.id); }
+    catch {
+      leftQueue = false;
+      try { await PendingDB.setStatus(item.id, 'approved'); } catch {}
+      try { await PendingDB.markPublished(item.id, {id, sheet: path}); } catch {}
+    }
+    renderManage();
+    setPdbStatus('Rendered "' + item.name + '" and added it to the pose list as ' + id + '.' + (leftQueue ? ' The pose left the 3D queue.' : ' It stays in the Approved list.') + ' The site shows it in about a minute.', 'ok');
     await refreshPendingPoses();
   } catch (err) {
     const msg = err && err.message ? err.message : String(err);
@@ -1445,12 +1483,16 @@ function renderPendingPoses() {
       b.onclick = () => reviewPendingPose(item.id, action);
       actions.append(b);
     }
-    if (item.status !== 'approved') addBtn('Approve', 'pdbApprove', 'approved');
-    if (item.status !== 'rejected') addBtn('Reject', 'pdbReject', 'rejected');
-    if (item.status !== 'pending') addBtn('Move to pending', '', 'pending');
+    const published = !!(item.published && item.published.id);
+    if (item.status === 'rejected') addBtn('Move to pending', '', 'pending');
+    else {
+      addBtn('Reject', 'pdbReject', 'rejected');
+      if (item.status !== 'pending') addBtn('Move to pending', '', 'pending');
+    }
     addBtn('Delete', '', 'delete');
-    card.append(meta, actions);
-    if (item.status === 'approved') card.append(buildPendingPublish(item));
+    card.append(meta);
+    if (item.status !== 'rejected' || published) card.append(buildPendingPublish(item));
+    card.append(actions);
     return card;
   }));
   pdbEmpty.hidden = filtered.length > 0;
@@ -1487,8 +1529,7 @@ async function reviewPendingPose(id, action) {
     pdbActing = false;
     await refreshPendingPoses();
     setPdbStatus(action === 'delete' ? 'Pose deleted.'
-      : action === 'approved' ? 'Pose approved. It now appears in the Approved poses list in the 3D Pose Studio.'
-      : action === 'rejected' ? 'Pose rejected. It stays out of the studio.'
+      : action === 'rejected' ? 'Pose rejected. It is not added to the pose list.'
       : 'Pose moved back to pending.', 'ok');
   } catch (err) {
     setPdbStatus(err && err.message ? err.message : String(err), 'err');
@@ -1512,6 +1553,140 @@ function initPendingPoses() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#panePending').hidden) refreshPendingPoses(); });
   refreshPendingPoses();
 }
+
+// Delete entries from additions.js (poses, outfits, men outfits, swatches).
+const delList = $('#delList'), delEmpty = $('#delEmpty'), delStatus = $('#delStatus'), delCount = $('#delCount');
+const delType = $('#delType'), delSearch = $('#delSearch');
+const DEL_LABEL = {poses: 'Pose', outfits: 'Outfit', maleOutfits: 'Men outfit', swatches: 'Swatch'};
+function manageEntries() {
+  const out = [];
+  for (const key of ['poses', 'outfits', 'maleOutfits', 'swatches']) {
+    for (const entry of (addState[key] || [])) out.push({key, entry});
+  }
+  return out;
+}
+function entrySig(key, entry) {
+  if (!entry || typeof entry !== 'object') return '';
+  const parts = key === 'poses' ? [entry.id, entry.name, entry.sheet] : [entry.src, entry.name, entry.added];
+  return parts.map(v => String(v == null ? '' : v)).join('\u0000');
+}
+function entryTitle(key, entry) {
+  if (key === 'poses') return (entry.id ? entry.id + ' — ' : '') + (entry.name || 'Untitled pose');
+  return entry.name || 'Untitled';
+}
+function entryMeta(key, entry) {
+  const parts = [DEL_LABEL[key]];
+  if (key === 'poses') {
+    if (entry.count) parts.push(entry.count + (entry.count === 1 ? ' subject' : ' subjects'));
+    if (entry.animal) parts.push('Animal');
+  } else if (key === 'swatches') {
+    if (entry.type) parts.push(entry.type);
+    if (Array.isArray(entry.palette) && entry.palette.length) parts.push(entry.palette.join(', '));
+  } else {
+    if (entry.owner) parts.push(entry.owner);
+    if (entry.creator) parts.push('by ' + entry.creator);
+    if (entry.style) parts.push(entry.style);
+  }
+  if (entry.added) {
+    const when = pdbDate(entry.added);
+    if (when) parts.push(when);
+  }
+  return parts.join(' · ');
+}
+function renderManage() {
+  if (!delList) return;
+  const type = delType.value, q = delSearch.value.trim().toLowerCase();
+  const rows = manageEntries()
+    .filter(({key}) => type === 'all' || key === type)
+    .filter(({entry}) => !q || [entry.id, entry.name, entry.owner, entry.creator, entry.style, entry.type, entry.prompt, ...(Array.isArray(entry.palette) ? entry.palette : [])].some(v => String(v == null ? '' : v).toLowerCase().includes(q)))
+    .sort((a, b) => String(b.entry.added || '').localeCompare(String(a.entry.added || '')) || entryTitle(a.key, a.entry).localeCompare(entryTitle(b.key, b.entry)));
+  delCount.textContent = rows.length + (rows.length === 1 ? ' entry' : ' entries');
+  delList.replaceChildren(...rows.map(({key, entry}) => {
+    const row = document.createElement('div');
+    row.className = 'delRow';
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = key === 'poses' ? (entry.sheet || '') : (entry.src || '');
+    const meta = document.createElement('div');
+    meta.className = 'delMeta';
+    const title = document.createElement('strong');
+    title.textContent = entryTitle(key, entry);
+    const sub = document.createElement('small');
+    sub.textContent = entryMeta(key, entry);
+    meta.append(title, sub);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Delete';
+    btn.setAttribute('aria-label', 'Delete ' + DEL_LABEL[key].toLowerCase() + ' ' + entryTitle(key, entry));
+    btn.onclick = () => deleteEntry(key, entry, btn);
+    row.append(img, meta, btn);
+    return row;
+  }));
+  delEmpty.hidden = rows.length > 0;
+}
+async function refreshManage(showMsg) {
+  const c = creds();
+  if (c.token) {
+    try {
+      if (showMsg) setStatus(delStatus, 'Reading additions.js from GitHub…', 'busy');
+      const cur = await readAdditionsFromGitHub(c);
+      addState = cur.data;
+      updatePoseId(true);
+      if (showMsg) setStatus(delStatus, 'List refreshed from GitHub.', 'ok');
+    } catch (err) {
+      if (showMsg) setStatus(delStatus, err && err.message ? err.message : String(err), 'err');
+    }
+  } else if (showMsg) {
+    setStatus(delStatus, 'Showing the additions.js loaded with this page. Add a GitHub token in Settings to delete entries.', 'err');
+  }
+  renderManage();
+}
+async function deleteEntry(key, entry, btn) {
+  if (publishing) return;
+  const what = DEL_LABEL[key] || 'entry';
+  const label = entry.name || entry.id || 'this entry';
+  if (!window.confirm('Delete ' + what.toLowerCase() + ' "' + label + '"? This removes it from the site and cannot be undone.')) return;
+  publishing = true; btn.disabled = true;
+  try {
+    const c = creds();
+    validateCreds(c);
+    setStatus(delStatus, 'Deleting ' + what.toLowerCase() + ' "' + label + '"…', 'busy');
+    const cur = await readAdditionsFromGitHub(c);
+    const list = cur.data[key] || [];
+    const sig = entrySig(key, entry);
+    const idx = list.findIndex(e => entrySig(key, e) === sig);
+    if (idx < 0) throw new Error('That entry is not in additions.js any more. Press Refresh list.');
+    list.splice(idx, 1);
+    sortSwatches(cur.data.swatches);
+    await putFile(c, 'additions.js', utf8ToBase64(serializeAdditions(cur.data)), 'Delete ' + what.toLowerCase() + ': ' + label, cur.sha);
+    addState = cur.data;
+    let note = '';
+    const img = key === 'poses' ? entry.sheet : entry.src;
+    const imgPath = typeof img === 'string' ? img : '';
+    if (/^uploads\/(poses|outfits|swatches)\//.test(imgPath) && !usedPaths(addState).has(imgPath)) {
+      try {
+        const info = await gh(c, contentsPath(c, imgPath) + '?ref=' + encodeURIComponent(c.branch), {allow404: true});
+        if (info.status !== 404 && info.json && info.json.sha) {
+          await gh(c, contentsPath(c, imgPath), {method: 'DELETE', body: JSON.stringify({message: 'Delete image: ' + label, sha: info.json.sha, branch: c.branch})});
+          note = ' The image file was also deleted.';
+        }
+      } catch (err) {
+        note = ' The image file could not be deleted: ' + (err && err.message ? err.message : err);
+      }
+    }
+    renderManage();
+    const failedImg = note.includes('could not');
+    setStatus(delStatus, 'Deleted ' + what.toLowerCase() + ' "' + label + '" from additions.js.' + note + ' The site updates in about a minute.', failedImg ? 'err' : 'ok');
+  } catch (err) {
+    setStatus(delStatus, err && err.message ? err.message : String(err), 'err');
+  } finally {
+    publishing = false; btn.disabled = false;
+  }
+}
+delType.onchange = renderManage;
+delSearch.oninput = renderManage;
+$('#delRefresh').onclick = () => refreshManage(true);
 
 // Password check. The page stores only a one-way hash of the password, not the password itself.
 const LOCK_SALT = '71e3ab6f38b743b8101cc8f301243964';

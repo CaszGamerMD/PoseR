@@ -58,10 +58,6 @@ button:disabled{opacity:.52;cursor:default}
 .status.ok{color:var(--ok)}
 .status.err{color:var(--bad)}
 .status.busy{color:var(--muted)}
-.p3approved{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.p3approved button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;font-size:14px;background:var(--field)}
-.p3approved button span{min-width:0;overflow-wrap:anywhere}
-.p3approved button small{font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 @media(max-width:860px){.p3grid{grid-template-columns:1fr}}
 @media(max-width:720px){header{padding:18px 0}h1{font-size:25px}.p3card,.p3stageCard{padding:14px}}
 @media(max-width:480px){.p3camRow button{flex:1 1 30%}}
@@ -132,11 +128,6 @@ button:disabled{opacity:.52;cursor:default}
 </form>
 </section>
 
-<section class="p3card">
-<div class="p3cardHead"><h2>Approved poses</h2><button id="approvedRefresh" class="p3mini" type="button">Refresh</button></div>
-<p class="hint" id="approvedEmpty">No approved poses yet.</p>
-<div id="approvedList" class="p3approved"></div>
-</section>
 </div>
 </section>
 
@@ -311,7 +302,6 @@ $('#saveForm').addEventListener('submit', async e => {
     setSaveStatus(shared
       ? 'Saved "' + saved.name + '" to the pending queue. The Admin will review it.'
       : 'Saved "' + saved.name + '" to the local pending queue. It stays in this browser until the Admin reviews it here.', 'ok');
-    loadApproved();
   } catch (err) {
     setSaveStatus(err && err.message ? err.message : String(err), 'err');
   } finally {
@@ -319,47 +309,7 @@ $('#saveForm').addEventListener('submit', async e => {
   }
 });
 
-// Approved poses.
-let approved = [];
-function renderApproved() {
-  const listEl = $('#approvedList'), empty = $('#approvedEmpty');
-  empty.hidden = approved.length > 0;
-  if (!approved.length) empty.textContent = 'No approved poses yet.';
-  listEl.replaceChildren(...approved.slice(0, 30).map(item => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.title = 'Load approved pose "' + item.name + '"';
-    const nm = document.createElement('span');
-    nm.textContent = item.name;
-    const meta = document.createElement('small');
-    meta.textContent = item.credit ? 'by ' + item.credit : 'Load';
-    b.append(nm, meta);
-    b.onclick = () => {
-      view.setPose(item.pose);
-      syncJointControls();
-      setSaveStatus('Loaded approved pose "' + item.name + '".', 'ok');
-    };
-    return b;
-  }));
-}
-async function loadApproved() {
-  try {
-    approved = await PendingDB.list('approved');
-    renderApproved();
-  } catch (err) {
-    approved = [];
-    renderApproved();
-    $('#approvedEmpty').hidden = false;
-    $('#approvedEmpty').textContent = err && err.message ? err.message : 'Could not load approved poses.';
-  }
-}
-$('#approvedRefresh').onclick = () => loadApproved();
-PendingDB.onChange(loadApproved);
-window.addEventListener('focus', loadApproved);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) loadApproved(); });
-
 syncJointControls();
-loadApproved();
 })();
 </script>
 </body>

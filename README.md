@@ -43,9 +43,9 @@ Open the [3D Pose Studio](https://caszgamermd.github.io/PoseR/pose3d.html), or u
 
 Enter a pose name, optional credit and optional notes, then click **Save to pending queue**. The pose is saved as joint angles and a camera view, not as an image.
 
-The **Admin panel** has a **Pending 3D** tab. It lists saved poses with a 3D preview, the name, credit, date and notes. Use **Approve** to show a pose in the studio's **Approved poses** list, **Reject** to keep it out of the studio, **Move to pending** to send it back, or **Delete** to remove it. Filters show Pending, Approved, Rejected or All poses.
+The **Admin panel** has a **Pending 3D** tab. It lists saved poses with a 3D preview, the name, credit, date and notes. Set the reference ID and prompt, then click **Approve, render & add to pose list**. The panel draws the pose into a white 640 × 640 image, saves it under `uploads/poses/` and adds the entry to `additions.js` like a pose from the Add pose tab. The pose then leaves the 3D queue. Use **Reject** to keep a pose out of the pose list, **Move to pending** to send it back, or **Delete** to remove it. Filters show Pending, Approved, Rejected or All poses.
 
-An approved pose also gets a **Render image & add to pose list** button. Set the reference ID and prompt, then click it. The panel draws the pose into a white 640 × 640 image, saves it under `uploads/poses/` and adds the entry to `additions.js` like a pose from the Add pose tab. This step needs the GitHub token in Settings. The pose stays marked with its pose list ID so it is not added twice.
+Approving needs the GitHub token in Settings. Poses approved before this change stay in the **Approved** filter, with a **Render image & add to pose list** button. If the queue item cannot be removed after publishing, the pose stays marked with its pose list ID so it is not added twice.
 
 By default the pending queue is stored in browser storage and is shared between the 3D Pose Studio and the Admin panel in the same browser on this device. To collect poses from all visitors and review them from any device, connect a free Firebase Realtime Database:
 
@@ -83,7 +83,7 @@ Open [Swatches](https://caszgamermd.github.io/PoseR/#swatches) (or the Swatches 
 
 ## Admin panel
 
-Open https://caszgamermd.github.io/PoseR/admin.html to add poses and outfits without editing code. Upload an image, drag the square crop box, fill in the details, and click Publish. The panel saves the cropped image under `uploads/` and adds the entry to `additions.js` in the repo. GitHub Pages shows the new entry in about a minute. The **Pending 3D** tab reviews poses from the 3D Pose Studio and does not need a GitHub token.
+Open https://caszgamermd.github.io/PoseR/admin.html to add poses and outfits without editing code. Upload an image, drag the square crop box, fill in the details, and click Publish. The panel saves the cropped image under `uploads/` and adds the entry to `additions.js` in the repo. GitHub Pages shows the new entry in about a minute. The **Pending 3D** tab reviews poses from the 3D Pose Studio. Reject, move and delete do not need a GitHub token. Approving a pose to the pose list needs the token.
 
 Publishing needs a GitHub token with Contents read and write access to `CaszGamerMD/PoseR`. The admin page has steps to make a fine-grained token. The token stays in that browser only.
 
@@ -94,6 +94,7 @@ To turn artwork or a photo of a character into an outfit-only reference, use **E
 - A new swatch image is square and saved at 512 x 512. Pick Pattern or Style, a name, colors and a prompt.
 - You can queue several images at once. Choose or drop multiple files in any Add tab, or click Add more while editing. Queued images wait in the Image queue card. Click one to load it into the crop box and fill in its details. After you publish, the next queued image of the same type opens. The queue clears when you reload the page.
 - The panel reads `index.html` to suggest the next free pose ID. It writes `uploads/poses/...webp`, `uploads/outfits/...webp`, `uploads/swatches/...webp` and `additions.js` with the GitHub API.
+- The **Delete entries** tab lists the entries added from the admin panel: poses, women's outfits, men's outfits and swatches. Pick a type or search, then click **Delete** to remove the entry from `additions.js` and delete its image file from GitHub. Built-in entries inside `index.html` are not in this list.
 
 ## Updating the catalog
 
