@@ -2450,7 +2450,69 @@ window.adminAdditions={
       "rows": 3
     }
   ],
-  "outfits": [],
+  "outfits": [
+    {
+      "name": "Lilac Exoskeleton Gown",
+      "owner": "Meloni",
+      "style": "Dress",
+      "palette": [
+        "Purple",
+        "Silver"
+      ],
+      "prompt": "A glossy lilac skeleton gown with a sculpted high collar, ribcage bodice, open spine and long bone arms as sleeves. Layered petal panels and a hip bone flow into a full ruffled mermaid train.",
+      "collection": "Admin",
+      "src": "uploads/outfits/female-meloni-lilac-exoskeleton-gown.webp"
+    },
+    {
+      "name": "Lilac Skeleton Gown",
+      "owner": "Meloni",
+      "style": "Dress",
+      "palette": [
+        "Purple",
+        "Silver"
+      ],
+      "prompt": "A glossy lilac skeleton gown with a high collar, exposed ribcage, full spine and long bone arms as sleeves. A sculpted hip bone anchors sheer tulle petals that fall over a slim satin mermaid skirt and train.",
+      "collection": "Admin",
+      "src": "uploads/outfits/female-meloni-lilac-skeleton-gown.webp"
+    },
+    {
+      "name": "Woodland Root Gown",
+      "owner": "Meloni",
+      "style": "Dress",
+      "palette": [
+        "Green",
+        "Gold"
+      ],
+      "prompt": "A forest green high-neck gown with a draped cowl collar, gold filigree clasp, sheer gold-root-embroidered bodice and draped shoulder caps over sheer long sleeves. Ruched satin drapes from the waist into a long train with gold tree roots climbing from the hem.",
+      "collection": "Admin",
+      "src": "uploads/outfits/female-meloni-woodland-root-gown.webp"
+    },
+    {
+      "name": "Oxblood Briar Gown",
+      "owner": "Meloni",
+      "style": "Dress",
+      "palette": [
+        "Red",
+        "Black"
+      ],
+      "prompt": "A strapless oxblood corset gown with a sweetheart neckline, lace-up back and dark briar rose branches climbing from the bust. Swagged satin wraps the hips and flows into a long mermaid train with thorny branches at the hem.",
+      "collection": "Admin",
+      "src": "uploads/outfits/female-meloni-oxblood-briar-gown.webp"
+    },
+    {
+      "name": "Pearl Champagne Gown",
+      "owner": "Meloni",
+      "style": "Dress",
+      "palette": [
+        "White",
+        "Gold",
+        "Silver"
+      ],
+      "prompt": "A champagne satin long-sleeve gown with a high round neckline, pearl-button cuffs and fan-shaped ribbed paneling at the waist. A cut-out ladder back frames a silver crystal chain down the spine above a draped hip and flowing mermaid train.",
+      "collection": "Admin",
+      "src": "uploads/outfits/female-meloni-pearl-champagne-gown.webp"
+    }
+  ],
   "maleOutfits": [],
   "swatches": [
     {
