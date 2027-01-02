@@ -14,6 +14,8 @@ The main page is the random roll. It shows your three active picks: one pose, on
 
 Open **New** to see the newest additions first. Each tile shows its type (Outfit, Pose or Swatch) and the date it was added, and a click opens that item in its own tab. Filter the list by type or by date. The admin panel puts the add date on every new item.
 
+A **Credits / Socials** button at the bottom of every page opens links to the credits (@CaszGamerMD, @Meloni_music, @Rats_0F_Meloni on X) and socials (Meloni on Aethr MusiK and DeviantArt).
+
 **Download ZIP** saves the three active picks as PNG files and includes `selected-options.txt` with the name, details and prompt of each pick. The link at the bottom of the Roll page opens the **Batch** page. There you can search and select items from any type (poses, outfits or swatches) and download them together as one ZIP with a `selected-options.txt` list.
 
 The female collection has 208 sheets (108 Meloni, 98 Ratstorm and 2 shared) across Dress, Skirt, Shirt only, Suit, Accessories, Pants, Shorts, Swimwear and Loungewear. Shared looks appear under both wardrobes. Community outfits appear under the Community wardrobe in both the Female and Male wardrobes. Each one shows its creator credit under the name, and search includes the creator. Filter by wardrobe, style and color together. Suits include battle armor and jumpsuits. The Accessories category holds small add-on pieces such as boots, hats, items and charms that can go with any outfit. The Male tab has 40 Casz outfits (20 Multidimensional and 20 Underground) with footwear. His everyday jeans are excluded so you can choose your own bottoms. Unseen back views and details were interpreted from the source art.

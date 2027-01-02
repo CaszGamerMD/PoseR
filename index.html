@@ -160,6 +160,18 @@
 #newTiles img,#newTiles canvas{width:100%;aspect-ratio:1;display:block;border-radius:6px;margin-bottom:7px;background:#fff;object-fit:contain}
 #newTiles .badge{position:absolute;top:10px;left:10px;padding:1px 7px;border-radius:999px;border:2px solid var(--line);background:var(--field);color:var(--ink);font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.04em}
 #newTiles small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.siteFoot{display:block;margin-top:36px}
+.footBtns{display:flex;justify-content:center}
+#creditsBtn{font:bold 15px Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase;padding:11px 24px}
+#creditsBtn[aria-expanded=true]{background:var(--mint);color:var(--mint-ink)}
+#creditsPanel{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px;padding:18px;border:2px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:5px 5px var(--shadow)}
+#creditsPanel[hidden]{display:none}
+#creditsPanel h3{margin:0 0 9px;font:bold 12px monospace;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+#creditsPanel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#creditsPanel a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:2px solid var(--line);border-radius:11px;background:var(--field);text-decoration:none;font:bold 15px Arial,sans-serif;text-transform:none;letter-spacing:0}
+#creditsPanel a:hover{transform:translateY(-2px);box-shadow:0 3px var(--shadow)}
+#creditsPanel a span{font:12px monospace;font-weight:normal;color:var(--muted);white-space:nowrap}
+@media(max-width:720px){#creditsPanel{grid-template-columns:1fr}}
 </style>
 <main>
 <header><h1><svg width="42" height="42" viewBox="0 0 42 42"><rect x="2" y="2" width="38" height="38" rx="10" fill="#ff815c" stroke="currentColor" stroke-width="3"/><path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M12 12h0M30 12h0M21 21h0M12 30h0M30 30h0"/></svg>Character Roll</h1><small id="total"></small><button id="theme" type="button"></button></header>
@@ -276,6 +288,20 @@
 <div id="batchTiles"></div>
 <div class="line"><a class="batchLink" href="#roll">← Back to roll</a></div>
 </div>
+<footer class="siteFoot">
+<div class="footBtns"><button id="creditsBtn" type="button" aria-expanded="false" aria-controls="creditsPanel">Credits / Socials</button></div>
+<div id="creditsPanel" hidden>
+<div><h3>Credits</h3><ul>
+<li><a href="https://x.com/CaszGamerMD" target="_blank" rel="noopener noreferrer">@CaszGamerMD <span>X ↗</span></a></li>
+<li><a href="https://x.com/Meloni_music" target="_blank" rel="noopener noreferrer">@Meloni_music <span>X ↗</span></a></li>
+<li><a href="https://x.com/Rats_0F_Meloni" target="_blank" rel="noopener noreferrer">@Rats_0F_Meloni <span>X ↗</span></a></li>
+</ul></div>
+<div><h3>Socials</h3><ul>
+<li><a href="https://aethrmusik.com/artist/meloni" target="_blank" rel="noopener noreferrer">Meloni on Aethr MusiK <span>aethrmusik.com ↗</span></a></li>
+<li><a href="https://www.deviantart.com/melonimusic" target="_blank" rel="noopener noreferrer">Meloni on DeviantArt <span>deviantart.com ↗</span></a></li>
+</ul></div>
+</div>
+</footer>
 </main>
 <script src="additions.js"></script>
 <script>
@@ -3558,6 +3584,13 @@ refreshSwatches();
 for(const slot of ['pose','outfit','swatch'])rollPool(slot);
 renderActive();
 renderBatch();
+const creditsBtn=$('#creditsBtn'),creditsPanel=$('#creditsPanel');
+creditsBtn.addEventListener('click',()=>{
+ const open=creditsPanel.hidden;
+ creditsPanel.hidden=!open;
+ creditsBtn.setAttribute('aria-expanded',String(open));
+ if(open)creditsPanel.scrollIntoView({block:'nearest',behavior:'smooth'});
+});
 route();
 })();
 </script></html>
