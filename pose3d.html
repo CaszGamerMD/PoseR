@@ -38,9 +38,12 @@ button:disabled{opacity:.52;cursor:default}
 .p3card h2{font-size:21px;letter-spacing:-.5px;margin:0 0 10px}
 .p3cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .p3cardHead h2{margin:0}
+.badge{font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted)}
 .p3mini{padding:6px 10px;font-size:12px}
 .p3chips{display:flex;flex-wrap:wrap;gap:8px}
 .p3chips button{padding:8px 12px;font-size:14px;border-radius:999px}
+.p3chips button[aria-pressed=true]{background:var(--press-bg);color:var(--press-fg);box-shadow:0 2px var(--shadow)}
+.dummyChip i{width:12px;height:12px;border-radius:50%;border:1px solid var(--line);display:block;flex-shrink:0}
 .p3row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .p3row button{padding:8px 11px;font-size:13px}
 .p3field{display:flex;flex-direction:column;gap:6px;font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:10px}
@@ -51,7 +54,9 @@ button:disabled{opacity:.52;cursor:default}
 .p3rot label{display:flex;justify-content:space-between;align-items:center;font:700 11px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .p3rot output{color:var(--ink);letter-spacing:0;font-size:12px}
 .p3rot input[type=range]{display:block;width:100%;height:28px;margin:2px 0 4px;padding:0;border:0;background:transparent;accent-color:var(--mint);cursor:pointer}
+.p3rot input[type=range]:disabled{opacity:.45;cursor:not-allowed}
 .p3rot[data-axis="0"] output{color:var(--coral)}
+#lockJoint[aria-pressed=true]{background:var(--coral);color:var(--coral-ink)}
 .p3save{width:100%;margin-top:14px;background:var(--coral);color:var(--coral-ink);font-size:17px;padding:13px 16px;box-shadow:0 4px var(--shadow)}
 .status{font-size:14px;font-weight:700;line-height:1.4;min-height:20px;margin:10px 0 0}
 .status:empty{display:none}
@@ -97,20 +102,42 @@ button:disabled{opacity:.52;cursor:default}
 <button type="button" data-view="side">Side</button>
 <button type="button" data-view="back">Back</button>
 <button type="button" data-view="resetview">Reset view</button>
+<button type="button" data-view="zoomout">Zoom −</button>
+<button type="button" data-view="zoomin">Zoom +</button>
 </div>
-<p class="hint">Click a joint and drag to rotate it. Hold Shift and drag to twist. Drag empty space to orbit around the model. Scroll to zoom.</p>
+<p class="hint">Click a joint and drag to rotate it. Hold Shift and drag to twist. Drag empty space to orbit around the model. Hold Ctrl and scroll, or use Zoom, to resize. Ctrl+Z undoes the last change.</p>
+<p class="status" id="studioStatus" role="status" aria-live="polite"></p>
 </div>
 
 <div class="p3controls">
 <section class="p3card">
+<div class="p3cardHead"><h2>Dummies</h2><span class="badge" id="dummyCount">1 of 8</span></div>
+<p class="hint">Click a dummy to make it active. Only the active dummy moves joints. Up to 8 dummies share the frame, and each dummy has its own color.</p>
+<div class="p3chips" id="dummyBtns" role="group" aria-label="Choose the active dummy"></div>
+<div class="p3row"><button id="addDummy" type="button">+ Add dummy</button><button id="removeDummy" type="button">Remove active dummy</button></div>
+</section>
+
+<section class="p3card">
+<h2>Move dummy</h2>
+<p class="hint">Move the active dummy on the stage. Use Turn body to spin the whole dummy.</p>
+<div class="p3rot"><label for="moveX">Left / right <output id="outMoveX">0.00</output></label><input id="moveX" type="range" min="-4" max="4" step="0.05" value="0"></div>
+<div class="p3rot"><label for="moveZ">Forward / back <output id="outMoveZ">0.00</output></label><input id="moveZ" type="range" min="-4" max="4" step="0.05" value="0"></div>
+<div class="p3rot"><label for="moveY">Lift <output id="outMoveY">0.00</output></label><input id="moveY" type="range" min="0" max="2.5" step="0.05" value="0"></div>
+<div class="p3rot"><label for="moveYaw">Turn body <output id="outMoveYaw">0°</output></label><input id="moveYaw" type="range" min="-180" max="180" step="1" value="0"></div>
+<div class="p3row"><button id="resetDummyPos" type="button">Reset position</button></div>
+</section>
+
+<section class="p3card">
 <h2>Pose</h2>
 <div class="p3chips" id="presetBtns"></div>
-<div class="p3row"><button id="resetJoint" type="button">Reset joint</button><button id="resetPose" type="button">Reset all</button></div>
+<div class="p3row"><button id="resetJoint" type="button">Reset joint</button><button id="resetPose" type="button">Reset all</button><button id="undoBtn" type="button" title="Undo the last change (Ctrl+Z)">Undo</button></div>
+<p class="hint">Reset all resets the active dummy and camera. Locked joints keep their angles. Ctrl+Z or Undo steps back.</p>
 </section>
 
 <section class="p3card">
 <h2>Joint</h2>
 <label class="p3field">Joint<select id="jointSelect"></select></label>
+<div class="p3row"><button id="lockJoint" type="button" aria-pressed="false" title="Lock the selected joint so it does not rotate">Lock joint</button></div>
 <div class="p3rot" data-axis="0"><label for="rotX">X rotation <output id="outX">0°</output></label><input id="rotX" type="range" min="-180" max="180" step="1" value="0"></div>
 <div class="p3rot" data-axis="1"><label for="rotY">Y rotation <output id="outY">0°</output></label><input id="rotY" type="range" min="-180" max="180" step="1" value="0"></div>
 <div class="p3rot" data-axis="2"><label for="rotZ">Z rotation <output id="outZ">0°</output></label><input id="rotZ" type="range" min="-180" max="180" step="1" value="0"></div>
@@ -127,7 +154,6 @@ button:disabled{opacity:.52;cursor:default}
 <p class="hint" id="dbHint"></p>
 </form>
 </section>
-
 </div>
 </section>
 
@@ -186,34 +212,56 @@ if (adminSecret) adminSecret.addEventListener('dblclick', () => { if (!creditsPa
 const shared = PendingDB.isShared();
 $('#modeBadge').textContent = shared ? 'Shared queue' : 'Queue: this device';
 $('#dbHint').textContent = shared
-  ? 'Your pose goes to the shared pending queue. The Admin reviews it there.'
-  : 'Saved poses stay in this browser only until a shared database is connected.';
+  ? 'Your pose goes to the shared pending queue. The Admin reviews it there. The saved pose keeps the camera view shown on the stage.'
+  : 'Saved poses stay in this browser only until a shared database is connected. The saved pose keeps the camera view shown on the stage.';
 
-// Build preset buttons and joint choices.
-const presetBtns = $('#presetBtns');
-for (const name of Object.keys(Pose3D.PRESETS)) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = Pose3D.PRESET_LABELS[name] || name;
-  b.onclick = () => {
-    view.setPose(Pose3D.poseFromPreset(name, view.getPose().camera));
-    syncJointControls();
-  };
-  presetBtns.append(b);
+// Status lines.
+const studioStatus = $('#studioStatus'), statusEl = $('#saveStatus');
+function setStudioStatus(text, kind) {
+  studioStatus.textContent = text || '';
+  studioStatus.className = 'status' + (kind ? ' ' + kind : '');
 }
-const jointSelect = $('#jointSelect');
-for (const j of Pose3D.SELECTABLE) jointSelect.add(new Option(j.name, j.id));
-let selected = 'shoulderR';
-jointSelect.value = selected;
-
-const sliders = [$('#rotX'), $('#rotY'), $('#rotZ')];
-const outputs = [$('#outX'), $('#outY'), $('#outZ')];
-const statusEl = $('#saveStatus');
 function setSaveStatus(text, kind) {
   statusEl.textContent = text || '';
   statusEl.className = 'status' + (kind ? ' ' + kind : '');
 }
 
+// UI elements.
+const jointSelect = $('#jointSelect');
+const JOINT_NAME = {};
+for (const j of Pose3D.SELECTABLE) {
+  JOINT_NAME[j.id] = j.name;
+  jointSelect.add(new Option(j.name, j.id));
+}
+let selected = 'shoulderR';
+jointSelect.value = selected;
+const sliders = [$('#rotX'), $('#rotY'), $('#rotZ')];
+const outputs = [$('#outX'), $('#outY'), $('#outZ')];
+const lockBtn = $('#lockJoint'), resetJointBtn = $('#resetJoint'), resetPoseBtn = $('#resetPose'), undoBtn = $('#undoBtn');
+const moveSliders = {x: $('#moveX'), z: $('#moveZ'), y: $('#moveY'), yaw: $('#moveYaw')};
+const moveOutputs = {x: $('#outMoveX'), z: $('#outMoveZ'), y: $('#outMoveY'), yaw: $('#outMoveYaw')};
+const addDummyBtn = $('#addDummy'), removeDummyBtn = $('#removeDummy'), resetDummyPosBtn = $('#resetDummyPos');
+const dummyBtns = $('#dummyBtns'), dummyCountEl = $('#dummyCount'), presetBtns = $('#presetBtns');
+const DUMMY_LETTERS = 'ABCDEFGH';
+const DUMMY_SLOTS = [[0, 0], [1.05, 0], [-1.05, 0], [0, -1.05], [1.05, -1.05], [-1.05, -1.05], [2.1, 0], [-2.1, 0]];
+
+// Undo history.
+const history = [];
+const MAX_HISTORY = 80;
+function syncUndo() { undoBtn.disabled = history.length === 0; }
+function pushHistory(pose) {
+  history.push(pose || view.getPose());
+  if (history.length > MAX_HISTORY) history.shift();
+  syncUndo();
+}
+function undo() {
+  if (!history.length) return;
+  view.setPose(history.pop());
+  syncAll();
+  setStudioStatus('Undid the last change.', 'ok');
+}
+
+// Studio view. Joint drags and orbits report the pose before the change, for Undo.
 const view = Pose3D.mount($('#p3canvas'), {
   pose: Pose3D.poseFromPreset('neutral'),
   selected,
@@ -223,49 +271,229 @@ const view = Pose3D.mount($('#p3canvas'), {
     jointSelect.value = id;
     syncJointControls();
   },
-  onChange() {
-    syncJointControls();
-  }
+  onEditStart(snapshot) { pushHistory(snapshot); }
 });
 
-function syncJointControls() {
+function activeDummy() {
   const p = view.getPose();
-  const rot = p.rotations[selected] || [0, 0, 0];
-  for (let i = 0; i < 3; i++) {
-    const val = Math.round(rot[i]);
-    if (String(sliders[i].value) !== String(val) || sliders[i] !== document.activeElement) sliders[i].value = val;
-    outputs[i].textContent = val + '°';
+  return p.dummies[p.active] || p.dummies[0];
+}
+function isLocked(jointId) {
+  const d = activeDummy();
+  return !!(d.locks && d.locks.includes(jointId));
+}
+function syncLock() {
+  const d = activeDummy();
+  const locked = d.locks.includes(selected);
+  lockBtn.setAttribute('aria-pressed', String(locked));
+  lockBtn.textContent = locked ? 'Unlock joint' : 'Lock joint';
+  sliders.forEach(s => { s.disabled = locked; });
+  resetJointBtn.disabled = locked;
+  for (const o of jointSelect.options) {
+    const base = JOINT_NAME[o.value] || o.value;
+    const mark = d.locks.includes(o.value) ? ' · locked' : '';
+    if (o.textContent !== base + mark) o.textContent = base + mark;
   }
 }
-function applySlider(axis, value) {
-  const p = view.getPose();
-  if (!p.rotations[selected]) p.rotations[selected] = [0, 0, 0];
-  const rot = p.rotations[selected];
-  rot[axis] = Number(value);
-  view.setPose(p);
-  outputs[axis].textContent = Math.round(Number(value)) + '°';
+function syncJointControls() {
+  const d = activeDummy();
+  const rot = d.rotations[selected] || [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    const val = Math.round(rot[i]);
+    if (String(sliders[i].value) !== String(val)) sliders[i].value = val;
+    outputs[i].textContent = val + '°';
+  }
+  syncLock();
 }
-sliders.forEach((slider, axis) => slider.addEventListener('input', () => applySlider(axis, slider.value)));
+function syncMoveControls() {
+  const d = activeDummy();
+  const vals = {x: d.offset[0], z: d.offset[2], y: d.offset[1], yaw: d.yaw};
+  for (const key of Object.keys(moveSliders)) {
+    const el = moveSliders[key];
+    const val = vals[key];
+    if (Number(el.value) !== Number(val)) el.value = val;
+    const shown = key === 'yaw' ? Math.round(val) + '°' : Number(val).toFixed(2);
+    if (moveOutputs[key].textContent !== shown) moveOutputs[key].textContent = shown;
+  }
+}
+function renderDummies() {
+  const p = view.getPose();
+  dummyBtns.replaceChildren(...p.dummies.map((d, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dummyChip';
+    b.setAttribute('aria-pressed', String(i === p.active));
+    b.title = i === p.active ? 'Dummy ' + DUMMY_LETTERS[i] + ' is active' : 'Make dummy ' + DUMMY_LETTERS[i] + ' active';
+    const dot = document.createElement('i');
+    dot.style.background = Pose3D.DUMMY_THEMES[i % Pose3D.DUMMY_THEMES.length].left.base;
+    b.append(dot, document.createTextNode('Dummy ' + DUMMY_LETTERS[i]));
+    b.onclick = () => selectDummy(i);
+    return b;
+  }));
+  dummyCountEl.textContent = p.dummies.length + ' of ' + Pose3D.MAX_DUMMIES;
+  addDummyBtn.disabled = p.dummies.length >= Pose3D.MAX_DUMMIES;
+  removeDummyBtn.disabled = p.dummies.length <= 1;
+}
+function syncAll() {
+  renderDummies();
+  syncJointControls();
+  syncMoveControls();
+  syncUndo();
+}
+function selectDummy(i) {
+  const p = view.getPose();
+  if (i === p.active || !p.dummies[i]) return;
+  p.active = i;
+  view.setPose(p);
+  syncAll();
+  setStudioStatus('Dummy ' + DUMMY_LETTERS[i] + ' is active. Only this dummy moves joints.', 'ok');
+}
+function addDummy() {
+  const p = view.getPose();
+  if (p.dummies.length >= Pose3D.MAX_DUMMIES) return;
+  const slot = DUMMY_SLOTS.find(([x, z]) => !p.dummies.some(d => Math.hypot(d.offset[0] - x, d.offset[2] - z) < 0.4)) || [0, 0];
+  pushHistory(p);
+  p.dummies.push({rotations: Pose3D.poseFromPreset('neutral').dummies[0].rotations, offset: [slot[0], 0, slot[1]], yaw: 0, locks: []});
+  p.active = p.dummies.length - 1;
+  view.setPose(p);
+  syncAll();
+  setStudioStatus('Added dummy ' + DUMMY_LETTERS[p.active] + '. It is the active dummy.', 'ok');
+}
+function removeDummy() {
+  const p = view.getPose();
+  if (p.dummies.length <= 1) return;
+  pushHistory(p);
+  const gone = DUMMY_LETTERS[p.active];
+  p.dummies.splice(p.active, 1);
+  p.active = Math.min(p.active, p.dummies.length - 1);
+  view.setPose(p);
+  syncAll();
+  setStudioStatus('Removed dummy ' + gone + '.', 'ok');
+}
+
+// Joint lock.
+lockBtn.onclick = () => {
+  const p = view.getPose();
+  const d = p.dummies[p.active];
+  const i = d.locks.indexOf(selected);
+  if (i >= 0) d.locks.splice(i, 1); else d.locks.push(selected);
+  view.setPose(p);
+  syncJointControls();
+  setStudioStatus((i >= 0 ? 'Unlocked ' : 'Locked ') + (JOINT_NAME[selected] || selected) + '.', 'ok');
+};
+addDummyBtn.onclick = addDummy;
+removeDummyBtn.onclick = removeDummy;
+undoBtn.onclick = undo;
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+  if ((e.key || '').toLowerCase() !== 'z') return;
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'range'))) return;
+  e.preventDefault();
+  undo();
+});
+
+// Slider edits share one Undo step per drag or key press.
+function wireSliderHistory(slider, apply) {
+  let before = null;
+  const begin = () => { if (before == null) before = view.getPose(); };
+  slider.addEventListener('pointerdown', begin);
+  slider.addEventListener('keydown', begin);
+  slider.addEventListener('input', () => {
+    if (before == null) before = view.getPose();
+    apply(Number(slider.value));
+  });
+  slider.addEventListener('change', () => {
+    if (before != null) { pushHistory(before); before = null; }
+  });
+}
+function applyJointSlider(axis, value) {
+  if (isLocked(selected)) return;
+  const p = view.getPose();
+  const d = p.dummies[p.active];
+  if (!d.rotations[selected]) d.rotations[selected] = [0, 0, 0];
+  d.rotations[selected][axis] = value;
+  view.setPose(p);
+  outputs[axis].textContent = Math.round(value) + '°';
+}
+sliders.forEach((slider, axis) => wireSliderHistory(slider, value => applyJointSlider(axis, value)));
 jointSelect.addEventListener('change', () => {
   selected = jointSelect.value;
   view.setSelected(selected);
   syncJointControls();
 });
-$('#resetJoint').onclick = () => {
+
+function applyMoveSlider(key, value) {
   const p = view.getPose();
-  p.rotations[selected] = [0, 0, 0];
+  const d = p.dummies[p.active];
+  if (key === 'x') { d.offset[0] = value; moveOutputs.x.textContent = value.toFixed(2); }
+  else if (key === 'z') { d.offset[2] = value; moveOutputs.z.textContent = value.toFixed(2); }
+  else if (key === 'y') { d.offset[1] = value; moveOutputs.y.textContent = value.toFixed(2); }
+  else { d.yaw = value; moveOutputs.yaw.textContent = Math.round(value) + '°'; }
+  view.setPose(p);
+}
+for (const key of Object.keys(moveSliders)) wireSliderHistory(moveSliders[key], value => applyMoveSlider(key, value));
+resetDummyPosBtn.onclick = () => {
+  const p = view.getPose();
+  const d = p.dummies[p.active];
+  pushHistory(p);
+  d.offset = [0, 0, 0];
+  d.yaw = 0;
+  view.setPose(p);
+  syncAll();
+  setStudioStatus('Dummy ' + DUMMY_LETTERS[p.active] + ' is back at the center.', 'ok');
+};
+
+// Presets, reset and undo.
+for (const name of Object.keys(Pose3D.PRESETS)) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = Pose3D.PRESET_LABELS[name] || name;
+  b.onclick = () => {
+    const p = view.getPose();
+    const d = p.dummies[p.active];
+    const preset = Pose3D.poseFromPreset(name).dummies[0].rotations;
+    pushHistory(p);
+    let kept = 0;
+    for (const id of Object.keys(preset)) {
+      if (d.locks.includes(id)) { kept++; continue; }
+      d.rotations[id] = preset[id].slice();
+    }
+    view.setPose(p);
+    syncJointControls();
+    setStudioStatus('Applied the ' + b.textContent + ' preset.' + (kept ? ' Locked joints did not change.' : ''), 'ok');
+  };
+  presetBtns.append(b);
+}
+resetJointBtn.onclick = () => {
+  if (isLocked(selected)) return;
+  const p = view.getPose();
+  const d = p.dummies[p.active];
+  pushHistory(p);
+  d.rotations[selected] = [0, 0, 0];
   view.setPose(p);
   syncJointControls();
+  setStudioStatus('Reset ' + (JOINT_NAME[selected] || selected) + '.', 'ok');
 };
-$('#resetPose').onclick = () => {
-  view.setPose(Pose3D.poseFromPreset('neutral'));
+resetPoseBtn.onclick = () => {
+  const p = view.getPose();
+  const d = p.dummies[p.active];
+  pushHistory(p);
+  for (const id of Object.keys(d.rotations)) {
+    if (!d.locks.includes(id)) d.rotations[id] = [0, 0, 0];
+  }
+  d.offset = [0, 0, 0];
+  d.yaw = 0;
+  p.camera = Object.assign({}, Pose3D.DEFAULT_CAMERA);
+  view.setPose(p);
   selected = 'shoulderR';
   jointSelect.value = selected;
   view.setSelected(selected);
-  syncJointControls();
+  syncAll();
+  setStudioStatus('Reset dummy ' + DUMMY_LETTERS[p.active] + ' and the camera. Locked joints did not change.', 'ok');
 };
 
-// Camera view buttons.
+// Camera view buttons and zoom.
 const CAM_VIEWS = {
   front: {yaw: 0, pitch: 0.06, distance: 4.0},
   angle: {yaw: 0.55, pitch: 0.14, distance: 3.9},
@@ -274,10 +502,22 @@ const CAM_VIEWS = {
   resetview: {yaw: Pose3D.DEFAULT_CAMERA.yaw, pitch: Pose3D.DEFAULT_CAMERA.pitch, distance: Pose3D.DEFAULT_CAMERA.distance}
 };
 document.querySelectorAll('.p3camRow button').forEach(b => {
-  b.onclick = () => view.setCamera(CAM_VIEWS[b.dataset.view] || CAM_VIEWS.angle);
+  b.onclick = () => {
+    const kind = b.dataset.view;
+    const p = view.getPose();
+    pushHistory(p);
+    if (kind === 'zoomin' || kind === 'zoomout') {
+      const factor = kind === 'zoomin' ? 0.85 : 1 / 0.85;
+      p.camera = Object.assign({}, p.camera, {distance: Math.min(14, Math.max(1.2, p.camera.distance * factor))});
+    } else {
+      p.camera = Object.assign({}, p.camera, CAM_VIEWS[kind] || CAM_VIEWS.angle);
+    }
+    view.setPose(p);
+    setStudioStatus(kind === 'zoomin' ? 'Zoomed in.' : kind === 'zoomout' ? 'Zoomed out.' : 'Camera view changed.', 'ok');
+  };
 });
 
-// Save to the pending queue.
+// Save to the pending queue. The pose keeps the current stage camera.
 const saveBtn = $('#saveBtn'), nameInput = $('#poseName'), creditInput = $('#poseCredit'), notesInput = $('#poseNotes');
 $('#saveForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -309,7 +549,7 @@ $('#saveForm').addEventListener('submit', async e => {
   }
 });
 
-syncJointControls();
+syncAll();
 })();
 </script>
 </body>

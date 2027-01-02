@@ -321,7 +321,7 @@ label.check{flex-direction:row;align-items:center;gap:8px;text-transform:none;le
 <div id="panePending" role="tabpanel" aria-labelledby="tabPending" hidden>
 <section class="card">
 <div class="cardHead"><h2>Pending 3D poses</h2><span class="badgeRow"><span class="badge" id="pdbMode">Queue on this device</span><span class="badge" id="pdbCount" data-on="false">0 pending</span></span></div>
-<p class="hint">Review poses saved from the <a href="pose3d.html" target="_blank" rel="noopener noreferrer">3D Pose Studio ↗</a>. Approve a pose to render a 640 × 640 image of the model on white and add it to the pose list. The pose then leaves this queue. Reject or delete poses you do not want. Approving needs the GitHub token in Settings. Poses approved before this change stay in the Approved filter until you publish or delete them.</p>
+<p class="hint">Review poses saved from the <a href="pose3d.html" target="_blank" rel="noopener noreferrer">3D Pose Studio ↗</a>. Approve a pose to render a 640 × 640 image on white and add it to the pose list. The image uses the camera view from the studio and draws every dummy with its color. The pose then leaves this queue. Reject or delete poses you do not want. Approving needs the GitHub token in Settings. Poses approved before this change stay in the Approved filter until you publish or delete them.</p>
 <div class="row"><button id="pdbRefresh" type="button">Refresh queue</button><span class="status" id="pdbStatus" role="status" aria-live="polite"></span></div>
 <div class="pdbFilters" id="pdbFilters" role="group" aria-label="Filter pending poses">
 <button type="button" data-pdb-filter="pending" aria-pressed="true">Pending</button>
@@ -1336,15 +1336,16 @@ function pdbDate(iso) {
   try { return d.toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}); }
   catch { return d.toLocaleString(); }
 }
-function suggestSoloId(poses) {
+function suggestPoseId(poses, count) {
+  const prefix = count >= 4 ? 'Group' : count === 3 ? 'Trio' : count === 2 ? 'Duo' : 'Solo';
   let max = 0;
   const all = [...(baseIds || []), ...poses.map(p => p.id)];
   for (const id of all) {
     if (typeof id !== 'string') continue;
-    const m = id.match(/^Solo (\d+)$/);
+    const m = id.match(new RegExp('^' + prefix + ' (\\d+)$'));
     if (m) max = Math.max(max, Number(m[1]));
   }
-  return 'Solo ' + String(max + 1).padStart(2, '0');
+  return prefix + ' ' + String(max + 1).padStart(2, '0');
 }
 function buildPendingPublish(item) {
   const wrap = document.createElement('div');
@@ -1358,10 +1359,11 @@ function buildPendingPublish(item) {
   }
   const row = document.createElement('div');
   row.className = 'pdbPubRow';
+  const count = Pose3D.dummyCount ? Pose3D.dummyCount(item.pose) : 1;
   const idLabel = document.createElement('label');
   idLabel.textContent = 'Reference ID';
   const idInput = document.createElement('input');
-  idInput.value = suggestSoloId(addState.poses);
+  idInput.value = suggestPoseId(addState.poses, count);
   idInput.maxLength = 40;
   idInput.spellcheck = false;
   idInput.autocomplete = 'off';
@@ -1379,7 +1381,14 @@ function buildPendingPublish(item) {
   const st = document.createElement('p');
   st.className = 'status';
   btn.onclick = () => publishPendingPose(item, {idInput, promptInput, btn, statusEl: st});
-  wrap.append(row, btn, st);
+  wrap.append(row);
+  if (count > 1) {
+    const note = document.createElement('p');
+    note.className = 'hint';
+    note.textContent = 'This pose has ' + count + ' dummies. The prompt can use A, B, C… for the characters. The image uses the camera view from the studio.';
+    wrap.append(note);
+  }
+  wrap.append(btn, st);
   return wrap;
 }
 async function publishPendingPose(item, ui) {
@@ -1404,7 +1413,8 @@ async function publishPendingPose(item, ui) {
     if (allIds.includes(id)) throw new Error('The ID "' + id + '" is already used. Pick another free ID.');
     const path = await freePath(c, 'uploads/poses/' + slug(id) + '.webp', usedPaths(cur.data));
     await putFile(c, path, dataUrlToBase64(image), 'Add pose image: ' + item.name);
-    const entry = {id, count: 1, name: item.name, prompt, sheet: path, row: 1, column: 1, columns: 1, rows: 1, added: new Date().toISOString()};
+    const count = Pose3D.dummyCount ? Pose3D.dummyCount(item.pose) : 1;
+    const entry = {id, count, name: item.name, prompt, sheet: path, row: 1, column: 1, columns: 1, rows: 1, added: new Date().toISOString()};
     addState = await appendAdditions(c, {poses: [entry]}, 'Add pose: ' + id + ' ' + item.name);
     let leftQueue = true;
     try { await PendingDB.remove(item.id); }

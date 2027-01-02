@@ -5,6 +5,9 @@
   const DEG = Math.PI / 180;
   const TAU = Math.PI * 2;
   const DEFAULT_CAMERA = {yaw: 0.55, pitch: 0.14, distance: 3.9};
+  const MAX_DUMMIES = 8;
+  const MIN_DISTANCE = 1.2;
+  const MAX_DISTANCE = 14;
 
   // Joint hierarchy. Units are metres, Y is up and +Z is the model's front.
   const JOINT_DEFS = [
@@ -67,12 +70,19 @@
     {j: 'ankleR', r: 0.048, group: 'right'}, {j: 'toeR', r: 0.036, group: 'right'}
   ];
 
-  const COLORS = {
-    body: {hi: '#ffffff', base: '#dbe7ea', lo: '#7b929a'},
-    left: {hi: '#f0fff9', base: '#99ebca', lo: '#3c7a6b'},
-    right: {hi: '#fff0ea', base: '#ff9a7d', lo: '#8f4634'},
-    face: {hi: '#9bc3ce', base: '#365562', lo: '#12242b'}
-  };
+  // Color themes for dummies A to H. Each one keeps the shading style of the
+  // original mint and coral mannequin renders, with its own color pair.
+  const FACE = {hi: '#9bc3ce', base: '#365562', lo: '#12242b'};
+  const DUMMY_THEMES = [
+    {name: 'Mint & Coral', body: {hi: '#ffffff', base: '#dbe7ea', lo: '#7b929a'}, left: {hi: '#f0fff9', base: '#99ebca', lo: '#3c7a6b'}, right: {hi: '#fff0ea', base: '#ff9a7d', lo: '#8f4634'}},
+    {name: 'Sky & Indigo', body: {hi: '#ffffff', base: '#d6e6f5', lo: '#7189a0'}, left: {hi: '#eef8ff', base: '#78c6ff', lo: '#2c5f88'}, right: {hi: '#f0f1ff', base: '#8f9cff', lo: '#3d468f'}},
+    {name: 'Sun & Amber', body: {hi: '#ffffff', base: '#f0e8cf', lo: '#96875a'}, left: {hi: '#fffbe0', base: '#ffd75e', lo: '#8a6a12'}, right: {hi: '#fff3e3', base: '#ffab45', lo: '#8a5316'}},
+    {name: 'Leaf & Teal', body: {hi: '#ffffff', base: '#d8ecdf', lo: '#6f947c'}, left: {hi: '#ecfff2', base: '#6fd98a', lo: '#2c6b3a'}, right: {hi: '#e8fcf8', base: '#49c7b8', lo: '#25635c'}},
+    {name: 'Rose & Violet', body: {hi: '#ffffff', base: '#f0dfe9', lo: '#9a7a8c'}, left: {hi: '#ffeaf4', base: '#ff8fc2', lo: '#8a3a62'}, right: {hi: '#f7ecff', base: '#cf8cff', lo: '#5c3a8a'}},
+    {name: 'Ember & Ruby', body: {hi: '#ffffff', base: '#f0e0d8', lo: '#9c7c6c'}, left: {hi: '#fff1e8', base: '#ff9a5e', lo: '#8a4a1f'}, right: {hi: '#ffe9e9', base: '#ff7373', lo: '#8a2d2d'}},
+    {name: 'Aqua & Blue', body: {hi: '#ffffff', base: '#d8eaf0', lo: '#6f8f9c'}, left: {hi: '#e8feff', base: '#5fd9e8', lo: '#246a75'}, right: {hi: '#eaf1ff', base: '#6ea8ff', lo: '#2b4f8a'}},
+    {name: 'Violet & Plum', body: {hi: '#ffffff', base: '#e6dff0', lo: '#847a9c'}, left: {hi: '#f3edff', base: '#b294ff', lo: '#4f3a8a'}, right: {hi: '#ffecfc', base: '#e58cff', lo: '#6b2d7a'}}
+  ];
 
   const PRESET_DEFS = {
     neutral: {},
@@ -135,6 +145,7 @@
 
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
   function round1(v) { return Math.round(v * 10) / 10; }
+  function round2(v) { return Math.round(v * 100) / 100; }
   function cleanRot(arr) {
     if (!Array.isArray(arr)) return [0, 0, 0];
     return [0, 1, 2].map(i => {
@@ -148,27 +159,74 @@
     return {
       yaw: isFinite(yaw) ? yaw : DEFAULT_CAMERA.yaw,
       pitch: isFinite(pitch) ? clamp(pitch, -1.25, 1.25) : DEFAULT_CAMERA.pitch,
-      distance: isFinite(distance) ? clamp(distance, 2.2, 6.5) : DEFAULT_CAMERA.distance
+      distance: isFinite(distance) ? clamp(distance, MIN_DISTANCE, MAX_DISTANCE) : DEFAULT_CAMERA.distance
     };
   }
-  function normalizePose(pose) {
-    const src = pose && typeof pose === 'object' ? pose : {};
-    const srcRot = src.rotations && typeof src.rotations === 'object' ? src.rotations : {};
+  function cleanOffset(off) {
+    const a = Array.isArray(off) ? off : [];
+    const x = Number(a[0]), y = Number(a[1]), z = Number(a[2]);
+    return [
+      isFinite(x) ? clamp(round2(x), -6, 6) : 0,
+      isFinite(y) ? clamp(round2(y), 0, 3) : 0,
+      isFinite(z) ? clamp(round2(z), -6, 6) : 0
+    ];
+  }
+  function cleanLocks(list) {
+    const out = [];
+    if (!Array.isArray(list)) return out;
+    for (const id of list) {
+      if (typeof id === 'string' && JOINT_BY_ID[id] && JOINT_BY_ID[id].selectable && !out.includes(id)) out.push(id);
+    }
+    return out;
+  }
+  function cleanDummy(src) {
+    const d = src && typeof src === 'object' ? src : {};
+    const srcRot = d.rotations && typeof d.rotations === 'object' ? d.rotations : {};
     const rotations = {};
     for (const j of JOINTS) rotations[j.id] = cleanRot(srcRot[j.id]);
-    return {v: 1, rotations, camera: cleanCamera(src.camera)};
+    const yaw = Number(d.yaw);
+    return {
+      rotations,
+      offset: cleanOffset(d.offset),
+      yaw: isFinite(yaw) ? round1(clamp(yaw, -180, 180)) : 0,
+      locks: cleanLocks(d.locks)
+    };
+  }
+  // Poses saved before multi-dummy support have only rotations and camera.
+  // They load as one dummy at the center.
+  function normalizePose(pose) {
+    const src = pose && typeof pose === 'object' ? pose : {};
+    let dummies;
+    if (Array.isArray(src.dummies) && src.dummies.length) {
+      dummies = src.dummies.slice(0, MAX_DUMMIES).map(cleanDummy);
+    } else {
+      dummies = [cleanDummy({rotations: src.rotations})];
+    }
+    const ai = Math.floor(Number(src.active));
+    const active = isFinite(ai) ? clamp(ai, 0, dummies.length - 1) : 0;
+    return {v: 2, dummies, active, camera: cleanCamera(src.camera)};
   }
   function clonePose(pose) {
     const n = normalizePose(pose);
-    return {v: 1, rotations: n.rotations, camera: Object.assign({}, n.camera)};
+    return {
+      v: 2,
+      dummies: n.dummies.map(d => {
+        const rotations = {};
+        for (const j of JOINTS) rotations[j.id] = d.rotations[j.id].slice();
+        return {rotations, offset: d.offset.slice(), yaw: d.yaw, locks: d.locks.slice()};
+      }),
+      active: n.active,
+      camera: Object.assign({}, n.camera)
+    };
   }
   function poseFromPreset(name, camera) {
     const preset = PRESET_DEFS[name] || {};
     const rotations = {};
     for (const j of JOINTS) rotations[j.id] = cleanRot(preset[j.id]);
-    return normalizePose({v: 1, rotations, camera: camera || DEFAULT_CAMERA});
+    return normalizePose({v: 2, dummies: [{rotations, offset: [0, 0, 0], yaw: 0, locks: []}], active: 0, camera: camera || DEFAULT_CAMERA});
   }
   function hasPreset(name) { return Object.prototype.hasOwnProperty.call(PRESET_DEFS, name); }
+  function dummyCount(pose) { return normalizePose(pose).dummies.length; }
 
   // 3x3 rotation helpers (row-major).
   function matEuler(rot) {
@@ -195,7 +253,8 @@
       m[6] * v[0] + m[7] * v[1] + m[8] * v[2]
     ];
   }
-  function computeWorld(rotations) {
+  // World positions for one dummy, including its stage position and turn.
+  function computeWorld(rotations, dummy) {
     const world = {};
     for (const j of JOINTS) {
       const local = matEuler(rotations[j.id]);
@@ -205,6 +264,19 @@
         const p = world[j.parent];
         const o = mulVec(p.rot, j.offset);
         world[j.id] = {pos: [p.pos[0] + o[0], p.pos[1] + o[1], p.pos[2] + o[2]], rot: mulMat(p.rot, local)};
+      }
+    }
+    if (dummy) {
+      const off = cleanOffset(dummy.offset);
+      const yawDeg = Number(dummy.yaw);
+      const yaw = isFinite(yawDeg) ? yawDeg * DEG : 0;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const ym = [cy, 0, sy, 0, 1, 0, -sy, 0, cy];
+      for (const j of JOINTS) {
+        const wj = world[j.id];
+        const p = wj.pos;
+        wj.pos = [p[0] * cy + p[2] * sy + off[0], p[1] + off[1], -p[0] * sy + p[2] * cy + off[2]];
+        if (yaw) wj.rot = mulMat(ym, wj.rot);
       }
     }
     return world;
@@ -304,51 +376,87 @@
   function drawScene(ctx, w, h, pose, opts) {
     const isLight = !!(opts && opts.isLight);
     const cam = buildCamera(pose.camera, w, h);
-    const world = computeWorld(pose.rotations);
+    const layers = pose.dummies.map((d, i) => {
+      const theme = DUMMY_THEMES[i % DUMMY_THEMES.length];
+      return {
+        dummy: d,
+        index: i,
+        theme,
+        world: computeWorld(d.rotations, d),
+        pal: {body: theme.body, left: theme.left, right: theme.right, face: FACE}
+      };
+    });
+    const activeLayer = layers[clamp(pose.active, 0, layers.length - 1)];
     const outline = isLight ? 'rgba(25,45,54,.28)' : 'rgba(4,14,18,.38)';
 
-    // Grid floor and soft shadow.
+    // Grid floor, soft shadows and the active dummy marker.
     if (opts && opts.showFloor) {
+      let spread = 0;
+      for (const l of layers) spread = Math.max(spread, Math.abs(l.dummy.offset[0]), Math.abs(l.dummy.offset[2]));
+      const step = 0.3;
+      const ext = clamp(Math.ceil((spread + 1.0) / step) * step, 1.5, 4.5);
+      const n = Math.round(ext / step);
       ctx.save();
       ctx.lineWidth = 1;
       ctx.strokeStyle = isLight ? 'rgba(25,45,54,.10)' : 'rgba(153,235,202,.13)';
-      const ext = 1.5, step = 0.3;
-      for (let i = -5; i <= 5; i++) {
+      for (let i = -n; i <= n; i++) {
         const v = round1(i * step);
         const a1 = projectPoint([-ext, 0, v], cam), b1 = projectPoint([ext, 0, v], cam);
         ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
         const a2 = projectPoint([v, 0, -ext], cam), b2 = projectPoint([v, 0, ext], cam);
         ctx.beginPath(); ctx.moveTo(a2.x, a2.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
       }
-      const pel = world.pelvis.pos;
-      const sh = projectPoint([pel[0], 0, pel[2]], cam);
-      const rx = 0.52 * sh.s, ry = rx * 0.34;
-      ctx.translate(sh.x, sh.y);
-      ctx.scale(1, ry / Math.max(1, rx));
-      const sg = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
-      sg.addColorStop(0, isLight ? 'rgba(25,45,54,.22)' : 'rgba(0,0,0,.42)');
-      sg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill();
+      for (const l of layers) {
+        const pel = l.world.pelvis.pos;
+        const sh = projectPoint([pel[0], 0, pel[2]], cam);
+        if (sh.z < 0.15) continue;
+        const rx = 0.52 * sh.s, ry = rx * 0.34;
+        ctx.save();
+        ctx.translate(sh.x, sh.y);
+        ctx.scale(1, ry / Math.max(1, rx));
+        const sg = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
+        sg.addColorStop(0, isLight ? 'rgba(25,45,54,.22)' : 'rgba(0,0,0,.42)');
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+      if (opts.activeRing) {
+        const pel = activeLayer.world.pelvis.pos;
+        const dotP = projectPoint([pel[0], 0.002, pel[2]], cam);
+        if (dotP.z >= 0.15) {
+          const rx = 0.46 * dotP.s, ry = rx * 0.34;
+          ctx.save();
+          ctx.translate(dotP.x, dotP.y);
+          ctx.scale(1, ry / Math.max(1, rx));
+          ctx.beginPath(); ctx.arc(0, 0, rx, 0, TAU);
+          ctx.lineWidth = Math.max(2, 0.022 * dotP.s);
+          ctx.strokeStyle = isLight ? 'rgba(15,122,90,.85)' : activeLayer.theme.left.base;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
       ctx.restore();
     }
 
     const items = [];
-    for (const b of BONES) {
-      const wa = world[b.a], wb = world[b.b];
-      const pa = projectPoint(wa.pos, cam), pb = projectPoint(wb.pos, cam);
-      if (pa.z < 0.15 || pb.z < 0.15) continue;
-      items.push({type: 'bone', a: pa, b: pb, rA: b.r1 * pa.s, rB: b.r2 * pb.s, pal: COLORS[b.group], depth: (pa.z + pb.z) / 2});
+    for (const l of layers) {
+      for (const b of BONES) {
+        const wa = l.world[b.a], wb = l.world[b.b];
+        const pa = projectPoint(wa.pos, cam), pb = projectPoint(wb.pos, cam);
+        if (pa.z < 0.15 || pb.z < 0.15) continue;
+        items.push({type: 'bone', a: pa, b: pb, rA: b.r1 * pa.s, rB: b.r2 * pb.s, pal: l.pal[b.group], depth: (pa.z + pb.z) / 2});
+      }
+      for (const s of SPHERES) {
+        const p = projectPoint(l.world[s.j].pos, cam);
+        if (p.z < 0.15) continue;
+        items.push({type: 'sphere', p, r: s.r * p.s, pal: l.pal[s.group], depth: p.z});
+      }
+      const headW = l.world.head;
+      const faceOff = mulVec(headW.rot, [0, -0.012, 0.128]);
+      const faceP = projectPoint([headW.pos[0] + faceOff[0], headW.pos[1] + faceOff[1], headW.pos[2] + faceOff[2]], cam);
+      if (faceP.z >= 0.15) items.push({type: 'sphere', p: faceP, r: 0.03 * faceP.s, pal: l.pal.face, depth: faceP.z - 0.01});
     }
-    for (const s of SPHERES) {
-      const p = projectPoint(world[s.j].pos, cam);
-      if (p.z < 0.15) continue;
-      items.push({type: 'sphere', p, r: s.r * p.s, pal: COLORS[s.group], depth: p.z});
-    }
-    const headW = world.head;
-    const faceOff = mulVec(headW.rot, [0, -0.012, 0.128]);
-    const faceP = projectPoint([headW.pos[0] + faceOff[0], headW.pos[1] + faceOff[1], headW.pos[2] + faceOff[2]], cam);
-    if (faceP.z >= 0.15) items.push({type: 'sphere', p: faceP, r: 0.03 * faceP.s, pal: COLORS.face, depth: faceP.z - 0.01});
     items.sort((a, b) => b.depth - a.depth);
 
     for (const it of items) {
@@ -356,6 +464,7 @@
       else drawSphere(ctx, it.p, it.r, it.pal, outline);
     }
 
+    const world = activeLayer.world;
     const hits = {};
     for (const j of SELECTABLE) {
       const p = projectPoint(world[j.id].pos, cam);
@@ -363,6 +472,17 @@
       hits[j.id] = {x: p.x, y: p.y, r: j.radius * p.s, z: p.z};
     }
     const hover = opts && opts.hover, selected = opts && opts.selected;
+    if (opts && opts.showLocks) {
+      for (const id of activeLayer.dummy.locks) {
+        const h = hits[id];
+        if (!h || id === selected) continue;
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isLight ? 'rgba(25,45,54,.55)' : 'rgba(255,129,92,.85)';
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.arc(h.x, h.y, Math.max(10, h.r + 4), 0, TAU); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
     if (hover && hover !== selected && hits[hover]) {
       const h = hits[hover];
       ctx.strokeStyle = isLight ? 'rgba(18,122,90,.6)' : 'rgba(153,235,202,.65)';
@@ -380,8 +500,10 @@
       ctx.beginPath(); ctx.arc(h.x, h.y, ringR, 0, TAU); ctx.stroke();
       const meta = JOINT_BY_ID[selected];
       if (meta) {
+        const locked = activeLayer.dummy.locks.includes(selected);
+        const label = meta.name + (locked ? ' (locked)' : '');
         ctx.font = 'bold 12px Arial, sans-serif';
-        const tw = ctx.measureText(meta.name).width;
+        const tw = ctx.measureText(label).width;
         const padX = 7, bw = tw + padX * 2, bh = 22;
         let lx = h.x + ringR + 8, ly = h.y - bh / 2;
         if (lx + bw > w - 4) lx = h.x - ringR - 8 - bw;
@@ -392,7 +514,7 @@
         ctx.fill();
         ctx.fillStyle = isLight ? '#ffffff' : '#10262b';
         ctx.textBaseline = 'middle';
-        ctx.fillText(meta.name, lx + padX, ly + bh / 2 + 0.5);
+        ctx.fillText(label, lx + padX, ly + bh / 2 + 0.5);
       }
     }
     return {hits, world, cam};
@@ -402,7 +524,7 @@
     if (!canvas || typeof canvas.getContext !== 'function') throw new Error('A canvas is needed for the 3D view.');
     const opts = Object.assign({
       interactive: false, showFloor: true, selected: null, pose: null,
-      onChange: null, onSelect: null, onCamera: null
+      onChange: null, onSelect: null, onCamera: null, onEditStart: null
     }, options || {});
     const ctx = canvas.getContext('2d');
     let pose = normalizePose(opts.pose);
@@ -422,13 +544,20 @@
       cssW = w; cssH = h;
       return true;
     }
+    function activeDummy() {
+      return pose.dummies[pose.active] || pose.dummies[0];
+    }
     function render() {
       if (destroyed) return;
       if (!resize()) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      const res = drawScene(ctx, cssW, cssH, pose, {selected, hover, showFloor: opts.showFloor, isLight});
+      const res = drawScene(ctx, cssW, cssH, pose, {
+        selected, hover, showFloor: opts.showFloor, isLight,
+        activeRing: !!opts.interactive,
+        showLocks: !!opts.interactive
+      });
       hitMap = res.hits;
     }
     function localPoint(e) {
@@ -444,7 +573,7 @@
         const h = hitMap[j.id];
         if (!h) continue;
         const d = Math.hypot(x - h.x, y - h.y);
-        const limit = Math.max(20, h.r + 9);
+        const limit = Math.max(24, h.r + 12);
         if (d <= limit && d < bestD) { best = j.id; bestD = d; }
       }
       return best;
@@ -464,16 +593,33 @@
         e.preventDefault();
         const pt = localPoint(e);
         const hit = hitJoint(pt.x, pt.y);
-        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
         if (hit) {
           selected = hit;
           if (opts.onSelect) opts.onSelect(hit);
-          drag = {mode: 'joint', id: hit, pointerId: e.pointerId, sx: pt.x, sy: pt.y, rot: (pose.rotations[hit] || [0, 0, 0]).slice(), shift: !!e.shiftKey};
           hover = hit;
+          const dummy = activeDummy();
+          if (dummy.locks.includes(hit)) {
+            // Locked joints can be selected, but they do not rotate.
+            hover = hit;
+            canvas.style.cursor = 'pointer';
+            render();
+            return;
+          }
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          drag = {
+            mode: 'joint', id: hit, pointerId: e.pointerId, sx: pt.x, sy: pt.y,
+            rot: (dummy.rotations[hit] || [0, 0, 0]).slice(), shift: !!e.shiftKey,
+            snapshot: clonePose(pose), started: false
+          };
           canvas.style.cursor = 'grabbing';
           render();
         } else {
-          drag = {mode: 'orbit', pointerId: e.pointerId, sx: pt.x, sy: pt.y, yaw: pose.camera.yaw, pitch: pose.camera.pitch};
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          drag = {
+            mode: 'orbit', pointerId: e.pointerId, sx: pt.x, sy: pt.y,
+            yaw: pose.camera.yaw, pitch: pose.camera.pitch,
+            snapshot: clonePose(pose), started: false
+          };
           canvas.style.cursor = 'grabbing';
         }
       });
@@ -490,9 +636,15 @@
         }
         if (drag.pointerId !== e.pointerId) return;
         const dx = pt.x - drag.sx, dy = pt.y - drag.sy;
+        if (Math.abs(dx) + Math.abs(dy) < 0.5) return;
+        if (!drag.started) {
+          drag.started = true;
+          if (opts.onEditStart && drag.snapshot) opts.onEditStart(drag.snapshot);
+        }
         if (drag.mode === 'joint') {
           const meta = JOINT_BY_ID[drag.id];
           const r = drag.rot.slice();
+          const dummy = activeDummy();
           const body = meta && meta.group === 'body';
           if (body) {
             if (drag.shift) r[2] = clamp(drag.rot[2] + dx * 0.4, -180, 180);
@@ -507,7 +659,7 @@
               r[0] = clamp(drag.rot[0] + dy * 0.4, -180, 180);
             }
           }
-          pose.rotations[drag.id] = r.map(round1);
+          dummy.rotations[drag.id] = r.map(round1);
           hover = drag.id;
           render();
           if (opts.onChange) opts.onChange(clonePose(pose));
@@ -535,9 +687,11 @@
         if (hover) { hover = null; canvas.style.cursor = 'grab'; render(); }
       });
       on(canvas, 'wheel', e => {
+        // Plain wheel events scroll the page. Hold Ctrl (or Cmd) to zoom.
+        if (!(e.ctrlKey || e.metaKey)) return;
         e.preventDefault();
         const factor = Math.exp((e.deltaY || 0) * 0.0012);
-        pose.camera.distance = clamp(pose.camera.distance * factor, 2.2, 6.5);
+        pose.camera.distance = clamp(pose.camera.distance * factor, MIN_DISTANCE, MAX_DISTANCE);
         render();
         if (opts.onCamera) opts.onCamera(Object.assign({}, pose.camera));
         if (opts.onChange) opts.onChange(clonePose(pose));
@@ -576,7 +730,7 @@
   }
 
   // Draw one pose into a plain canvas at a fixed size, with no input handlers.
-  // Used to render approved poses into images for the pose list.
+  // It uses the saved stage camera, so the image matches the studio view.
   function renderToCanvas(canvas, pose, options) {
     if (!canvas || typeof canvas.getContext !== 'function') throw new Error('A canvas is needed for the 3D view.');
     const opts = Object.assign({isLight: true, showFloor: true, background: '#ffffff', width: 0, height: 0}, options || {});
@@ -591,7 +745,10 @@
       ctx.fillStyle = opts.background;
       ctx.fillRect(0, 0, w, h);
     }
-    drawScene(ctx, w, h, normalizePose(pose), {selected: null, hover: null, showFloor: !!opts.showFloor, isLight: !!opts.isLight});
+    drawScene(ctx, w, h, normalizePose(pose), {
+      selected: null, hover: null, showFloor: !!opts.showFloor, isLight: !!opts.isLight,
+      activeRing: false, showLocks: false
+    });
     return canvas;
   }
 
@@ -601,10 +758,13 @@
     PRESETS: PRESET_DEFS,
     PRESET_LABELS,
     DEFAULT_CAMERA,
+    MAX_DUMMIES,
+    DUMMY_THEMES,
     normalizePose,
     clonePose,
     poseFromPreset,
     hasPreset,
+    dummyCount,
     computeWorld,
     buildCamera,
     renderToCanvas,
