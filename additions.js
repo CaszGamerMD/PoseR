@@ -2583,6 +2583,18 @@ window.adminAdditions={
       "src": "uploads/swatches/red-signal-bloom-pulse-relay.webp"
     },
     {
+      "name": "Red Velvet Etching",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Black",
+        "Brown",
+        "White"
+      ],
+      "prompt": "Deep red roses and dark etched leaves wind across a warm cream ground, in a vintage botanical engraving style with dense shadow lines. Use it for Victorian prints, rose-patterned gowns, etched leather panels and gothic-romantic accessories.",
+      "src": "uploads/swatches/red-velvet-etching.webp"
+    },
+    {
       "name": "Red Vermilion Fold",
       "type": "Pattern",
       "palette": [
@@ -2635,6 +2647,18 @@ window.adminAdditions={
       ],
       "prompt": "Braided copper hoses and ribbed metallic cables coiled over each other, with polished couplings and bright orange-gold reflections. Use it for industrial straps, hose details, metallic trims and mechanical accents on techwear outfits.",
       "src": "uploads/swatches/orange-copper-coil.webp"
+    },
+    {
+      "name": "Orange Daybreak",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Red",
+        "Yellow",
+        "Black"
+      ],
+      "prompt": "Feather-like flame strokes sweep upward in red, orange and gold over a deep navy shadow, like wings of paint catching first light. Use it for fiery feathered cloaks, flame-pattern armor, sunrise gradients and dramatic warm outfits.",
+      "src": "uploads/swatches/orange-daybreak.webp"
     },
     {
       "name": "Orange Dune",
@@ -2745,6 +2769,19 @@ window.adminAdditions={
       ],
       "prompt": "Living version of Orange Tangerine Ink: billowing tangerine clouds bloom and split like ink dropped in water, with curling lobes, cream highlights and soft gradients. Use it for cloud-print coats, smoke-pattern dresses, soft draped fabric and swirling graphic panels.",
       "src": "uploads/swatches/orange-tangerine-ink-ink-mitosis.webp"
+    },
+    {
+      "name": "Orange Untethered",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Red",
+        "Yellow",
+        "Green",
+        "Pink"
+      ],
+      "prompt": "Long flowing ribbons of red, orange, gold and lime green twist and stream across a soft pink ground, with calligraphic curves and airy motion. Use it for windswept scarves, ribbon-trimmed coats, flowing layered gowns and energetic warm-toned prints.",
+      "src": "uploads/swatches/orange-untethered.webp"
     },
     {
       "name": "Yellow Gold Leaf",
@@ -3071,6 +3108,17 @@ window.adminAdditions={
       "src": "uploads/swatches/moss-ledge.webp"
     },
     {
+      "name": "Teal Sea Glass",
+      "type": "Pattern",
+      "palette": [
+        "Teal",
+        "Green",
+        "White"
+      ],
+      "prompt": "Soft seafoam and teal ocean waves curl in frothy brushstrokes across a pale ground, with translucent foam and gentle splashes. Use it for beachwear prints, flowing summer layers, frosted glass accessories and calm coastal outfits.",
+      "src": "uploads/swatches/teal-sea-glass.webp"
+    },
+    {
       "name": "Blue Arc Flash",
       "type": "Pattern",
       "palette": [
@@ -3189,6 +3237,18 @@ window.adminAdditions={
       ],
       "prompt": "Bright glowing water caustics forming a cellular net of blue ripples, with cyan light lines and deep blue pools between them. Use it for aquatic fabric prints, shimmering scales, glowing swimwear and liquid-light accessories.",
       "src": "uploads/swatches/blue-ripple.webp"
+    },
+    {
+      "name": "Blue Rogue Current",
+      "type": "Pattern",
+      "palette": [
+        "Blue",
+        "Purple",
+        "Teal",
+        "White"
+      ],
+      "prompt": "Layered cobalt, navy and violet ocean waves roll in sweeping rows, split by a bright turquoise current and curling white foam. Use it for wave-print coats, flowing layered fabrics, sea-themed armor and swirling blue statement outfits.",
+      "src": "uploads/swatches/blue-rogue-current.webp"
     },
     {
       "name": "Blue Tidal Grid",
@@ -3443,6 +3503,28 @@ window.adminAdditions={
       "src": "uploads/swatches/violet-dream-foam-quicksilver.webp"
     },
     {
+      "name": "Violet Eclipse Briar",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "Black"
+      ],
+      "prompt": "Dark curved thorn branches knot and spiral over a glowing orchid and magenta ground, lit by bright lilac bolts and pink energy flares. Use it for enchanted briar armor, thorny accessories, gothic fairy prints and luminous purple coats.",
+      "src": "uploads/swatches/violet-eclipse-briar.webp"
+    },
+    {
+      "name": "Violet False Reflections",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Black",
+        "White"
+      ],
+      "prompt": "Deep violet faceted crystal planes ripple in dark waves, split by sharp lavender highlights and bright reflective seams. Use it for faceted gem armor, mirrored panels, angular cut accessories and dark crystalline outfits.",
+      "src": "uploads/swatches/violet-false-reflections.webp"
+    },
+    {
       "name": "Violet Gravity Well",
       "type": "Pattern",
       "palette": [
@@ -3452,6 +3534,17 @@ window.adminAdditions={
       ],
       "prompt": "Spiral vortex of purple and white checkerboard tiles twisting into a dark center, bending inward like a gravity well. Use it for hypnotic optical prints, warped-grid skirts, surreal swirl patterns and psychedelic outfits.",
       "src": "uploads/swatches/violet-gravity-well.webp"
+    },
+    {
+      "name": "Violet Heart Current",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "White"
+      ],
+      "prompt": "Glowing white and lavender heart outlines overlap in soft rows, with thin luminous lines and tiny hearts on a pastel lilac ground. Use it for romantic printed fabrics, sheer overlays, heart-motif accessories and dreamy pastel outfits.",
+      "src": "uploads/swatches/violet-heart-current.webp"
     },
     {
       "name": "Violet Iris",
@@ -3522,6 +3615,17 @@ window.adminAdditions={
       "src": "uploads/swatches/violet-ultraviolet.webp"
     },
     {
+      "name": "Violet Unfurl",
+      "type": "Pattern",
+      "palette": [
+        "Purple",
+        "Pink",
+        "Black"
+      ],
+      "prompt": "Glossy purple octopus tentacles curl and spiral across the frame, lined with bright pink suckers and soft dark shadows. Use it for sea-creature armor, tentacle-print fabric, sculpted costumes and playful purple statement pieces.",
+      "src": "uploads/swatches/violet-unfurl.webp"
+    },
+    {
       "name": "Violet Vapor",
       "type": "Pattern",
       "palette": [
@@ -3549,6 +3653,35 @@ window.adminAdditions={
       "src": "uploads/swatches/rainbow-kinetic-crayon.webp"
     },
     {
+      "name": "Rainbow Prism Fracture",
+      "type": "Pattern",
+      "palette": [
+        "Orange",
+        "Pink",
+        "Yellow",
+        "White",
+        "Black"
+      ],
+      "prompt": "Shattered iridescent glass triangles burst across a black ground, with prismatic orange, pink and gold light, sharp facets and trailing sparkles. Use it for fractured crystal armor, holographic panels, angular accessories and dramatic prismatic statement pieces.",
+      "src": "uploads/swatches/rainbow-prism-fracture.webp"
+    },
+    {
+      "name": "Rainbow Spectrum Melt",
+      "type": "Pattern",
+      "palette": [
+        "Red",
+        "Orange",
+        "Yellow",
+        "Green",
+        "Blue",
+        "Purple",
+        "Pink",
+        "Silver"
+      ],
+      "prompt": "Glossy rainbow paint swirls melt into pools of saturated red, orange, yellow, green, blue and purple, studded with chrome droplets and beads. Use it for liquid-metal accents, neon streetwear, candy-gloss armor and bold multicolor statement pieces.",
+      "src": "uploads/swatches/rainbow-spectrum-melt.webp"
+    },
+    {
       "name": "Lilac Agate",
       "type": "Style",
       "palette": [
@@ -3558,6 +3691,41 @@ window.adminAdditions={
       ],
       "prompt": "Fluid marbled style of lilac, lavender and deep violet agate swirls, with soft smoky curls and glossy velvet-like transitions. Use it for swirling fabric patterns, silky wraps, gradient panels and dreamy purple outfit layers.",
       "src": "uploads/swatches/lilac-agate.webp"
+    },
+    {
+      "name": "Pink Borrowed Silk",
+      "type": "Pattern",
+      "palette": [
+        "Pink",
+        "Black",
+        "White"
+      ],
+      "prompt": "Glossy blush-pink silk drapes in diagonal folds, crossed by flowing black ribbons and soft pearl highlights. Use it for layered satin gowns, ribboned wraps, smooth glossy fabrics and elegant black-and-pink outfits.",
+      "src": "uploads/swatches/pink-borrowed-silk.webp"
+    },
+    {
+      "name": "Pink Candy Vortex",
+      "type": "Pattern",
+      "palette": [
+        "Pink",
+        "Purple",
+        "Blue"
+      ],
+      "prompt": "Swirling magenta, rose and violet candy gloss curls into deep spirals, with glossy highlights and rich purple shadows. Use it for sculpted candy-like armor, high-shine accessories, sweet swirl prints and bold pink statement looks.",
+      "src": "uploads/swatches/pink-candy-vortex.webp"
+    },
+    {
+      "name": "Pink New Orbit",
+      "type": "Pattern",
+      "palette": [
+        "Pink",
+        "Green",
+        "Blue",
+        "Purple",
+        "White"
+      ],
+      "prompt": "Neon magenta loops and arcs sweep over a rich violet ground, woven with vivid green leaves and cracked blue organic forms. Use it for futuristic athletic prints, glowing ribbon trims, bold color-block armor and energetic clubwear.",
+      "src": "uploads/swatches/pink-new-orbit.webp"
     },
     {
       "name": "Brass Hours",
@@ -3571,6 +3739,30 @@ window.adminAdditions={
       "src": "uploads/swatches/brass-hours.webp"
     },
     {
+      "name": "Silver First Spark",
+      "type": "Pattern",
+      "palette": [
+        "Silver",
+        "White",
+        "Teal",
+        "Pink"
+      ],
+      "prompt": "Glassy silver crystal shards cluster in a sparkling diagonal drift, dotted with glowing turquoise spheres and soft pink-violet refractions. Use it for crystal jewelry, ice-like armor, sequined panels and bright futuristic statement outfits.",
+      "src": "uploads/swatches/silver-first-spark.webp"
+    },
+    {
+      "name": "White Blank Slate",
+      "type": "Pattern",
+      "palette": [
+        "White",
+        "Black",
+        "Orange",
+        "Silver"
+      ],
+      "prompt": "Layered black and grey ink waves curl around a clean white field, scattered with fine vertical lines, tiny dots and a glowing orange sun. Use it for minimalist graphic prints, ink-edge coats, sun-motif accessories and clean high-contrast outfits.",
+      "src": "uploads/swatches/white-blank-slate.webp"
+    },
+    {
       "name": "Black Ink Barbs",
       "type": "Pattern",
       "palette": [
@@ -3579,6 +3771,17 @@ window.adminAdditions={
       ],
       "prompt": "Bold black ink brushstrokes sweep in overlapping diagonal rows of hooked barbs and feather-like thorns across a warm cream ground, with hand-brushed tapered tips and a linocut print feel. Use it for block-print coats, stencil panels, high-contrast sleeves and graphic monochrome outfits.",
       "src": "uploads/swatches/black-ink-barbs.webp"
+    },
+    {
+      "name": "Black Light Thief",
+      "type": "Pattern",
+      "palette": [
+        "Black",
+        "Silver",
+        "White"
+      ],
+      "prompt": "Dark ink-like smoke billows in layered waves across a deep black field, dotted with tiny white stars and soft moonlit blue-grey edges. Use it for shadow cloaks, smoky nightwear, dark ink-print fabrics and mysterious black outfits.",
+      "src": "uploads/swatches/black-light-thief.webp"
     },
     {
       "name": "Black Shadow Trellis",
